@@ -183,6 +183,7 @@ sources = files(
   'src/base/utils.cxx',
 
   # Stopwatch
+  'src/base/stopwatch/scoped-stopwatch.cxx',
   'src/base/stopwatch/stopwatch.cxx',
   'src/base/stopwatch/clock/manual.cxx',
 

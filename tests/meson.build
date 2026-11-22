@@ -179,7 +179,6 @@ sources = files(
   'src/base/smart_cache.cxx',
   'src/base/static_map.cxx',
   'src/base/string_random.cxx',
-  'src/base/timer.cxx',
   'src/base/types.cxx',
   'src/base/utils.cxx',
 

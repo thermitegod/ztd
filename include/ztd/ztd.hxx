@@ -23,6 +23,7 @@
 #include "./detail/random.hxx"
 #include "./detail/smart_cache.hxx"
 #include "./detail/static_map.hxx"
+#include "./detail/stopwatch/stopwatch.hxx"
 #include "./detail/string_python.hxx"
 #include "./detail/string_python_views.hxx"
 #include "./detail/string_random.hxx"

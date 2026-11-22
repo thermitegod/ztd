@@ -182,6 +182,10 @@ sources = files(
   'src/base/types.cxx',
   'src/base/utils.cxx',
 
+  # Stopwatch
+  'src/base/stopwatch/stopwatch.cxx',
+  'src/base/stopwatch/clock/manual.cxx',
+
   # Python like
   'src/base/string_python/capitalize.cxx',
   'src/base/string_python/center.cxx',

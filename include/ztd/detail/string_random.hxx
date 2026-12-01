@@ -40,11 +40,12 @@ random(const ztd::usize len = 10_usize) noexcept
     auto& gen = detail::rng();
 
     std::string str;
-    str.reserve(n);
+    str.reserve(n + 8);
     while (str.size() < n)
     {
         std::format_to(std::back_inserter(str), "{:08X}", static_cast<std::uint32_t>(gen()));
     }
+    str.resize(n);
     return str;
 }
 

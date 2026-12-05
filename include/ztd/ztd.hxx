@@ -35,6 +35,7 @@
 #include "./detail/sys/stat.hxx"
 #include "./detail/sys/statmount.hxx"
 #include "./detail/sys/statvfs.hxx"
+#include "./detail/thread.hxx"
 #include "./detail/types.hxx"
 #include "./detail/utils.hxx"
 #include "./detail/version.hxx"

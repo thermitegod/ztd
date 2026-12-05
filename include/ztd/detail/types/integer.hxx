@@ -1301,17 +1301,18 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     saturating_pow(const integer<detail::u32> exp) const noexcept
     {
-        if (*this == 0)
+        if (auto x = checked_pow(exp))
         {
-            return unchecked_create(0);
+            return *x;
         }
-
-        auto result = unchecked_create(1);
-        for (const auto _ : std::views::iota(0ul, exp.value_))
+        if constexpr (tag::is_signed)
         {
-            result = saturating_mul(result);
+            if (value_ < 0 && (exp.data() & 1) == 1)
+            {
+                return MIN();
+            }
         }
-        return result;
+        return MAX();
     }
 
     /**

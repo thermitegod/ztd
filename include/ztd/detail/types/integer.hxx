@@ -1762,24 +1762,9 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_neg() const noexcept
     {
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            if (*this == MIN())
-            {
-                return {MIN(), true};
-            }
-            return overflowing_mul(unchecked_create(-1));
-        }
-        else
-        {
-            if (*this != 0)
-            {
-                integer_type result;
-                const bool overflow = __builtin_mul_overflow(value_, -1, &result);
-                return {unchecked_create(result), overflow};
-            }
-            return {unchecked_create(0), false};
-        }
+        value_type result{};
+        const bool overflow = __builtin_sub_overflow(value_type{0}, value_, &result);
+        return {unchecked_create(result), overflow};
     }
 
     /**

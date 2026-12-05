@@ -324,6 +324,57 @@ TEST_SUITE("signed integer<T>")
         }
     }
 
+    TEST_CASE_TEMPLATE("midpoint",
+                       TestType,
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
+    {
+        using Integer = TestType;
+
+        SUBCASE("basic")
+        {
+            CHECK(Integer(2).midpoint(Integer(8)) == 5);
+            CHECK(Integer(-8).midpoint(Integer(-2)) == -5);
+            CHECK(Integer(-4).midpoint(Integer(4)) == 0);
+            CHECK(Integer(-2).midpoint(Integer(8)) == 3);
+            CHECK(Integer(-100).midpoint(Integer(100)) == 0);
+        }
+
+        SUBCASE("rounds toward zero")
+        {
+            CHECK(Integer(1).midpoint(Integer(2)) == 1);
+            CHECK(Integer(-1).midpoint(Integer(-2)) == -1);
+            CHECK(Integer(-1).midpoint(Integer(0)) == 0);
+            CHECK(Integer(0).midpoint(Integer(-1)) == 0);
+            CHECK(Integer(-3).midpoint(Integer(0)) == -1);
+            CHECK(Integer(3).midpoint(Integer(0)) == 1);
+
+            CHECK(Integer(-1).midpoint(Integer(2)) == 0);  // 0.5
+            CHECK(Integer(1).midpoint(Integer(-2)) == 0);  // -0.5
+            CHECK(Integer(-5).midpoint(Integer(2)) == -1); // -1.5
+            CHECK(Integer(5).midpoint(Integer(-2)) == 1);  // 1.5
+        }
+
+        SUBCASE("MIN, MAX")
+        {
+            CHECK(Integer::MAX().midpoint(Integer::MAX()) == Integer::MAX());
+            CHECK(Integer::MIN().midpoint(Integer::MIN()) == Integer::MIN());
+            CHECK(Integer::MAX().midpoint(Integer::MIN()) == 0);
+            CHECK(Integer::MAX().midpoint(Integer::MIN() + 1) == 0);
+            CHECK((Integer::MAX() - 1).midpoint(Integer::MIN()) == -1);
+            CHECK(Integer::MAX().midpoint(Integer::MAX() - 1) == Integer::MAX() - 1);
+            CHECK(Integer::MIN().midpoint(Integer::MIN() + 1) == Integer::MIN() + 1);
+            CHECK(Integer::MAX().midpoint(Integer(0)) == Integer::MAX() / 2);
+            CHECK(Integer::MIN().midpoint(Integer(0)) == Integer::MIN() / 2);
+            CHECK(Integer::MIN().midpoint(Integer(-1)) == Integer::MIN() / 2);
+            CHECK((Integer::MIN() + 1).midpoint(Integer(0)) == (Integer::MIN() + 1) / 2);
+        }
+    }
+
     TEST_CASE_TEMPLATE("signum ",
                        TestType,
                        //

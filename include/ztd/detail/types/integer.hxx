@@ -2347,6 +2347,27 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief midpoint - (self + rhs) / 2 computed without overflow.
+     * unsigned rounds down; signed rounds toward zero
+     */
+    [[nodiscard]] constexpr integer
+    midpoint(const integer rhs) const noexcept
+    {
+        const auto m =
+            static_cast<value_type>((value_ & rhs.value_) + ((value_ ^ rhs.value_) >> 1));
+
+        if constexpr (tag::is_signed)
+        {
+            const bool odd = ((value_ ^ rhs.value_) & 1) != 0;
+            return unchecked_create((odd && m < 0) ? m + 1 : m);
+        }
+        else
+        {
+            return unchecked_create(m);
+        }
+    }
+
+    /**
      * @brief signum
      * @return a number that represents the sign of self
      * -1 if the number is negative

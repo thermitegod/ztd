@@ -185,6 +185,34 @@ TEST_SUITE("unsigned integer<T>")
         }
     }
 
+    TEST_CASE_TEMPLATE("midpoint",
+                       TestType,
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
+    {
+        using Integer = TestType;
+
+        SUBCASE("basic")
+        {
+            CHECK(Integer(2).midpoint(Integer(8)) == 5);
+            CHECK(Integer(0).midpoint(Integer(10)) == 5);
+            CHECK(Integer(100).midpoint(Integer(100)) == 100);
+        }
+
+        SUBCASE("rounds down")
+        {
+            CHECK(Integer(0).midpoint(Integer(1)) == 0);
+            CHECK(Integer(1).midpoint(Integer(0)) == 0);
+            CHECK(Integer(1).midpoint(Integer(2)) == 1);
+            CHECK(Integer(5).midpoint(Integer(8)) == 6);
+            CHECK(Integer(8).midpoint(Integer(5)) == 6);
+        }
+    }
+
     TEST_CASE_TEMPLATE("is_even ",
                        TestType,
                        //

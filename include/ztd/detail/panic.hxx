@@ -17,20 +17,82 @@
 
 #pragma once
 
+#include <concepts>
 #include <format>
 #include <print>
+#include <source_location>
+#include <string>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 
 #include <cstdlib>
 
+#include <unistd.h>
+
+#include "thread.hxx"
+
 namespace ztd
 {
+namespace detail
+{
+template<typename T>
+concept condition = std::constructible_from<bool, const T&>;
+
+template<typename... Args> struct format_with_location
+{
+    std::format_string<Args...> fmt;
+    std::source_location loc;
+
+    template<typename S>
+        requires std::convertible_to<const S&, std::format_string<Args...>>
+    consteval format_with_location(
+        const S& s, std::source_location l = std::source_location::current()) noexcept
+        : fmt(s), loc(l)
+    {
+    }
+};
+
+[[nodiscard]] inline std::string
+panic_thread_name() noexcept
+{
+    if (auto name = ztd::thread::get_name(); name && !name->empty())
+    {
+        return std::move(*name);
+    }
+    return "<unnamed>";
+}
+
+[[noreturn, gnu::cold, gnu::noinline]] inline void
+panic(const std::source_location& loc, std::string_view fmt = {},
+      std::format_args args = std::make_format_args()) noexcept
+{
+    const std::string text = std::vformat(fmt, args);
+    const std::string name = panic_thread_name();
+    std::println(stderr,
+                 "thread '{}' panicked at {}:{}:{}:\n{}",
+                 name,
+                 loc.file_name(),
+                 loc.line(),
+                 loc.column(),
+                 text);
+
+    // TODO stacktrace printing support
+    // TODO the feature flags __cpp_lib_debugging, __cpp_lib_stacktrace
+    // are set but gcc 16 still has to link with -lstdc++exp
+    // std::breakpoint_if_debugging();
+
+    std::abort();
+}
+} // namespace detail
+
 /**
  * @brief abort program execution.
  */
 [[noreturn]] constexpr void
-panic() noexcept
+panic(std::source_location loc = std::source_location::current()) noexcept
 {
-    std::abort();
+    detail::panic(loc);
 }
 
 /**
@@ -38,37 +100,35 @@ panic() noexcept
  */
 template<typename... Args>
 [[noreturn]] constexpr void
-panic(std::format_string<Args...> fmt, Args&&... args) noexcept
+panic(detail::format_with_location<std::type_identity_t<Args>...> f, Args&&... args) noexcept
 {
-    std::print(stderr, "panic: ");
-    std::println(stderr, fmt, std::forward<Args>(args)...);
-    std::abort();
+    detail::panic(f.loc, f.fmt.get(), std::make_format_args(args...));
 }
 
 /**
  * @brief if condition is met, abort program execution.
  */
+template<detail::condition C>
 constexpr void
-panic_if(bool cond) noexcept
+panic_if(const C& cond, std::source_location loc = std::source_location::current()) noexcept
 {
     if (cond) [[unlikely]]
     {
-        std::abort();
+        detail::panic(loc);
     }
 }
 
 /**
  * @brief if condition is met, print panic message and abort program execution.
  */
-template<typename... Args>
+template<detail::condition C, typename... Args>
 constexpr void
-panic_if(bool cond, std::format_string<Args...> fmt, Args&&... args) noexcept
+panic_if(const C& cond, detail::format_with_location<std::type_identity_t<Args>...> f,
+         Args&&... args) noexcept
 {
     if (cond) [[unlikely]]
     {
-        std::print(stderr, "panic: ");
-        std::println(stderr, fmt, std::forward<Args>(args)...);
-        std::abort();
+        detail::panic(f.loc, f.fmt.get(), std::make_format_args(args...));
     }
 }
 } // namespace ztd

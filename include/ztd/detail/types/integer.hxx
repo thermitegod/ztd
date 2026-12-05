@@ -420,109 +420,46 @@ template<integer_tag Tag> class integer final
 
     // bit AND
 
-    [[nodiscard]] constexpr integer<Tag>
-    operator&(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] friend constexpr integer
+    operator&(const integer lhs, const integer rhs) noexcept
     {
-        integer_type result = value_ & rhs.value_;
-
-        return unchecked_create(result);
+        return unchecked_create(lhs.value_ & rhs.value_);
     }
 
-    template<typename T>
-    [[nodiscard]] constexpr integer<Tag>
-    operator&(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
-    {
-        auto x = create(rhs);
-        return *this & x;
-    }
-
-    constexpr integer<Tag>&
-    operator&=(const integer<Tag> rhs) noexcept
+    constexpr integer&
+    operator&=(const integer rhs) noexcept
     {
         value_ &= rhs.value_;
         return *this;
     }
 
-    template<typename T>
-    constexpr integer<Tag>&
-    operator&=(const T rhs) noexcept
-        requires(detail::is_integer<T>)
-    {
-        auto x = create(rhs);
-        *this &= x;
-        return *this;
-    }
-
     // bit OR
 
-    [[nodiscard]] constexpr integer<Tag>
-    operator|(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] friend constexpr integer
+    operator|(const integer lhs, const integer rhs) noexcept
     {
-        integer_type result = value_ | rhs.value_;
-
-        return unchecked_create(result);
+        return unchecked_create(lhs.value_ | rhs.value_);
     }
 
-    template<typename T>
-    [[nodiscard]] constexpr integer<Tag>
-    operator|(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
-    {
-        auto x = create(rhs);
-        return *this | x;
-    }
-
-    constexpr integer<Tag>&
-    operator|=(const integer<Tag> rhs) noexcept
+    constexpr integer&
+    operator|=(const integer rhs) noexcept
     {
         value_ |= rhs.value_;
         return *this;
     }
 
-    template<typename T>
-    constexpr integer<Tag>&
-    operator|=(const T rhs) noexcept
-        requires(detail::is_integer<T>)
-    {
-        auto x = create(rhs);
-        *this |= x;
-        return *this;
-    }
-
     // bit XOR
 
-    [[nodiscard]] constexpr integer<Tag>
-    operator^(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] friend constexpr integer
+    operator^(const integer lhs, const integer rhs) noexcept
     {
-        integer_type result = value_ ^ rhs.value_;
-
-        return unchecked_create(result);
+        return unchecked_create(lhs.value_ ^ rhs.value_);
     }
 
-    template<typename T>
-    [[nodiscard]] constexpr integer<Tag>
-    operator^(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
-    {
-        auto x = create(rhs);
-        return *this ^ x;
-    }
-
-    constexpr integer<Tag>&
-    operator^=(const integer<Tag> rhs) noexcept
+    constexpr integer&
+    operator^=(const integer rhs) noexcept
     {
         value_ ^= rhs.value_;
-        return *this;
-    }
-
-    template<typename T>
-    constexpr integer<Tag>&
-    operator^=(const T rhs) noexcept
-        requires(detail::is_integer<T>)
-    {
-        auto x = create(rhs);
-        *this ^= x;
         return *this;
     }
 
@@ -531,123 +468,65 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     operator~() const noexcept
     {
-        integer_type result = ~value_;
-
-        return unchecked_create(result);
+        return unchecked_create(~value_);
     }
 
     // bit shift left
 
-    [[nodiscard]] constexpr integer<Tag>
-    operator<<(const integer<Tag> rhs) const noexcept
-    {
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            panic_if(rhs.is_negative(), panic_type::shl);
-        }
-
-        auto x = rhs.as<integer<detail::u32>>();
-
-        return shl(x);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr integer<Tag>
+    template<detail::is_integer T>
+    [[nodiscard]] constexpr integer
     operator<<(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
     {
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            panic_if(std::cmp_less(rhs, 0), panic_type::shl);
-        }
-
-        auto x = integer<detail::u32>::create(rhs);
-        return shl(x);
+        return shl(shift_amount(rhs, panic_type::shl));
     }
 
-    constexpr integer<Tag>&
-    operator<<=(const integer<Tag> rhs) const noexcept
+    template<integer_tag T>
+    [[nodiscard]] constexpr integer
+    operator<<(const integer<T> rhs) const noexcept
     {
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            panic_if(rhs.is_negative(), panic_type::shl);
-        }
-
-        auto x = integer<detail::u32>::create(rhs);
-        *this = shl(x);
-        return *this;
+        return shl(shift_amount(rhs.value_, panic_type::shl));
     }
 
-    template<typename T>
-    constexpr integer<Tag>&
+    template<detail::is_integer T>
+    constexpr integer&
     operator<<=(const T rhs) noexcept
-        requires(detail::is_integer<T>)
     {
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            panic_if(std::cmp_less(rhs, 0), panic_type::shl);
-        }
+        return *this = shl(shift_amount(rhs, panic_type::shl));
+    }
 
-        auto x = integer<detail::u32>::create(rhs);
-        *this = shl(x);
-        return *this;
+    template<integer_tag T>
+    constexpr integer&
+    operator<<=(const integer<T> rhs) noexcept
+    {
+        return *this = shl(shift_amount(rhs.value_, panic_type::shl));
     }
 
     // bit shift right
 
-    [[nodiscard]] constexpr integer<Tag>
-    operator>>(const integer<Tag> rhs) const noexcept
-    {
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            panic_if(rhs.is_negative(), panic_type::shr);
-        }
-
-        auto x = rhs.as<integer<detail::u32>>();
-
-        return shr(x);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr integer<Tag>
+    template<detail::is_integer T>
+    [[nodiscard]] constexpr integer
     operator>>(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
     {
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            panic_if(std::cmp_less(rhs, 0), panic_type::shr);
-        }
-
-        auto x = integer<detail::u32>::create(rhs);
-        return shr(x);
+        return shr(shift_amount(rhs, panic_type::shr));
+    }
+    template<integer_tag T>
+    [[nodiscard]] constexpr integer
+    operator>>(const integer<T> rhs) const noexcept
+    {
+        return shr(shift_amount(rhs.value_, panic_type::shr));
     }
 
-    constexpr integer<Tag>&
-    operator>>=(const integer<Tag> rhs) const noexcept
-    {
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            panic_if(rhs.is_negative(), panic_type::shr);
-        }
-
-        auto x = integer<detail::u32>::create(rhs);
-        *this = shr(x);
-        return *this;
-    }
-
-    template<typename T>
-    constexpr integer<Tag>&
+    template<detail::is_integer T>
+    constexpr integer&
     operator>>=(const T rhs) noexcept
-        requires(detail::is_integer<T>)
     {
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            panic_if(std::cmp_less(rhs, 0), panic_type::shr);
-        }
-
-        auto x = integer<detail::u32>::create(rhs);
-        *this = shr(x);
-        return *this;
+        return *this = shr(shift_amount(rhs, panic_type::shr));
+    }
+    template<integer_tag T>
+    constexpr integer&
+    operator>>=(const integer<T> rhs) noexcept
+    {
+        return *this = shr(shift_amount(rhs.value_, panic_type::shr));
     }
 
     // comparison operators
@@ -2145,23 +2024,13 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
     overflowing_shl(const integer<detail::u32> rhs) const noexcept
     {
-        auto shift = rhs.value_;
+        using U = std::make_unsigned_t<value_type>;
+        const std::uint32_t bits = BITS().data();
+        const bool overflow = rhs >= bits;
+        const std::uint32_t shift = rhs.value_ & (bits - 1);
 
-        std::uint32_t bit_width = std::numeric_limits<integer_type>::digits;
-        bool overflow = (shift >= bit_width);
-        std::uint32_t masked_shift = overflow ? (shift & (bit_width - 1)) : shift;
-
-        integer_type result = 0;
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            result = static_cast<integer_type>(
-                static_cast<std::make_unsigned_t<integer_type>>(value_) << masked_shift);
-        }
-        else
-        {
-            result = value_ << masked_shift;
-        }
-
+        const auto result =
+            static_cast<value_type>(static_cast<U>(static_cast<U>(value_) << shift));
         return {unchecked_create(result), overflow};
     }
 
@@ -2175,15 +2044,11 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
     overflowing_shr(const integer<detail::u32> rhs) const noexcept
     {
-        auto shift = rhs.value_;
+        const std::uint32_t bits = BITS().data();
+        const bool overflow = rhs >= bits;
+        const std::uint32_t shift = rhs.value_ & (bits - 1);
 
-        std::uint32_t bit_width = std::numeric_limits<integer_type>::digits;
-        bool overflow = (shift >= bit_width);
-        std::uint32_t masked_shift = overflow ? (shift & (bit_width - 1)) : shift;
-
-        integer_type result = value_ >> masked_shift;
-
-        return {unchecked_create(result), overflow};
+        return {unchecked_create(static_cast<value_type>(value_ >> shift)), overflow};
     }
 
     /**
@@ -3144,6 +3009,21 @@ template<integer_tag Tag> class integer final
             panic_if(!std::in_range<value_type>(rhs), panic_type::convert);
         }
         return static_cast<value_type>(rhs);
+    }
+
+    template<detail::is_integer T>
+    [[nodiscard]] static constexpr integer<detail::u32>
+    shift_amount(const T n, [[maybe_unused]] const panic_type t) noexcept
+    {
+        if constexpr (is_strict_math)
+        {
+            panic_if(std::cmp_less(n, 0), t);
+            return integer<detail::u32>::unchecked_create(std::saturating_cast<std::uint32_t>(n));
+        }
+        else
+        {
+            return integer<detail::u32>::unchecked_create(static_cast<std::uint32_t>(n));
+        }
     }
 
     value_type value_{0};

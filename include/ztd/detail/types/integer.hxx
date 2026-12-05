@@ -2295,21 +2295,13 @@ template<integer_tag Tag> class integer final
     checked_next_power_of_two() const noexcept
         requires(tag::is_unsigned)
     {
-        integer<Tag> x = integer_type(2);
-        for (auto idx : std::views::iota(0u, BITS().data()))
+        constexpr auto top =
+            static_cast<value_type>(value_type{1} << (std::numeric_limits<value_type>::digits - 1));
+        if (value_ > top)
         {
-            auto y = x.checked_pow(idx);
-            if (!y)
-            {
-                return std::nullopt;
-            }
-            if (*this < y)
-            {
-                return y;
-            }
+            return std::nullopt;
         }
-        // std::unreachable();
-        return std::nullopt;
+        return unchecked_create(std::bit_ceil(value_));
     }
 
     /**

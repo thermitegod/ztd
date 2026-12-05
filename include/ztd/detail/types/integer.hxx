@@ -721,7 +721,13 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr std::optional<integer<Tag>>
     div_exact(const integer<Tag> rhs) const noexcept
     {
-        auto [q, r] = divmod(rhs);
+        auto result = checked_divmod(rhs);
+        if (!result)
+        {
+            return std::nullopt;
+        }
+
+        auto [q, r] = *result;
         if (r != 0)
         {
             return std::nullopt;

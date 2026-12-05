@@ -31,14 +31,12 @@ using i8 = ztd::integer<detail::i8>;
 using i16 = ztd::integer<detail::i16>;
 using i32 = ztd::integer<detail::i32>;
 using i64 = ztd::integer<detail::i64>;
-// using i128  = ztd::integer<detail::i128>;
 using isize = ztd::integer<detail::isize>;
 
 using u8 = ztd::integer<detail::u8>;
 using u16 = ztd::integer<detail::u16>;
 using u32 = ztd::integer<detail::u32>;
 using u64 = ztd::integer<detail::u64>;
-// using u128  = ztd::integer<detail::u128>;
 using usize = ztd::integer<detail::usize>;
 
 // using f32 = ztd::floating<std::float_t>;
@@ -244,44 +242,40 @@ struct std::hash<T>
 
 namespace ztd
 {
-using i8 = ztd::v2::i8;
-using i16 = ztd::v2::i16;
-using i32 = ztd::v2::i32;
-using i64 = ztd::v2::i64;
-// using i128  = ztd::v2::i128;
-using isize = ztd::v2::isize;
+using ztd::v2::i16;
+using ztd::v2::i32;
+using ztd::v2::i64;
+using ztd::v2::i8;
+using ztd::v2::isize;
 
-using u8 = ztd::v2::u8;
-using u16 = ztd::v2::u16;
-using u32 = ztd::v2::u32;
-using u64 = ztd::v2::u64;
-// using u128  = ztd::v2::u128;
-using usize = ztd::v2::usize;
+using ztd::v2::u16;
+using ztd::v2::u32;
+using ztd::v2::u64;
+using ztd::v2::u8;
+using ztd::v2::usize;
 
-using f32 = ztd::v2::f32;
-using f64 = ztd::v2::f64;
+using ztd::v2::f32;
+using ztd::v2::f64;
 } // namespace ztd
 
 // clang-format on
 
-#if !defined(ZTD_DISABLE_GLOBAL_TYPES)
+#ifndef ZTD_DISABLE_GLOBAL_TYPES
 
-using i8 = ztd::i8;
-using i16 = ztd::i16;
-using i32 = ztd::i32;
-using i64 = ztd::i64;
-// using i128  = ztd::i128;
-using isize = ztd::isize;
+using ztd::i16;
+using ztd::i32;
+using ztd::i64;
+using ztd::i8;
+using ztd::isize;
 
-using u8 = ztd::u8;
-using u16 = ztd::u16;
-using u32 = ztd::u32;
-using u64 = ztd::u64;
-// using u128  = ztd::u128;
-using usize = ztd::usize;
+using ztd::u16;
+using ztd::u32;
+using ztd::u64;
+using ztd::u8;
+using ztd::usize;
 
-using f32 = ztd::f32;
-using f64 = ztd::f64;
+using ztd::f32;
+using ztd::f64;
 
 #endif
 

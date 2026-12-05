@@ -2421,8 +2421,9 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr std::tuple<integer<Tag>, integer<Tag>>
     strict_divmod(const integer<Tag> rhs) const noexcept
     {
-        auto q = strict_div(rhs);
-        auto r = strict_rem(rhs);
+        panic_if(rhs == 0, panic_type::div_zero);
+        auto [q, r, overflow] = overflowing_divmod(rhs);
+        panic_if(overflow, panic_type::div);
         return std::make_tuple(q, r);
     }
 

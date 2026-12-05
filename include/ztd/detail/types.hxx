@@ -277,8 +277,6 @@ using ztd::usize;
 using ztd::f32;
 using ztd::f64;
 
-#endif
-
 using namespace ztd::literals::type_literals;
 
-#undef ZTD_TYPES_VERSION
+#endif

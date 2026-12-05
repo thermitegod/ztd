@@ -2737,17 +2737,17 @@ template<integer_tag Tag> class integer final
      * - Useful for C APIs that want a pointer for out arguments
      * @return Pointer to the underlying c value
      */
-    [[nodiscard]] integer_type*
-    unwrap() noexcept
-    { // TODO - tests
-        return &value_;
+    [[nodiscard]] constexpr auto*
+    ptr(this auto& self) noexcept
+    {
+        return &self.value_;
     }
 
     /**
      * @brief Get the underlying c value
      * @return The underlying c value
      */
-    [[nodiscard]] constexpr integer_type
+    [[nodiscard]] constexpr value_type
     data() const noexcept
     {
         return value_;

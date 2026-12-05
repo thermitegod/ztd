@@ -2336,6 +2336,17 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief clamp
+     * @return self restricted to between (min, max)
+     */
+    [[nodiscard]] constexpr integer
+    clamp(const integer min, const integer max) const noexcept
+    {
+        ztd::panic_if(min > max, "min must be less than or equal to max");
+        return unchecked_create(std::clamp(value_, min.value_, max.value_));
+    }
+
+    /**
      * @brief signum
      * @return a number that represents the sign of self
      * -1 if the number is negative

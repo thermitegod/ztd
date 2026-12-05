@@ -273,6 +273,57 @@ TEST_SUITE("signed integer<T>")
         }
     }
 
+    TEST_CASE_TEMPLATE("clamp",
+                       TestType,
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
+    {
+        using Integer = TestType;
+
+        SUBCASE("inside range")
+        {
+            CHECK(Integer(5).clamp(Integer(1), Integer(10)) == 5);
+            CHECK(Integer(-5).clamp(Integer(-10), Integer(-1)) == -5);
+            CHECK(Integer(-3).clamp(Integer(-5), Integer(5)) == -3);
+            CHECK(Integer(0).clamp(Integer(-5), Integer(5)) == 0);
+        }
+
+        SUBCASE("below range return min")
+        {
+            CHECK(Integer(0).clamp(Integer(1), Integer(10)) == 1);
+            CHECK(Integer(-20).clamp(Integer(-10), Integer(-1)) == -10);
+            CHECK(Integer(-9).clamp(Integer(-5), Integer(5)) == -5);
+            CHECK(Integer(-1).clamp(Integer(0), Integer(10)) == 0);
+        }
+
+        SUBCASE("above range return max")
+        {
+            CHECK(Integer(20).clamp(Integer(1), Integer(10)) == 10);
+            CHECK(Integer(0).clamp(Integer(-10), Integer(-1)) == -1);
+            CHECK(Integer(9).clamp(Integer(-5), Integer(5)) == 5);
+        }
+
+        SUBCASE("range bounds")
+        {
+            CHECK(Integer(-10).clamp(Integer(-10), Integer(-1)) == -10);
+            CHECK(Integer(-1).clamp(Integer(-10), Integer(-1)) == -1);
+        }
+
+        SUBCASE("MIN, MAX")
+        {
+            CHECK(Integer::MIN().clamp(Integer::MIN(), Integer::MAX()) == Integer::MIN());
+            CHECK(Integer::MAX().clamp(Integer::MIN(), Integer::MAX()) == Integer::MAX());
+            CHECK(Integer::MIN().clamp(Integer(0), Integer::MAX()) == 0);
+            CHECK(Integer::MAX().clamp(Integer::MIN(), Integer(0)) == 0);
+            CHECK(Integer::MIN().clamp(Integer::MIN() + 1, Integer::MAX()) == Integer::MIN() + 1);
+            CHECK(Integer::MAX().clamp(Integer::MIN(), Integer::MAX() - 1) == Integer::MAX() - 1);
+        }
+    }
+
     TEST_CASE_TEMPLATE("signum ",
                        TestType,
                        //

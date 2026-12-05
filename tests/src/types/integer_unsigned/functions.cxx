@@ -149,6 +149,42 @@ TEST_SUITE("unsigned integer<T>")
         }
     }
 
+    TEST_CASE_TEMPLATE("clamp",
+                       TestType,
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
+    {
+        using Integer = TestType;
+
+        SUBCASE("inside range")
+        {
+            CHECK(Integer(5).clamp(Integer(1), Integer(10)) == 5);
+            CHECK(Integer(2).clamp(Integer(1), Integer(10)) == 2);
+        }
+
+        SUBCASE("below range return min")
+        {
+            CHECK(Integer(0).clamp(Integer(1), Integer(10)) == 1);
+            CHECK(Integer(3).clamp(Integer(5), Integer(10)) == 5);
+        }
+
+        SUBCASE("above range return max")
+        {
+            CHECK(Integer(20).clamp(Integer(1), Integer(10)) == 10);
+            CHECK(Integer(100).clamp(Integer(5), Integer(10)) == 10);
+        }
+
+        SUBCASE("range bounds")
+        {
+            CHECK(Integer(1).clamp(Integer(1), Integer(10)) == 1);
+            CHECK(Integer(10).clamp(Integer(1), Integer(10)) == 10);
+        }
+    }
+
     TEST_CASE_TEMPLATE("is_even ",
                        TestType,
                        //

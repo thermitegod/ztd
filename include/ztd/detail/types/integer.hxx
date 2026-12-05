@@ -2403,13 +2403,17 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr std::optional<std::tuple<integer<Tag>, integer<Tag>>>
     checked_divmod(const integer<Tag> rhs) const noexcept
     {
-        auto q = checked_div(rhs);
-        auto r = checked_rem(rhs);
-        if (!q || !r)
+        if (rhs == 0)
         {
             return std::nullopt;
         }
-        return std::make_tuple(*q, *r);
+
+        auto [q, r, overflow] = overflowing_divmod(rhs);
+        if (overflow)
+        {
+            return std::nullopt;
+        }
+        return std::make_tuple(q, r);
     }
 
     /**

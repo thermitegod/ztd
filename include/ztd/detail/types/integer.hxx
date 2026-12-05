@@ -21,6 +21,7 @@
 #include <bit>
 #include <concepts>
 #include <format>
+#include <functional>
 #include <limits>
 #include <numeric>
 #include <optional>
@@ -3249,3 +3250,23 @@ operator>=(const T lhs, const integer<Tag> rhs) noexcept
     return std::cmp_greater_equal(lhs, rhs.data());
 }
 } // namespace ztd
+
+template<ztd::integer_tag Tag>
+struct std::formatter<ztd::integer<Tag>> : std::formatter<typename Tag::value_type>
+{
+    template<typename FormatContext>
+    auto
+    format(const ztd::integer<Tag>& obj, FormatContext& ctx) const
+    {
+        return std::formatter<typename Tag::value_type>::format(obj.data(), ctx);
+    }
+};
+
+template<ztd::integer_tag Tag> struct std::hash<ztd::integer<Tag>>
+{
+    [[nodiscard]] std::size_t
+    operator()(const ztd::integer<Tag>& obj) const noexcept
+    {
+        return std::hash<typename Tag::value_type>{}(obj.data());
+    }
+};

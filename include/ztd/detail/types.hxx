@@ -17,9 +17,6 @@
 
 #pragma once
 
-#include <format>
-#include <functional>
-
 // #include "types/floating.hxx"
 #include "types/integer.hxx"
 #include "types/integer_type.hxx"
@@ -115,38 +112,6 @@ template<integer_tag Tag> struct integer_traits<integer<Tag>>
 }
 
 // clang-format on
-
-// std::format
-template<typename T>
-    requires(ztd::is_integer<T>)
-struct std::formatter<T>
-{
-    std::formatter<typename T::integer_type> inner_;
-
-    constexpr auto
-    parse(std::format_parse_context& ctx)
-    {
-        return inner_.parse(ctx);
-    }
-
-    auto
-    format(const T& obj, std::format_context& ctx) const
-    {
-        return inner_.format(obj.data(), ctx);
-    }
-};
-
-// std::hash
-template<typename T>
-    requires(ztd::is_integer<T>)
-struct std::hash<T>
-{
-    typename T::integer_type
-    operator()(const T& obj) const
-    {
-        return std::hash<typename T::integer_type>()(obj.data());
-    }
-};
 
 namespace ztd
 {

@@ -211,18 +211,9 @@ template<integer_tag Tag> class integer final
 
     explicit operator bool() const = delete ("help: use either '!= 0' or '== 0'");
 
-    constexpr operator uint8_t() = delete ("help: implicit conversion is not supported");
-    constexpr operator uint16_t() = delete ("help: implicit conversion is not supported");
-    constexpr operator uint32_t() = delete ("help: implicit conversion is not supported");
-    constexpr operator uint64_t() = delete ("help: implicit conversion is not supported");
-
-    constexpr operator int8_t() = delete ("help: implicit conversion is not supported");
-    constexpr operator int16_t() = delete ("help: implicit conversion is not supported");
-    constexpr operator int32_t() = delete ("help: implicit conversion is not supported");
-    constexpr operator int64_t() = delete ("help: implicit conversion is not supported");
-
-    constexpr operator float() = delete ("help: implicit conversion is not supported");
-    constexpr operator double() = delete ("help: implicit conversion is not supported");
+    template<typename T>
+        requires(std::is_arithmetic_v<T>)
+    explicit constexpr operator T() const = delete ("help: implicit conversion is not supported");
 
     // assignment operators
 

@@ -40,26 +40,37 @@ u32 z = x + y;
 assert(z == 3_u32);
 ```
 
-Add a custom integer type. Currently needs to have both a signed and unsigned type, they both have to be the same size.
+Create a custom integer type.
 
 ```cpp
-struct custom_int{};
-struct custom_uint{};
-
-template<> struct ztd::integer_type<custom_int>
+namespace custom
 {
-    using type = std::int32_t;
-    using sign_conversion = custom_uint;
-};
-
-template<> struct ztd::integer_type<custom_uint>
+namespace detail
 {
-    using type = std::uint32_t;
-    using sign_conversion = custom_int;
-};
+struct custom_tag;
 
-using cint = ztd::integer<custom_int>;
-using cuint = ztd::integer<custom_uint>;
+using cint = ztd::basic_integer_tag<std::uint32_t, custom_tag, true>;
+using cuint = ztd::basic_integer_tag<std::uint32_t, custom_tag, false>;
+} // namespace detail
+
+using cint = ztd::integer<detail::cint>;
+using cuint = ztd::integer<detail::cuint>;
+
+namespace literals
+{
+consteval cint
+operator""_cint(unsigned long long v)
+{
+    return cint::strict_create(v);
+}
+
+consteval cuint
+operator""_cuint(unsigned long long v)
+{
+    return cuint::strict_create(v);
+}
+} // namespace literals
+} // namespace custom
 ```
 
 ### ztd::byte

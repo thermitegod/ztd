@@ -24,7 +24,7 @@
 // Could have just used a friend in ztd::integer<T>
 // but that would have pulled glaze into every TU.
 //
-// friend struct glz::meta<integer<integer_type>>;
+// friend struct glz::meta<integer<value_type>>;
 //
 // template<class T> struct glz::meta<ztd::integer<T>>
 // {
@@ -33,27 +33,27 @@
 
 namespace glz
 {
-template<typename T> struct from<JSON, ztd::integer<T>>
+template<ztd::integer_tag Tag> struct from<JSON, ztd::integer<Tag>>
 {
     static constexpr bool can_error = true;
 
     template<auto Opts>
     static void
-    op(ztd::integer<T>& value, auto&&... args)
+    op(ztd::integer<Tag>& value, auto&&... args)
     {
-        typename ztd::integer<T>::integer_type raw{};
+        typename Tag::value_type raw{};
         parse<JSON>::template op<Opts>(raw, std::forward<decltype(args)>(args)...);
-        value = ztd::integer<T>{raw};
+        value = ztd::integer<Tag>{raw};
     }
 };
 
-template<typename T> struct to<JSON, ztd::integer<T>>
+template<ztd::integer_tag Tag> struct to<JSON, ztd::integer<Tag>>
 {
     static constexpr bool can_error = false;
 
     template<auto Opts>
     static void
-    op(const ztd::integer<T>& value, auto&&... args) noexcept
+    op(const ztd::integer<Tag>& value, auto&&... args) noexcept
     {
         serialize<JSON>::template op<Opts>(value.data(), std::forward<decltype(args)>(args)...);
     }

@@ -47,21 +47,22 @@
 
 namespace ztd
 {
-template<typename Tag> class integer final
+template<integer_tag Tag> class integer final
 {
   public:
     using tag = Tag;
-    using integer_type = typename ztd::integer_type<Tag>::type;
-    using sign_conversion = typename ztd::integer_type<Tag>::sign_conversion;
-    static_assert(detail::is_integer<integer_type>);
+    using value_type = tag::value_type;
 
-    static_assert(sizeof(integer_type) ==
-                  sizeof(typename ztd::integer_type<sign_conversion>::type));
-    static_assert(!std::same_as<integer_type, typename ztd::integer_type<sign_conversion>::type>);
+    using signed_t = integer<typename tag::signed_tag>;
+    using unsigned_t = integer<typename tag::unsigned_tag>;
 
-    template<typename T> friend class integer;
+    // deprecated
+    using integer_type = value_type;
+    using sign_conversion = tag::opposite;
 
-    constexpr integer() noexcept : value_(static_cast<integer_type>(0)) {}
+    template<integer_tag T> friend class integer;
+
+    constexpr integer() noexcept : value_(static_cast<value_type>(0)) {}
 
     template<typename T>
     constexpr integer(const T rhs) noexcept
@@ -233,23 +234,23 @@ template<typename Tag> class integer final
     // unary operators
 
     constexpr integer<Tag> operator+() const noexcept
-        requires(detail::is_unsigned_integer<integer_type>)
+        requires(tag::is_unsigned)
     = delete ("help: cannot use a unary plus on an unsigned integer");
 
     constexpr integer<Tag>
     operator+() const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+        requires(tag::is_signed)
     {
         return *this;
     }
 
     constexpr integer<Tag> operator-() const noexcept
-        requires(detail::is_unsigned_integer<integer_type>)
+        requires(tag::is_unsigned)
     = delete ("help: cannot use a unary minus on an unsigned integer");
 
     constexpr integer<Tag>
     operator-() const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+        requires(tag::is_signed)
     {
         return neg();
     }
@@ -759,7 +760,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr integer<Tag>
     abs() const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+        requires(tag::is_signed)
     {
         if constexpr (std::same_as<detail::default_math, detail::math_strict>)
         {
@@ -1085,7 +1086,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr std::optional<integer<Tag>>
     checked_abs() const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+        requires(tag::is_signed)
     {
         auto [result, overflow] = overflowing_abs();
         if (overflow)
@@ -1420,7 +1421,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr integer<Tag>
     saturating_abs() const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+        requires(tag::is_signed)
     {
         auto x = checked_abs();
         if (!x)
@@ -1575,7 +1576,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr integer<Tag>
     saturating_neg() const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+        requires(tag::is_signed)
     {
         return saturating_mul(unchecked_create(-1));
     }
@@ -1606,7 +1607,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr integer<Tag>
     strict_abs() const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+        requires(tag::is_signed)
     {
         auto x = checked_abs();
         panic_if(!x, panic_type::neg);
@@ -1831,7 +1832,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
     overflowing_abs() const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+        requires(tag::is_signed)
     {
         if (*this == MIN())
         {
@@ -1909,7 +1910,7 @@ template<typename Tag> class integer final
     {
         panic_if(rhs == 0, panic_type::div_zero);
 
-        if constexpr (detail::is_signed_integer<integer_type>)
+        if constexpr (tag::is_signed)
         {
             if (rhs == -1 && *this == MIN())
             {
@@ -1942,7 +1943,7 @@ template<typename Tag> class integer final
     {
         panic_if(rhs == 0, panic_type::div_zero);
 
-        if constexpr (detail::is_signed_integer<integer_type>)
+        if constexpr (tag::is_signed)
         {
             if (rhs == -1 && *this == MIN())
             {
@@ -1968,7 +1969,7 @@ template<typename Tag> class integer final
     {
         panic_if(rhs == 0, panic_type::div_zero);
 
-        if constexpr (detail::is_signed_integer<integer_type>)
+        if constexpr (tag::is_signed)
         {
             if (rhs == -1 && *this == MIN())
             {
@@ -1994,7 +1995,7 @@ template<typename Tag> class integer final
     {
         panic_if(rhs == 0, panic_type::div_zero);
 
-        if constexpr (detail::is_signed_integer<integer_type>)
+        if constexpr (tag::is_signed)
         {
             if (rhs == -1 && *this == MIN())
             {
@@ -2021,7 +2022,7 @@ template<typename Tag> class integer final
     {
         panic_if(rhs == 0, panic_type::div_zero);
 
-        if constexpr (detail::is_signed_integer<integer_type>)
+        if constexpr (tag::is_signed)
         {
             if (rhs == -1 && *this == MIN())
             {
@@ -2045,7 +2046,7 @@ template<typename Tag> class integer final
     {
         panic_if(rhs == 0, panic_type::rem_zero);
 
-        if constexpr (detail::is_signed_integer<integer_type>)
+        if constexpr (tag::is_signed)
         {
             if (rhs == -1 && *this == MIN())
             {
@@ -2064,7 +2065,7 @@ template<typename Tag> class integer final
     {
         panic_if(rhs == 0, panic_type::rem_zero);
 
-        if constexpr (detail::is_signed_integer<integer_type>)
+        if constexpr (tag::is_signed)
         {
             if (rhs == -1 && *this == MIN())
             {
@@ -2201,7 +2202,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr integer<Tag>
     wrapping_abs() const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+        requires(tag::is_signed)
     {
         auto [result, _] = overflowing_abs();
         return result;
@@ -2401,44 +2402,26 @@ template<typename Tag> class integer final
      * @brief abs_diff
      * @return the absolute difference between self and rhs
      */
-    [[nodiscard]] constexpr integer<sign_conversion>
-    abs_diff(const integer<Tag> rhs) const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+    [[nodiscard]] constexpr unsigned_t
+    abs_diff(const integer rhs) const noexcept
     {
-        if (*this > rhs)
-        {
-            return integer<sign_conversion>(
-                std::make_unsigned_t<integer_type>(value_ - rhs.value_));
-        }
-        else
-        {
-            return integer<sign_conversion>(
-                std::make_unsigned_t<integer_type>(rhs.value_ - value_));
-        }
-    }
-
-    /**
-     * @brief abs_diff
-     * @return the absolute difference between self and rhs
-     */
-    [[nodiscard]] constexpr integer<Tag>
-    abs_diff(const integer<Tag> rhs) const noexcept
-        requires(detail::is_unsigned_integer<integer_type>)
-    {
-        return *this > rhs ? *this - rhs : rhs - *this;
+        using U = std::make_unsigned_t<value_type>;
+        const U a = static_cast<U>(value_);
+        const U b = static_cast<U>(rhs.value_);
+        return unsigned_t::unchecked_create(static_cast<U>(*this > rhs ? a - b : b - a));
     }
 
     /**
      * @brief unsigned_abs
      * @return the absolute value of self without any wrapping or panicking.
      */
-    [[nodiscard]] constexpr integer<sign_conversion>
+    [[nodiscard]] constexpr unsigned_t
     unsigned_abs() const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+        requires(tag::is_signed)
     {
-        using unsigned_integer_type = typename ztd::integer_type<sign_conversion>::type;
-
-        return static_cast<unsigned_integer_type>(*this < 0 ? -value_ : value_);
+        using U = std::make_unsigned_t<value_type>;
+        const U u = static_cast<U>(value_);
+        return unsigned_t::unchecked_create(value_ < 0 ? static_cast<U>(U{0} - u) : u);
     }
 
     /**
@@ -2448,19 +2431,9 @@ template<typename Tag> class integer final
     [[nodiscard]] constexpr integer<detail::u32>
     count_ones() const noexcept
     {
-        using integer_type_u32 = typename ztd::integer_type<detail::u32>::type;
+        auto u = static_cast<std::make_unsigned_t<value_type>>(value_);
 
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            using unsigned_integer_type = typename ztd::integer_type<sign_conversion>::type;
-
-            return integer<detail::u32>(static_cast<integer_type_u32>(
-                std::popcount(static_cast<unsigned_integer_type>(value_))));
-        }
-        else
-        {
-            return integer<detail::u32>(static_cast<integer_type_u32>(std::popcount(value_)));
-        }
+        return integer<detail::u32>::unchecked_create(std::popcount(u));
     }
 
     /**
@@ -2480,17 +2453,9 @@ template<typename Tag> class integer final
     [[nodiscard]] constexpr integer<detail::u32>
     leading_ones() const noexcept
     {
-        using integer_type_u32 = typename ztd::integer_type<detail::u32>::type;
+        auto u = static_cast<std::make_unsigned_t<value_type>>(value_);
 
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            return integer<detail::u32>(static_cast<integer_type_u32>(
-                std::countl_one(static_cast<std::make_unsigned_t<integer_type>>(value_))));
-        }
-        else
-        {
-            return integer<detail::u32>(static_cast<integer_type_u32>(std::countl_one(value_)));
-        }
+        return integer<detail::u32>::unchecked_create(std::countl_one(u));
     }
 
     /**
@@ -2500,17 +2465,9 @@ template<typename Tag> class integer final
     [[nodiscard]] constexpr integer<detail::u32>
     leading_zeros() const noexcept
     {
-        using integer_type_u32 = typename ztd::integer_type<detail::u32>::type;
+        auto u = static_cast<std::make_unsigned_t<value_type>>(value_);
 
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            return integer<detail::u32>(static_cast<integer_type_u32>(
-                std::countl_zero(static_cast<std::make_unsigned_t<integer_type>>(value_))));
-        }
-        else
-        {
-            return integer<detail::u32>(static_cast<integer_type_u32>(std::countl_zero(value_)));
-        }
+        return integer<detail::u32>::unchecked_create(std::countl_zero(u));
     }
 
     /**
@@ -2520,17 +2477,9 @@ template<typename Tag> class integer final
     [[nodiscard]] constexpr integer<detail::u32>
     trailing_ones() const noexcept
     {
-        using integer_type_u32 = typename ztd::integer_type<detail::u32>::type;
+        auto u = static_cast<std::make_unsigned_t<value_type>>(value_);
 
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            return integer<detail::u32>(static_cast<integer_type_u32>(
-                std::countr_one(static_cast<std::make_unsigned_t<integer_type>>(value_))));
-        }
-        else
-        {
-            return integer<detail::u32>(static_cast<integer_type_u32>(std::countr_one(value_)));
-        }
+        return integer<detail::u32>::unchecked_create(std::countr_one(u));
     }
 
     /**
@@ -2540,17 +2489,9 @@ template<typename Tag> class integer final
     [[nodiscard]] constexpr integer<detail::u32>
     trailing_zeros() const noexcept
     {
-        using integer_type_u32 = typename ztd::integer_type<detail::u32>::type;
+        auto u = static_cast<std::make_unsigned_t<value_type>>(value_);
 
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            return integer<detail::u32>(static_cast<integer_type_u32>(
-                std::countr_zero(static_cast<std::make_unsigned_t<integer_type>>(value_))));
-        }
-        else
-        {
-            return integer<detail::u32>(static_cast<integer_type_u32>(std::countr_zero(value_)));
-        }
+        return integer<detail::u32>::unchecked_create(std::countr_zero(u));
     }
 
     /**
@@ -2559,17 +2500,11 @@ template<typename Tag> class integer final
      * the truncated bits to the end of the resulting integer.
      */
     [[nodiscard]] constexpr integer<Tag>
-    rotate_right(const integer<detail::i32> n) const noexcept
-    { // TODO - tests
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            return unchecked_create(
-                std::rotr(static_cast<std::make_unsigned_t<integer_type>>(value_), n.value_));
-        }
-        else
-        {
-            return unchecked_create(std::rotr(value_, n.value_));
-        }
+    rotate_right(const integer<detail::u32> n) const noexcept
+    {
+        using U = std::make_unsigned_t<value_type>;
+        const auto s = static_cast<std::int32_t>(n.data() % BITS().data());
+        return unchecked_create(std::rotr(static_cast<U>(value_), s));
     }
 
     /**
@@ -2578,17 +2513,11 @@ template<typename Tag> class integer final
      * the truncated bits to the end of the resulting integer.
      */
     [[nodiscard]] constexpr integer<Tag>
-    rotate_left(const integer<detail::i32> n) const noexcept
-    { // TODO - tests
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            return unchecked_create(
-                std::rotl(static_cast<std::make_unsigned_t<integer_type>>(value_), n.value_));
-        }
-        else
-        {
-            return unchecked_create(std::rotl(value_, n.value_));
-        }
+    rotate_left(const integer<detail::u32> n) const noexcept
+    {
+        using U = std::make_unsigned_t<value_type>;
+        const auto s = static_cast<std::int32_t>(n.data() % BITS().data());
+        return unchecked_create(std::rotl(static_cast<U>(value_), s));
     }
 
     /**
@@ -2607,7 +2536,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr bool
     is_power_of_two() const noexcept
-        requires(detail::is_unsigned_integer<integer_type>)
+        requires(tag::is_unsigned)
     {
         return std::has_single_bit(value_);
     }
@@ -2618,7 +2547,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr integer<Tag>
     next_power_of_two() const noexcept
-        requires(detail::is_unsigned_integer<integer_type>)
+        requires(tag::is_unsigned)
     {
         auto x = checked_next_power_of_two();
         if (!x)
@@ -2643,7 +2572,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr std::optional<integer<Tag>>
     checked_next_power_of_two() const noexcept
-        requires(detail::is_unsigned_integer<integer_type>)
+        requires(tag::is_unsigned)
     {
         integer<Tag> x = integer_type(2);
         for (auto idx : std::views::iota(0u, BITS().data()))
@@ -2670,7 +2599,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr integer<Tag>
     wrapping_next_power_of_two() const noexcept
-        requires(detail::is_unsigned_integer<integer_type>)
+        requires(tag::is_unsigned)
     {
         auto x = checked_next_power_of_two();
         if (!x)
@@ -2685,14 +2614,14 @@ template<typename Tag> class integer final
      * @return self casted to type T
      */
     template<typename T>
-    [[nodiscard]] T
+    [[nodiscard]] constexpr T
     as() const noexcept
         requires requires {
             typename T::tag;
-            typename T::integer_type;
+            typename T::value_type;
         }
     {
-        return integer<typename T::tag>(static_cast<T::integer_type>(value_));
+        return T::unchecked_create(static_cast<T::value_type>(value_));
     }
 
     /**
@@ -2700,36 +2629,36 @@ template<typename Tag> class integer final
      * @return self saturate casted to type T
      */
     template<typename T>
-    [[nodiscard]] T
+    [[nodiscard]] constexpr T
     as_saturate() const noexcept
         requires requires {
             typename T::tag;
-            typename T::integer_type;
+            typename T::value_type;
         }
     {
-        return integer<typename T::tag>(std::saturating_cast<typename T::integer_type>(value_));
+        return T::unchecked_create(std::saturating_cast<typename T::value_type>(value_));
     }
 
     /**
      * @brief cast_unsigned
      * @return self casted to a unsigned integer of the same size
      */
-    [[nodiscard]] constexpr integer<sign_conversion>
+    [[nodiscard]] constexpr unsigned_t
     cast_unsigned() const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+        requires(tag::is_signed)
     {
-        return integer<sign_conversion>{static_cast<std::make_unsigned_t<integer_type>>(value_)};
+        return unsigned_t::unchecked_create(static_cast<std::make_unsigned_t<value_type>>(value_));
     }
 
     /**
      * @brief cast_signed
      * @return self casted to a signed integer of the same size
      */
-    [[nodiscard]] constexpr integer<sign_conversion>
-    cast_signed() const
-        requires(detail::is_unsigned_integer<integer_type>)
+    [[nodiscard]] constexpr signed_t
+    cast_signed() const noexcept
+        requires(tag::is_unsigned)
     {
-        return integer<sign_conversion>{static_cast<std::make_signed_t<integer_type>>(value_)};
+        return signed_t::unchecked_create(static_cast<std::make_signed_t<value_type>>(value_));
     }
 
     /**
@@ -2907,9 +2836,9 @@ template<typename Tag> class integer final
         ztd::panic_if(*this <= 0, "argument of integer logarithm must be positive");
         ztd::panic_if(base < 2, "base of integer logarithm must be at least 2");
 
-        using integer_type_u32 = typename ztd::integer_type<detail::u32>::type;
-        return integer<detail::u32>(static_cast<integer_type_u32>(
-            std::log<integer_type>(value_) / std::log<integer_type>(base.value_)));
+        using u32_value_type = detail::u32::value_type;
+        return integer<detail::u32>(static_cast<u32_value_type>(std::log<value_type>(value_) /
+                                                                std::log<value_type>(base.value_)));
     }
 
     /**
@@ -2921,8 +2850,8 @@ template<typename Tag> class integer final
     {
         ztd::panic_if(*this <= 0, "argument of integer logarithm must be positive");
 
-        using integer_type_u32 = typename ztd::integer_type<detail::u32>::type;
-        return integer<detail::u32>(static_cast<integer_type_u32>(std::log2<integer_type>(value_)));
+        using u32_value_type = detail::u32::value_type;
+        return integer<detail::u32>(static_cast<u32_value_type>(std::log2<integer_type>(value_)));
     }
 
     /**
@@ -2934,9 +2863,8 @@ template<typename Tag> class integer final
     {
         ztd::panic_if(*this <= 0, "argument of integer logarithm must be positive");
 
-        using integer_type_u32 = typename ztd::integer_type<detail::u32>::type;
-        return integer<detail::u32>(
-            static_cast<integer_type_u32>(std::log10<integer_type>(value_)));
+        using u32_value_type = detail::u32::value_type;
+        return integer<detail::u32>(static_cast<u32_value_type>(std::log10<integer_type>(value_)));
     }
 
     /**
@@ -2999,7 +2927,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr std::optional<integer<Tag>>
     checked_isqrt() const noexcept
-        requires(detail::is_signed_integer<integer_type>)
+        requires(tag::is_signed)
     {
         if (*this < 0)
         {
@@ -3014,7 +2942,7 @@ template<typename Tag> class integer final
      */
     [[nodiscard]] constexpr bool
     is_multiple_of(const integer<Tag> rhs) const noexcept
-        requires(detail::is_unsigned_integer<integer_type>)
+        requires(tag::is_unsigned)
     {
         if (rhs == 0)
         {
@@ -3137,18 +3065,8 @@ template<typename Tag> class integer final
     [[nodiscard]] static constexpr integer<detail::u32>
     BITS() noexcept
     {
-        using integer_type_u32 = typename ztd::integer_type<detail::u32>::type;
-
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            return integer<detail::u32>(
-                integer_type_u32(std::numeric_limits<integer_type>::digits + 1));
-        }
-        else
-        {
-            return integer<detail::u32>(
-                integer_type_u32(std::numeric_limits<integer_type>::digits));
-        }
+        return integer<detail::u32>::unchecked_create(std::numeric_limits<value_type>::digits +
+                                                      std::numeric_limits<value_type>::is_signed);
     }
 
 #if defined(ZTD_TEST_SUITE)
@@ -3224,7 +3142,7 @@ template<typename Tag> class integer final
         std::unreachable();
     }
 
-    integer_type value_{0};
+    value_type value_{0};
 };
 
 // arithmetic operators

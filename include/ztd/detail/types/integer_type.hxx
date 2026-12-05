@@ -17,105 +17,62 @@
 
 #pragma once
 
-#include <cstdint>
+#include <concepts>
+#include <type_traits>
 
-#if !defined(ZTD_DEFAULT_MATH_MODE)
-#define ZTD_DEFAULT_MATH_MODE 1
-#endif
+#include <cstddef>
+#include <cstdint>
 
 namespace ztd
 {
 namespace detail
 {
-// clang-format off
-struct i8{};
-struct i16{};
-struct i32{};
-struct i64{};
-struct isize{};
-struct u8{};
-struct u16{};
-struct u32{};
-struct u64{};
-struct usize{};
+struct math_strict;
+struct math_wrapping;
 
-// use to disable sign conversion for a type
-// requires(!std::same_as<sign_conversion, ztd::detail::sign_conversion_disabled>)
-struct sign_conversion_disabled{};
-
-// Math modes
-struct math_strict{};
-struct math_overflow{};
-// clang-format on
-
-#if ZTD_DEFAULT_MATH_MODE == 1
+#if !defined(ZTD_DEFAULT_MATH_MODE) || ZTD_DEFAULT_MATH_MODE == 1
 using default_math = math_strict;
 #elif ZTD_DEFAULT_MATH_MODE == 2
-using default_math = math_overflow;
+using default_math = math_wrapping;
 #else
-#error ZTD_DEFAULT_MATH_MODE invalid value. valid values are 1, or 2
+#error ZTD_DEFAULT_MATH_MODE invalid value. valid values are 1 (strict) or 2 (wrapping)
 #endif
 } // namespace detail
 
-template<typename Tag> struct integer_type;
-
-template<> struct integer_type<detail::i8>
+template<std::unsigned_integral U, class Group, bool Signed> struct basic_integer_tag
 {
-    using type = std::int8_t;
-    using sign_conversion = detail::u8;
+    using value_type = std::conditional_t<Signed, std::make_signed_t<U>, U>;
+
+    using signed_tag = basic_integer_tag<U, Group, true>;
+    using unsigned_tag = basic_integer_tag<U, Group, false>;
+    using opposite = basic_integer_tag<U, Group, !Signed>;
+
+    static constexpr bool is_signed = Signed;
+    static constexpr bool is_unsigned = !Signed;
 };
 
-template<> struct integer_type<detail::i16>
-{
-    using type = std::int16_t;
-    using sign_conversion = detail::u16;
-};
+template<typename T> inline constexpr bool is_basic_integer_tag_v = false;
+template<typename U, typename F, bool S>
+inline constexpr bool is_basic_integer_tag_v<basic_integer_tag<U, F, S>> = true;
 
-template<> struct integer_type<detail::i32>
-{
-    using type = std::int32_t;
-    using sign_conversion = detail::u32;
-};
+template<typename T>
+concept integer_tag = is_basic_integer_tag_v<T>;
 
-template<> struct integer_type<detail::i64>
+namespace detail
 {
-    using type = std::int64_t;
-    using sign_conversion = detail::u64;
-};
+struct builtin_fixed_width;
+struct builtin_pointer_size;
 
-template<> struct integer_type<detail::isize>
-{
-    using type = std::ptrdiff_t;
-    using sign_conversion = detail::usize;
-};
+using i8 = basic_integer_tag<std::uint8_t, builtin_fixed_width, true>;
+using i16 = basic_integer_tag<std::uint16_t, builtin_fixed_width, true>;
+using i32 = basic_integer_tag<std::uint32_t, builtin_fixed_width, true>;
+using i64 = basic_integer_tag<std::uint64_t, builtin_fixed_width, true>;
+using isize = basic_integer_tag<std::size_t, builtin_pointer_size, true>;
 
-template<> struct integer_type<detail::u8>
-{
-    using type = std::uint8_t;
-    using sign_conversion = detail::i8;
-};
-
-template<> struct integer_type<detail::u16>
-{
-    using type = std::uint16_t;
-    using sign_conversion = detail::i16;
-};
-
-template<> struct integer_type<detail::u32>
-{
-    using type = std::uint32_t;
-    using sign_conversion = detail::i32;
-};
-
-template<> struct integer_type<detail::u64>
-{
-    using type = std::uint64_t;
-    using sign_conversion = detail::i64;
-};
-
-template<> struct integer_type<detail::usize>
-{
-    using type = std::size_t;
-    using sign_conversion = detail::isize;
-};
+using u8 = basic_integer_tag<std::uint8_t, builtin_fixed_width, false>;
+using u16 = basic_integer_tag<std::uint16_t, builtin_fixed_width, false>;
+using u32 = basic_integer_tag<std::uint32_t, builtin_fixed_width, false>;
+using u64 = basic_integer_tag<std::uint64_t, builtin_fixed_width, false>;
+using usize = basic_integer_tag<std::size_t, builtin_pointer_size, false>;
+} // namespace detail
 } // namespace ztd

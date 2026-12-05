@@ -188,7 +188,7 @@ TEST_SUITE("unsigned integer<T>")
         {
             auto x = Integer(type(0b10101));
 
-            [[maybe_unused]] auto z = x.rotate_right(0_i32);
+            [[maybe_unused]] auto z = x.rotate_right(0_u32);
         }
     }
 
@@ -207,7 +207,7 @@ TEST_SUITE("unsigned integer<T>")
         {
             auto x = Integer(type(0b10101));
 
-            [[maybe_unused]] auto z = x.rotate_left(0_i32);
+            [[maybe_unused]] auto z = x.rotate_left(0_u32);
         }
     }
 

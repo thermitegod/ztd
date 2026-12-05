@@ -17,7 +17,6 @@
 
 #pragma once
 
-#include <concepts>
 #include <format>
 #include <functional>
 
@@ -85,104 +84,13 @@ template<typename T> concept is_floating         = integer_traits<T>::is_floatin
 template<typename T> concept is_signed_integer   = integer_traits<T>::is_signed_integer;
 template<typename T> concept is_unsigned_integer = integer_traits<T>::is_unsigned_integer;
 
-template<>
-struct integer_traits<ztd::v2::i8>
+template<integer_tag Tag> struct integer_traits<integer<Tag>>
 {
-    static constexpr bool is_arithmetic       = true;
-    static constexpr bool is_integer          = true;
-    static constexpr bool is_floating         = false;
-    static constexpr bool is_signed_integer   = true;
-    static constexpr bool is_unsigned_integer = false;
-};
-
-template<>
-struct integer_traits<ztd::v2::i16>
-{
-    static constexpr bool is_arithmetic       = true;
-    static constexpr bool is_integer          = true;
-    static constexpr bool is_floating         = false;
-    static constexpr bool is_signed_integer   = true;
-    static constexpr bool is_unsigned_integer = false;
-};
-
-template<>
-struct integer_traits<ztd::v2::i32>
-{
-    static constexpr bool is_arithmetic       = true;
-    static constexpr bool is_integer          = true;
-    static constexpr bool is_floating         = false;
-    static constexpr bool is_signed_integer   = true;
-    static constexpr bool is_unsigned_integer = false;
-};
-
-template<>
-struct integer_traits<ztd::v2::i64>
-{
-    static constexpr bool is_arithmetic       = true;
-    static constexpr bool is_integer          = true;
-    static constexpr bool is_floating         = false;
-    static constexpr bool is_signed_integer   = true;
-    static constexpr bool is_unsigned_integer = false;
-};
-
-template<>
-struct integer_traits<ztd::v2::isize>
-{
-    static constexpr bool is_arithmetic       = true;
-    static constexpr bool is_integer          = true;
-    static constexpr bool is_floating         = false;
-    static constexpr bool is_signed_integer   = true;
-    static constexpr bool is_unsigned_integer = false;
-};
-
-template<>
-struct integer_traits<ztd::v2::u8>
-{
-    static constexpr bool is_arithmetic       = true;
-    static constexpr bool is_integer          = true;
-    static constexpr bool is_floating         = false;
-    static constexpr bool is_signed_integer   = false;
-    static constexpr bool is_unsigned_integer = true;
-};
-
-template<>
-struct integer_traits<ztd::v2::u16>
-{
-    static constexpr bool is_arithmetic       = true;
-    static constexpr bool is_integer          = true;
-    static constexpr bool is_floating         = false;
-    static constexpr bool is_signed_integer   = false;
-    static constexpr bool is_unsigned_integer = true;
-};
-
-template<>
-struct integer_traits<ztd::v2::u32>
-{
-    static constexpr bool is_arithmetic       = true;
-    static constexpr bool is_integer          = true;
-    static constexpr bool is_floating         = false;
-    static constexpr bool is_signed_integer   = false;
-    static constexpr bool is_unsigned_integer = true;
-};
-
-template<>
-struct integer_traits<ztd::v2::u64>
-{
-    static constexpr bool is_arithmetic       = true;
-    static constexpr bool is_integer          = true;
-    static constexpr bool is_floating         = false;
-    static constexpr bool is_signed_integer   = false;
-    static constexpr bool is_unsigned_integer = true;
-};
-
-template<>
-struct integer_traits<ztd::v2::usize>
-{
-    static constexpr bool is_arithmetic       = true;
-    static constexpr bool is_integer          = true;
-    static constexpr bool is_floating         = false;
-    static constexpr bool is_signed_integer   = false;
-    static constexpr bool is_unsigned_integer = true;
+    static constexpr bool is_arithmetic = true;
+    static constexpr bool is_integer = true;
+    static constexpr bool is_floating = false;
+    static constexpr bool is_signed_integer = Tag::is_signed;
+    static constexpr bool is_unsigned_integer = Tag::is_unsigned;
 };
 
 // template<>

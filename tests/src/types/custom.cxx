@@ -15,43 +15,96 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <format>
+
+#include <cstdint>
+
 #include <doctest/doctest.h>
 
 #include "ztd/detail/types.hxx"
 
-struct custom_int
+namespace custom
 {
-};
-struct custom_uint
+namespace detail
 {
-};
+struct custom_tag;
 
-template<> struct ztd::integer_type<custom_int>
-{
-    using type = std::int32_t;
-    using sign_conversion = custom_uint;
-};
+using cint = ztd::basic_integer_tag<std::uint32_t, custom_tag, true>;
+using cuint = ztd::basic_integer_tag<std::uint32_t, custom_tag, false>;
+} // namespace detail
 
-template<> struct ztd::integer_type<custom_uint>
-{
-    using type = std::uint32_t;
-    using sign_conversion = custom_int;
-};
+using cint = ztd::integer<detail::cint>;
+using cuint = ztd::integer<detail::cuint>;
 
-using cint = ztd::integer<custom_int>;
-using cuint = ztd::integer<custom_uint>;
-
-TEST_SUITE("integer<T>")
+namespace literals
 {
-    TEST_CASE("custom types")
+consteval cint
+operator""_cint(unsigned long long v)
+{
+    return cint::strict_create(v);
+}
+
+consteval cuint
+operator""_cuint(unsigned long long v)
+{
+    return cuint::strict_create(v);
+}
+} // namespace literals
+} // namespace custom
+
+TEST_SUITE("custom types")
+{
+    using namespace custom;
+    using namespace custom::literals;
+
+    TEST_CASE("basic")
     {
+        CHECK_FALSE(std::same_as<cint, ztd::u32>);
+        CHECK_FALSE(std::same_as<cuint, ztd::i32>);
+
         cint x;
         cuint y;
 
-        CHECK(std::same_as<decltype(x), decltype(y.cast_signed())>);
-        CHECK(std::same_as<decltype(y), decltype(x.cast_unsigned())>);
+        CHECK(x.add(1_cint) == 1_cint);
+        CHECK(y.add(1_cuint) == 1_cuint);
+    }
 
-        CHECK_FALSE(std::same_as<cint, ztd::u32>);
-        CHECK_FALSE(std::same_as<cuint, ztd::i32>);
+    TEST_CASE("literals")
+    {
+        auto x = 42_cint;
+        auto y = 42_cuint;
+
+        CHECK(x == 42);
+        CHECK(y == 42);
+
+        CHECK(std::same_as<cint, decltype(x)>);
+        CHECK(std::same_as<cuint, decltype(y)>);
+    }
+
+    TEST_CASE("ztd type traits")
+    {
+        CHECK(ztd::is_arithmetic<cuint>);
+        CHECK(ztd::is_integer<cuint>);
+        CHECK_FALSE(ztd::is_floating<cuint>);
+        CHECK_FALSE(ztd::is_signed_integer<cuint>);
+        CHECK(ztd::is_unsigned_integer<cuint>);
+
+        CHECK(ztd::is_arithmetic<cint>);
+        CHECK(ztd::is_integer<cint>);
+        CHECK_FALSE(ztd::is_floating<cint>);
+        CHECK(ztd::is_signed_integer<cint>);
+        CHECK_FALSE(ztd::is_unsigned_integer<cint>);
+    }
+
+    TEST_CASE("std::formatter")
+    {
+        auto x = 42_cint;
+        auto y = 42_cuint;
+
+        auto sx = std::format("{}", x);
+        auto sy = std::format("{}", y);
+
+        CHECK(sx == "42");
+        CHECK(sy == "42");
     }
 }

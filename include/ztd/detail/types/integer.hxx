@@ -2347,20 +2347,9 @@ template<integer_tag Tag> class integer final
      */
     [[nodiscard]] constexpr integer<Tag>
     signum() const noexcept
+        requires(tag::is_signed)
     {
-        if (is_positive())
-        {
-            return unchecked_create(1);
-        }
-        else if (is_negative())
-        {
-            return unchecked_create(-1);
-        }
-        else if (is_zero())
-        {
-            return unchecked_create(0);
-        }
-        std::unreachable();
+        return unchecked_create((value_ > 0) - (value_ < 0));
     }
 
     /**
@@ -2369,6 +2358,7 @@ template<integer_tag Tag> class integer final
      */
     [[nodiscard]] constexpr bool
     is_positive() const noexcept
+        requires(tag::is_signed)
     {
         return *this > 0;
     }
@@ -2379,6 +2369,7 @@ template<integer_tag Tag> class integer final
      */
     [[nodiscard]] constexpr bool
     is_negative() const noexcept
+        requires(tag::is_signed)
     {
         return *this < 0;
     }

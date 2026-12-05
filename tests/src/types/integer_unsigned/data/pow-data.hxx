@@ -38,7 +38,7 @@ std::vector<detail::pow<T>> pow_data{
     {
         .x = T(typename T::integer_type(0)),
         .y = 0_u32,
-        .result = T(typename T::integer_type(0)),
+        .result = T(typename T::integer_type(1)),
     },
     {
         .x = T(typename T::integer_type(0)),

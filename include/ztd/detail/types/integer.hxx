@@ -1858,20 +1858,33 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_pow(const integer<detail::u32> exp) const noexcept
     {
-        if (*this == 0)
+        auto e = exp.data();
+        if (e == 0)
         {
-            return {unchecked_create(0), false};
+            return {unchecked_create(1), false};
         }
 
-        auto value = unchecked_create(1);
-        bool overflow = false;
-        for (const auto _ : std::views::iota(0ul, exp.value_))
+        auto base = *this;
+        auto acc = unchecked_create(1);
+        bool overflown = false;
+
+        while (true)
         {
-            auto [res_value, res_overflow] = overflowing_mul(value);
-            value = res_value;
-            overflow = overflow ? overflow : res_overflow;
+            if ((e & 1) == 1)
+            {
+                auto [r, o] = acc.overflowing_mul(base);
+                if (e == 1)
+                {
+                    return {r, o || overflown};
+                }
+                acc = r;
+                overflown = overflown || o;
+            }
+            e /= 2;
+            auto [b, o] = base.overflowing_mul(base);
+            base = b;
+            overflown = overflown || o;
         }
-        return {value, overflow};
     }
 
     /**

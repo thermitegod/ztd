@@ -3028,24 +3028,20 @@ template<integer_tag Tag> class integer final
      * @brief MAX
      * @return the largest value this type can hold
      */
-    [[nodiscard]] static constexpr integer<Tag>
+    [[nodiscard]] static constexpr integer
     MAX() noexcept
     {
-        static constexpr thread_local auto max =
-            unchecked_create(std::numeric_limits<integer_type>::max());
-        return max;
+        return unchecked_create(std::numeric_limits<value_type>::max());
     }
 
     /**
      * @brief MIN
      * @return the smallest value this type can hold
      */
-    [[nodiscard]] static constexpr integer<Tag>
+    [[nodiscard]] static constexpr integer
     MIN() noexcept
     {
-        static constexpr thread_local auto min =
-            unchecked_create(std::numeric_limits<integer_type>::min());
-        return min;
+        return unchecked_create(std::numeric_limits<value_type>::min());
     }
 
     /**

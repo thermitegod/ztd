@@ -37,13 +37,9 @@ rng()
 } // namespace detail
 
 /**
- *  @brief rand
- *
- *  - get a random integral of type T between (min, max)
- *
+ * @brief random - get a random integral of type T between (min, max)
  * @param[in] min min random value
  * @param[in] max max random value
- *
  * @return a random integral
  */
 template<typename T>
@@ -52,20 +48,16 @@ random(const T min = std::numeric_limits<T>::min(),
        const T max = std::numeric_limits<T>::max()) noexcept
     requires(detail::is_integer<T>)
 {
-    ztd::panic_if(min > max);
+    ztd::panic_if(min > max, "random: min ({}) is greater than max ({})", min, max);
 
     std::uniform_int_distribution<T> dist(min, max);
     return dist(detail::rng());
 }
 
 /**
- *  @brief rand
- *
- *  - get a random floating point of type T between (min, max)
- *
+ * @brief random - get a random floating point of type T between (min, max)
  * @param[in] min min random value
  * @param[in] max max random value
- *
  * @return a random floating point
  */
 template<typename T>
@@ -74,17 +66,14 @@ random(const T min = std::numeric_limits<T>::lowest(),
        const T max = std::numeric_limits<T>::max()) noexcept
     requires(std::is_floating_point_v<T>)
 {
-    ztd::panic_if(min > max);
+    ztd::panic_if(min > max, "random: min ({}) is greater than max ({})", min, max);
 
     std::uniform_real_distribution<T> dist(min, max);
     return dist(detail::rng());
 }
 
 /**
- *  @brief rand
- *
- *  - get a random bool
- *
+ * @brief random - get a random bool
  * @return a random bool
  */
 template<typename T>

@@ -173,29 +173,23 @@ template<integer_tag Tag> class integer final
     }
 
     /**
-     * @brief random - get a random value between (min, max)
-     * @return a random value
+     * @brief random - get a random value between type MIN, MAX
      */
-    [[nodiscard]] static constexpr integer<Tag>
+    [[nodiscard]] static integer<Tag>
     random() noexcept
     {
-        static thread_local std::uniform_int_distribution<integer_type> dist(
-            std::numeric_limits<integer_type>::min(),
-            std::numeric_limits<integer_type>::max());
-
-        return unchecked_create(dist(detail::rng()));
+        return unchecked_create(ztd::random<value_type>());
     }
 
     /**
      * @brief random - get a random value between (min, max)
      * @param[in] min min random value
      * @param[in] max max random value
-     * @return a random value
      */
-    [[nodiscard]] static constexpr integer<Tag>
+    [[nodiscard]] static integer<Tag>
     random(const integer<Tag> min, const integer<Tag> max) noexcept
     {
-        return unchecked_create(ztd::random(min.value_, max.value_));
+        return unchecked_create(ztd::random<value_type>(min.value_, max.value_));
     }
 
     // conversions operators

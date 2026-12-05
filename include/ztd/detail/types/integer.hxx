@@ -254,166 +254,66 @@ template<integer_tag Tag> class integer final
 
     // arithmetic operators
 
-    [[nodiscard]] constexpr integer<Tag>
-    operator+(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] friend constexpr integer
+    operator+(const integer lhs, const integer rhs) noexcept
     {
-        return add(rhs);
+        return lhs.add(rhs);
     }
 
-    template<typename T>
-    [[nodiscard]] constexpr integer<Tag>
-    operator+(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
+    [[nodiscard]] friend constexpr integer
+    operator-(const integer lhs, const integer rhs) noexcept
     {
-        auto x = create(rhs);
-        return add(x);
+        return lhs.sub(rhs);
     }
 
-    [[nodiscard]] constexpr integer<Tag>
-    operator-(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] friend constexpr integer
+    operator*(const integer lhs, const integer rhs) noexcept
     {
-        return sub(rhs);
+        return lhs.mul(rhs);
     }
 
-    template<typename T>
-    [[nodiscard]] constexpr integer<Tag>
-    operator-(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
+    [[nodiscard]] friend constexpr integer
+    operator/(const integer lhs, const integer rhs) noexcept
     {
-        auto x = create(rhs);
-        return sub(x);
+        return lhs.div(rhs);
     }
 
-    [[nodiscard]] constexpr integer<Tag>
-    operator*(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] friend constexpr integer
+    operator%(const integer lhs, const integer rhs) noexcept
     {
-        return mul(rhs);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr integer<Tag>
-    operator*(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
-    {
-        auto x = create(rhs);
-        return mul(x);
-    }
-
-    [[nodiscard]] constexpr integer<Tag>
-    operator/(const integer<Tag> rhs) const noexcept
-    {
-        return div(rhs);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr integer<Tag>
-    operator/(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
-    {
-        auto x = create(rhs);
-        return div(x);
-    }
-
-    [[nodiscard]] constexpr integer<Tag>
-    operator%(const integer<Tag> rhs) const noexcept
-    {
-        return rem(rhs);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr integer<Tag>
-    operator%(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
-    {
-        auto x = create(rhs);
-        return rem(x);
+        return lhs.rem(rhs);
     }
 
     // assignment operators
 
-    constexpr integer<Tag>&
-    operator+=(const integer<Tag> rhs) noexcept
+    constexpr integer&
+    operator+=(const integer rhs) noexcept
     {
-        *this = add(rhs);
-        return *this;
+        return *this = add(rhs);
     }
 
-    template<typename T>
-    constexpr integer<Tag>
-    operator+=(const T rhs) noexcept
-        requires(detail::is_integer<T>)
+    constexpr integer&
+    operator-=(const integer rhs) noexcept
     {
-        auto x = create(rhs);
-        *this = add(x);
-        return *this;
+        return *this = sub(rhs);
     }
 
-    constexpr integer<Tag>&
-    operator-=(const integer<Tag> rhs) noexcept
+    constexpr integer&
+    operator*=(const integer rhs) noexcept
     {
-        *this = sub(rhs);
-        return *this;
+        return *this = mul(rhs);
     }
 
-    template<typename T>
-    constexpr integer<Tag>
-    operator-=(const T rhs) noexcept
-        requires(detail::is_integer<T>)
+    constexpr integer&
+    operator/=(const integer rhs) noexcept
     {
-        auto x = create(rhs);
-        *this = sub(x);
-        return *this;
+        return *this = div(rhs);
     }
 
-    constexpr integer<Tag>&
-    operator*=(const integer<Tag> rhs) noexcept
+    constexpr integer&
+    operator%=(const integer rhs) noexcept
     {
-        *this = mul(rhs);
-        return *this;
-    }
-
-    template<typename T>
-    constexpr integer<Tag>
-    operator*=(const T rhs) noexcept
-        requires(detail::is_integer<T>)
-    {
-        auto x = create(rhs);
-        *this = mul(x);
-        return *this;
-    }
-
-    constexpr integer<Tag>&
-    operator/=(const integer<Tag> rhs) noexcept
-    {
-        *this = div(rhs);
-        return *this;
-    }
-
-    template<typename T>
-    constexpr integer<Tag>
-    operator/=(const T rhs) noexcept
-        requires(detail::is_integer<T>)
-    {
-        auto x = create(rhs);
-        *this = div(x);
-        return *this;
-    }
-
-    constexpr integer<Tag>&
-    operator%=(const integer<Tag> rhs) noexcept
-    {
-        *this = rem(rhs);
-        return *this;
-    }
-
-    template<typename T>
-    constexpr integer<Tag>
-    operator%=(const T rhs) noexcept
-        requires(detail::is_integer<T>)
-    {
-        auto x = create(rhs);
-        *this = rem(x);
-        return *this;
+        return *this = rem(rhs);
     }
 
     // bit operators
@@ -3028,53 +2928,6 @@ template<integer_tag Tag> class integer final
 
     value_type value_{0};
 };
-
-// arithmetic operators
-
-template<typename T, typename Tag>
-[[nodiscard]] constexpr integer<Tag>
-operator+(const T lhs, const integer<Tag> rhs) noexcept
-    requires(detail::is_integer<T>)
-{
-    auto x = integer<Tag>::create(lhs);
-    return x.add(rhs);
-}
-
-template<typename T, typename Tag>
-[[nodiscard]] constexpr integer<Tag>
-operator-(const T lhs, const integer<Tag> rhs) noexcept
-    requires(detail::is_integer<T>)
-{
-    auto x = integer<Tag>::create(lhs);
-    return x.sub(rhs);
-}
-
-template<typename T, typename Tag>
-[[nodiscard]] constexpr integer<Tag>
-operator*(const T lhs, const integer<Tag> rhs) noexcept
-    requires(detail::is_integer<T>)
-{
-    auto x = integer<Tag>::create(lhs);
-    return x.mul(rhs);
-}
-
-template<typename T, typename Tag>
-[[nodiscard]] constexpr integer<Tag>
-operator/(const T lhs, const integer<Tag> rhs) noexcept
-    requires(detail::is_integer<T>)
-{
-    auto x = integer<Tag>::create(lhs);
-    return x.div(rhs);
-}
-
-template<typename T, typename Tag>
-[[nodiscard]] constexpr integer<Tag>
-operator%(const T lhs, const integer<Tag> rhs) noexcept
-    requires(detail::is_integer<T>)
-{
-    auto x = integer<Tag>::create(lhs);
-    return x.rem(rhs);
-}
 
 // comparison operators
 

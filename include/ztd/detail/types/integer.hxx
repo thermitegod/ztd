@@ -3111,17 +3111,13 @@ template<integer_tag Tag> class integer final
         neg,
         shr,
         shl,
+        convert,
     };
 
-    static constexpr void
-    panic_if(const bool cond, const panic_type t) noexcept
+    [[noreturn, gnu::cold, gnu::noinline]] static void
+    panic_impl(const panic_type e) noexcept
     {
-        if (!cond) [[likely]]
-        {
-            return;
-        }
-
-        switch (t)
+        switch (e)
         {
             case panic_type::add:
                 ztd::panic("attempt to add with overflow");
@@ -3143,8 +3139,19 @@ template<integer_tag Tag> class integer final
                 ztd::panic("attempt to shift right with overflow");
             case panic_type::shl:
                 ztd::panic("attempt to shift left with overflow");
+            case panic_type::convert:
+                ztd::panic("attempt to create integer overflows");
         }
         std::unreachable();
+    }
+
+    static constexpr void
+    panic_if(const bool cond, const panic_type t) noexcept
+    {
+        if (cond) [[unlikely]]
+        {
+            panic_impl(t);
+        }
     }
 
     value_type value_{0};

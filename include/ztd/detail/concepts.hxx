@@ -18,12 +18,32 @@
 #pragma once
 
 #include <concepts>
+#include <limits>
+#include <type_traits>
+#include <utility>
 
 namespace ztd::detail
 {
-// clang-format off
-template<typename T> concept is_integer          = std::integral<T> && !std::same_as<T, bool> && !std::same_as<T, char>;
-template<typename T> concept is_signed_integer   = is_integer<T> && std::signed_integral<T>;
-template<typename T> concept is_unsigned_integer = is_integer<T> && std::unsigned_integral<T>;
-// clang-format on
+template<typename T>
+concept is_bool = std::same_as<T, bool>;
+
+template<typename T>
+concept is_char = std::same_as<T, char> || std::same_as<T, wchar_t> || std::same_as<T, char8_t> ||
+                  std::same_as<T, char16_t> || std::same_as<T, char32_t>;
+
+template<typename T>
+concept is_integer =
+    std::integral<T> && std::same_as<T, std::remove_cv_t<T>> && !is_bool<T> && !is_char<T>;
+
+template<typename T>
+concept is_signed_integer = is_integer<T> && std::signed_integral<T>;
+
+template<typename T>
+concept is_unsigned_integer = is_integer<T> && std::unsigned_integral<T>;
+
+template<typename From, typename To>
+concept is_lossless_convertible =
+    is_integer<From> && is_integer<To> &&
+    std::cmp_greater_equal(std::numeric_limits<From>::min(), std::numeric_limits<To>::min()) &&
+    std::cmp_less_equal(std::numeric_limits<From>::max(), std::numeric_limits<To>::max());
 } // namespace ztd::detail

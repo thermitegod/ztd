@@ -31,8 +31,6 @@
 #include <type_traits>
 #include <utility>
 
-#include <cmath>
-
 #include "../concepts.hxx"
 #include "../panic.hxx"
 #include "../random.hxx"
@@ -2460,14 +2458,22 @@ template<integer_tag Tag> class integer final
      * @return the logarithm of the number with respect to an arbitrary base, rounded down.
      */
     [[nodiscard]] constexpr integer<detail::u32>
-    ilog(const integer<Tag>& base) const
+    ilog(const integer base) const noexcept
     {
         ztd::panic_if(*this <= 0, "argument of integer logarithm must be positive");
         ztd::panic_if(base < 2, "base of integer logarithm must be at least 2");
 
-        using u32_value_type = detail::u32::value_type;
-        return integer<detail::u32>(static_cast<u32_value_type>(std::log<value_type>(value_) /
-                                                                std::log<value_type>(base.value_)));
+        using U = std::make_unsigned_t<value_type>;
+        const U b = static_cast<U>(base.value_);
+        U n = static_cast<std::make_unsigned_t<value_type>>(value_);
+
+        std::uint32_t r = 0;
+        while (n >= b)
+        {
+            n = static_cast<U>(n / b);
+            ++r;
+        }
+        return integer<detail::u32>::unchecked_create(r);
     }
 
     /**
@@ -2475,12 +2481,12 @@ template<integer_tag Tag> class integer final
      * @return the base 2 logarithm of the number, rounded down.
      */
     [[nodiscard]] constexpr integer<detail::u32>
-    ilog2() const
+    ilog2() const noexcept
     {
         ztd::panic_if(*this <= 0, "argument of integer logarithm must be positive");
 
-        using u32_value_type = detail::u32::value_type;
-        return integer<detail::u32>(static_cast<u32_value_type>(std::log2<integer_type>(value_)));
+        auto u = static_cast<std::make_unsigned_t<value_type>>(value_);
+        return integer<detail::u32>::unchecked_create(std::bit_width(u) - 1);
     }
 
     /**
@@ -2488,12 +2494,9 @@ template<integer_tag Tag> class integer final
      * @return the base 10 logarithm of the number, rounded down.
      */
     [[nodiscard]] constexpr integer<detail::u32>
-    ilog10() const
+    ilog10() const noexcept
     {
-        ztd::panic_if(*this <= 0, "argument of integer logarithm must be positive");
-
-        using u32_value_type = detail::u32::value_type;
-        return integer<detail::u32>(static_cast<u32_value_type>(std::log10<integer_type>(value_)));
+        return ilog(unchecked_create(10));
     }
 
     /**
@@ -2501,7 +2504,7 @@ template<integer_tag Tag> class integer final
      * @return the logarithm of the number with respect to an arbitrary base, rounded down.
      */
     [[nodiscard]] constexpr std::optional<integer<detail::u32>>
-    checked_ilog(const integer<Tag>& base) const noexcept
+    checked_ilog(const integer<Tag> base) const noexcept
     {
         if (*this <= 0 || base < 2)
         {

@@ -64,7 +64,7 @@ template<integer_tag Tag> class integer final
 
     template<integer_tag T> friend class integer;
 
-    constexpr integer() noexcept : value_(static_cast<value_type>(0)) {}
+    constexpr integer() noexcept = default;
 
     template<typename T>
     constexpr integer(const T) noexcept
@@ -76,31 +76,17 @@ template<integer_tag Tag> class integer final
         requires(detail::is_bool<T>)
     = delete ("help: cannot construct an integer from a bool");
 
-    template<typename T>
-    // constexpr explicit integer(const T rhs)
-    constexpr integer(const T rhs) noexcept
-        requires(detail::is_integer<T>)
-        : value_(rhs)
-    {
-    }
+    template<detail::is_integer T> constexpr integer(const T rhs) noexcept : value_(convert(rhs)) {}
 
     /**
      * @brief create
      * @return an integer, side effects determined by default math mode.
      */
-    template<typename T>
-    [[nodiscard]] static constexpr integer<Tag>
+    template<detail::is_integer T>
+    [[nodiscard]] static constexpr integer
     create(const T rhs) noexcept
-        requires(detail::is_integer<T>)
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_create(rhs);
-        }
-        else
-        {
-            return unchecked_create(rhs);
-        }
+        return integer(rhs);
     }
 
     /**
@@ -109,7 +95,7 @@ template<integer_tag Tag> class integer final
      * @param[in] str The string to extract a numeric value from
      * @return The numeric value from str, or std::nullopt.
      */
-    [[nodiscard]] static constexpr std::optional<integer<Tag>>
+    [[nodiscard]] static constexpr std::optional<integer>
     create(std::string_view str) noexcept
     {
         auto e = ztd::from_string<integer_type>(str);
@@ -127,7 +113,7 @@ template<integer_tag Tag> class integer final
      * @return The integer, std::nullopt
      */
     template<typename T>
-    [[nodiscard]] static constexpr std::optional<integer<Tag>>
+    [[nodiscard]] static constexpr std::optional<integer>
     checked_create(const T v) noexcept
         requires(detail::is_integer<T>)
     {
@@ -144,14 +130,12 @@ template<integer_tag Tag> class integer final
      * @param[in] v Integral to create from
      * @return The integer
      */
-    template<typename T>
-    [[nodiscard]] static constexpr integer<Tag>
+    template<detail::is_integer T>
+    [[nodiscard]] static constexpr integer
     strict_create(const T v) noexcept
-        requires(detail::is_integer<T>)
     {
-        auto x = checked_create(v);
-        ztd::panic_if(!x, "attempt to create integer overflows");
-        return *x;
+        panic_if(!std::in_range<value_type>(v), panic_type::convert);
+        return unchecked_create(v);
     }
 
     /**
@@ -160,7 +144,7 @@ template<integer_tag Tag> class integer final
      * @return The integer
      */
     template<typename T>
-    [[nodiscard]] static constexpr integer<Tag>
+    [[nodiscard]] static constexpr integer
     unchecked_create(const T v) noexcept
         requires(detail::is_integer<T>)
     {
@@ -174,7 +158,7 @@ template<integer_tag Tag> class integer final
      * @return The integer
      */
     template<typename T>
-    [[nodiscard]] static constexpr integer<Tag>
+    [[nodiscard]] static constexpr integer
     saturating_create(const T v) noexcept
         requires(detail::is_integer<T>)
     {
@@ -232,7 +216,7 @@ template<integer_tag Tag> class integer final
     operator=(const T rhs) noexcept
         requires(detail::is_integer<T>)
     {
-        value_ = rhs;
+        value_ = convert(rhs);
         return *this;
     }
 
@@ -3152,6 +3136,17 @@ template<integer_tag Tag> class integer final
         {
             panic_impl(t);
         }
+    }
+
+    template<detail::is_integer T>
+    [[nodiscard]] static constexpr value_type
+    convert(const T rhs) noexcept
+    {
+        if constexpr (!detail::is_lossless_convertible<T, value_type> && is_strict_math)
+        {
+            panic_if(!std::in_range<value_type>(rhs), panic_type::convert);
+        }
+        return static_cast<value_type>(rhs);
     }
 
     value_type value_{0};

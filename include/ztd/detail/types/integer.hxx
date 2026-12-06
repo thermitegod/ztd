@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <compare>
 #include <concepts>
 #include <format>
 #include <functional>
@@ -431,94 +432,40 @@ template<integer_tag Tag> class integer final
 
     // comparison operators
 
-    template<typename T>
-    [[nodiscard]] constexpr bool
-    operator==(const integer<T> rhs) const noexcept
+    [[nodiscard]] friend constexpr bool
+    operator==(const integer lhs, const integer rhs) noexcept
     {
-        return std::cmp_equal(value_, rhs.value_);
+        return lhs.value_ == rhs.value_;
+    }
+
+    [[nodiscard]] friend constexpr std::strong_ordering
+    operator<=>(const integer lhs, const integer rhs) noexcept
+    {
+        return lhs.value_ <=> rhs.value_;
     }
 
     template<typename T>
-    [[nodiscard]] constexpr bool
-    operator==(const T rhs) const noexcept
+    [[nodiscard]] friend constexpr bool
+    operator==(const integer lhs, const T rhs) noexcept
         requires(detail::is_integer<T>)
     {
-        return std::cmp_equal(value_, rhs);
+        return std::cmp_equal(lhs.value_, rhs);
     }
 
     template<typename T>
-    [[nodiscard]] constexpr bool
-    operator!=(const integer<T> rhs) const noexcept
-    {
-        return std::cmp_not_equal(value_, rhs.value_);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr bool
-    operator!=(const T rhs) const noexcept
+    [[nodiscard]] friend constexpr std::strong_ordering
+    operator<=>(const integer lhs, const T rhs) noexcept
         requires(detail::is_integer<T>)
     {
-        return std::cmp_not_equal(value_, rhs);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr bool
-    operator<(const integer<T> rhs) const noexcept
-    {
-        return std::cmp_less(value_, rhs.value_);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr bool
-    operator<(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
-    {
-        return std::cmp_less(value_, rhs);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr bool
-    operator<=(const integer<T> rhs) const noexcept
-    {
-        return std::cmp_less_equal(value_, rhs.value_);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr bool
-    operator<=(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
-    {
-        return std::cmp_less_equal(value_, rhs);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr bool
-    operator>(const integer<T> rhs) const noexcept
-    {
-        return std::cmp_greater(value_, rhs.value_);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr bool
-    operator>(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
-    {
-        return std::cmp_greater(value_, rhs);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr bool
-    operator>=(const integer<T> rhs) const noexcept
-    {
-        return std::cmp_greater_equal(value_, rhs.value_);
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr bool
-    operator>=(const T rhs) const noexcept
-        requires(detail::is_integer<T>)
-    {
-        return std::cmp_greater_equal(value_, rhs);
+        if (std::cmp_less(lhs.value_, rhs))
+        {
+            return std::strong_ordering::less;
+        }
+        if (std::cmp_greater(lhs.value_, rhs))
+        {
+            return std::strong_ordering::greater;
+        }
+        return std::strong_ordering::equal;
     }
 
     // functions
@@ -2928,56 +2875,6 @@ template<integer_tag Tag> class integer final
 
     value_type value_{0};
 };
-
-// comparison operators
-
-template<typename T, typename Tag>
-[[nodiscard]] constexpr bool
-operator==(const T lhs, const integer<Tag> rhs) noexcept
-    requires(detail::is_integer<T>)
-{
-    return std::cmp_equal(lhs, rhs.data());
-}
-
-template<typename T, typename Tag>
-[[nodiscard]] constexpr bool
-operator!=(const T lhs, const integer<Tag> rhs) noexcept
-    requires(detail::is_integer<T>)
-{
-    return std::cmp_not_equal(lhs, rhs.data());
-}
-
-template<typename T, typename Tag>
-[[nodiscard]] constexpr bool
-operator<(const T lhs, const integer<Tag> rhs) noexcept
-    requires(detail::is_integer<T>)
-{
-    return std::cmp_less(lhs, rhs.data());
-}
-
-template<typename T, typename Tag>
-[[nodiscard]] constexpr bool
-operator<=(const T lhs, const integer<Tag> rhs) noexcept
-    requires(detail::is_integer<T>)
-{
-    return std::cmp_less_equal(lhs, rhs.data());
-}
-
-template<typename T, typename Tag>
-[[nodiscard]] constexpr bool
-operator>(const T lhs, const integer<Tag> rhs) noexcept
-    requires(detail::is_integer<T>)
-{
-    return std::cmp_greater(lhs, rhs.data());
-}
-
-template<typename T, typename Tag>
-[[nodiscard]] constexpr bool
-operator>=(const T lhs, const integer<Tag> rhs) noexcept
-    requires(detail::is_integer<T>)
-{
-    return std::cmp_greater_equal(lhs, rhs.data());
-}
 } // namespace ztd
 
 template<ztd::integer_tag Tag>

@@ -65,38 +65,6 @@ TEST_SUITE("unsigned integer<T>")
                 CHECK(10z == x);
             }
         }
-
-        SUBCASE("ztd::integer")
-        {
-            SUBCASE("positive")
-            {
-                auto x = Integer(type(10));
-
-                CHECK(x == 10_i8);
-                CHECK(x == 10_i16);
-                CHECK(x == 10_i32);
-                CHECK(x == 10_i64);
-                CHECK(x == 10_isize);
-
-                CHECK(x == 10_u8);
-                CHECK(x == 10_u16);
-                CHECK(x == 10_u32);
-                CHECK(x == 10_u64);
-                CHECK(x == 10_usize);
-
-                CHECK(10_i8 == x);
-                CHECK(10_i16 == x);
-                CHECK(10_i32 == x);
-                CHECK(10_i64 == x);
-                CHECK(10_isize == x);
-
-                CHECK(10_u8 == x);
-                CHECK(10_u16 == x);
-                CHECK(10_u32 == x);
-                CHECK(10_u64 == x);
-                CHECK(10_usize == x);
-            }
-        }
     }
 
     TEST_CASE_TEMPLATE("operator!= ",
@@ -158,55 +126,6 @@ TEST_SUITE("unsigned integer<T>")
                 CHECK(-10z != x);
             }
         }
-
-        SUBCASE("ztd::integer")
-        {
-            SUBCASE("positive")
-            {
-                auto x = Integer(type(5));
-
-                CHECK(x != 10_i8);
-                CHECK(x != 10_i16);
-                CHECK(x != 10_i32);
-                CHECK(x != 10_i64);
-                CHECK(x != 10_isize);
-
-                CHECK(x != 10_u8);
-                CHECK(x != 10_u16);
-                CHECK(x != 10_u32);
-                CHECK(x != 10_u64);
-                CHECK(x != 10_usize);
-
-                CHECK(10_i8 != x);
-                CHECK(10_i16 != x);
-                CHECK(10_i32 != x);
-                CHECK(10_i64 != x);
-                CHECK(10_isize != x);
-
-                CHECK(10_u8 != x);
-                CHECK(10_u16 != x);
-                CHECK(10_u32 != x);
-                CHECK(10_u64 != x);
-                CHECK(10_usize != x);
-            }
-
-            SUBCASE("negative")
-            {
-                auto x = Integer(type(5));
-
-                CHECK(x != -10_i8);
-                CHECK(x != -10_i16);
-                CHECK(x != -10_i32);
-                CHECK(x != -10_i64);
-                CHECK(x != -10_isize);
-
-                CHECK(-10_i8 != x);
-                CHECK(-10_i16 != x);
-                CHECK(-10_i32 != x);
-                CHECK(-10_i64 != x);
-                CHECK(-10_isize != x);
-            }
-        }
     }
 
     TEST_CASE_TEMPLATE("operator> ",
@@ -263,49 +182,6 @@ TEST_SUITE("unsigned integer<T>")
                 CHECK(x > -15l);
                 CHECK(x > -15ll);
                 CHECK(x > -15z);
-            }
-        }
-
-        SUBCASE("ztd::integer")
-        {
-            SUBCASE("positive")
-            {
-                auto x = Integer(type(10));
-
-                CHECK(x > 5_i8);
-                CHECK(x > 5_i16);
-                CHECK(x > 5_i32);
-                CHECK(x > 5_i64);
-                CHECK(x > 5_isize);
-
-                CHECK(x > 5_u8);
-                CHECK(x > 5_u16);
-                CHECK(x > 5_u32);
-                CHECK(x > 5_u64);
-                CHECK(x > 5_usize);
-
-                CHECK(15_i8 > x);
-                CHECK(15_i16 > x);
-                CHECK(15_i32 > x);
-                CHECK(15_i64 > x);
-                CHECK(15_isize > x);
-
-                CHECK(15_u8 > x);
-                CHECK(15_u16 > x);
-                CHECK(15_u32 > x);
-                CHECK(15_u64 > x);
-                CHECK(15_usize > x);
-            }
-
-            SUBCASE("negative")
-            {
-                auto x = Integer(type(10));
-
-                CHECK(x > -15_i8);
-                CHECK(x > -15_i16);
-                CHECK(x > -15_i32);
-                CHECK(x > -15_i64);
-                CHECK(x > -15_isize);
             }
         }
     }
@@ -387,79 +263,6 @@ TEST_SUITE("unsigned integer<T>")
                 CHECK(x >= -15z);
             }
         }
-
-        SUBCASE("ztd::integer")
-        {
-            SUBCASE("positive")
-            {
-                auto x = Integer(type(10));
-
-                CHECK(x >= 10_i8);
-                CHECK(x >= 10_i16);
-                CHECK(x >= 10_i32);
-                CHECK(x >= 10_i64);
-                CHECK(x >= 10_isize);
-
-                CHECK(x >= 5_i8);
-                CHECK(x >= 5_i16);
-                CHECK(x >= 5_i32);
-                CHECK(x >= 5_i64);
-                CHECK(x >= 5_isize);
-
-                CHECK(x >= 10_u8);
-                CHECK(x >= 10_u16);
-                CHECK(x >= 10_u32);
-                CHECK(x >= 10_u64);
-                CHECK(x >= 10_usize);
-
-                CHECK(x >= 5_u8);
-                CHECK(x >= 5_u16);
-                CHECK(x >= 5_u32);
-                CHECK(x >= 5_u64);
-                CHECK(x >= 5_usize);
-
-                CHECK(10_i8 >= x);
-                CHECK(10_i16 >= x);
-                CHECK(10_i32 >= x);
-                CHECK(10_i64 >= x);
-                CHECK(10_isize >= x);
-
-                CHECK(15_i8 >= x);
-                CHECK(15_i16 >= x);
-                CHECK(15_i32 >= x);
-                CHECK(15_i64 >= x);
-                CHECK(15_isize >= x);
-
-                CHECK(10_u8 >= x);
-                CHECK(10_u16 >= x);
-                CHECK(10_u32 >= x);
-                CHECK(10_u64 >= x);
-                CHECK(10_usize >= x);
-
-                CHECK(15_u8 >= x);
-                CHECK(15_u16 >= x);
-                CHECK(15_u32 >= x);
-                CHECK(15_u64 >= x);
-                CHECK(15_usize >= x);
-            }
-
-            SUBCASE("negative")
-            {
-                auto x = Integer(type(10));
-
-                CHECK(x >= -10_i8);
-                CHECK(x >= -10_i16);
-                CHECK(x >= -10_i32);
-                CHECK(x >= -10_i64);
-                CHECK(x >= -10_isize);
-
-                CHECK(x >= -15_i8);
-                CHECK(x >= -15_i16);
-                CHECK(x >= -15_i32);
-                CHECK(x >= -15_i64);
-                CHECK(x >= -15_isize);
-            }
-        }
     }
 
     TEST_CASE_TEMPLATE("operator< ",
@@ -506,38 +309,6 @@ TEST_SUITE("unsigned integer<T>")
                 CHECK(5ll < x);
                 CHECK(5uz < x);
                 CHECK(5z < x);
-            }
-        }
-
-        SUBCASE("ztd::integer")
-        {
-            SUBCASE("positive")
-            {
-                auto x = Integer(type(10));
-
-                CHECK(x < 15_i8);
-                CHECK(x < 15_i16);
-                CHECK(x < 15_i32);
-                CHECK(x < 15_i64);
-                CHECK(x < 15_isize);
-
-                CHECK(x < 15_u8);
-                CHECK(x < 15_u16);
-                CHECK(x < 15_u32);
-                CHECK(x < 15_u64);
-                CHECK(x < 15_usize);
-
-                CHECK(5_i8 < x);
-                CHECK(5_i16 < x);
-                CHECK(5_i32 < x);
-                CHECK(5_i64 < x);
-                CHECK(5_isize < x);
-
-                CHECK(5_u8 < x);
-                CHECK(5_u16 < x);
-                CHECK(5_u32 < x);
-                CHECK(5_u64 < x);
-                CHECK(5_usize < x);
             }
         }
     }
@@ -612,73 +383,6 @@ TEST_SUITE("unsigned integer<T>")
                 CHECK(x <= 10l);
                 CHECK(x <= 10ll);
                 CHECK(x <= 10z);
-            }
-        }
-
-        SUBCASE("ztd::integer")
-        {
-            SUBCASE("positive")
-            {
-                auto x = Integer(type(10));
-
-                CHECK(x <= 10_i8);
-                CHECK(x <= 10_i16);
-                CHECK(x <= 10_i32);
-                CHECK(x <= 10_i64);
-                CHECK(x <= 10_isize);
-
-                CHECK(x <= 15_i8);
-                CHECK(x <= 15_i16);
-                CHECK(x <= 15_i32);
-                CHECK(x <= 15_i64);
-                CHECK(x <= 15_isize);
-
-                CHECK(x <= 10_u8);
-                CHECK(x <= 10_u16);
-                CHECK(x <= 10_u32);
-                CHECK(x <= 10_u64);
-                CHECK(x <= 10_usize);
-
-                CHECK(x <= 15_u8);
-                CHECK(x <= 15_u16);
-                CHECK(x <= 15_u32);
-                CHECK(x <= 15_u64);
-                CHECK(x <= 15_usize);
-
-                CHECK(10_i8 <= x);
-                CHECK(10_i16 <= x);
-                CHECK(10_i32 <= x);
-                CHECK(10_i64 <= x);
-                CHECK(10_isize <= x);
-
-                CHECK(5_i8 <= x);
-                CHECK(5_i16 <= x);
-                CHECK(5_i32 <= x);
-                CHECK(5_i64 <= x);
-                CHECK(5_isize <= x);
-
-                CHECK(10_u8 <= x);
-                CHECK(10_u16 <= x);
-                CHECK(10_u32 <= x);
-                CHECK(10_u64 <= x);
-                CHECK(10_usize <= x);
-
-                CHECK(5_u8 <= x);
-                CHECK(5_u16 <= x);
-                CHECK(5_u32 <= x);
-                CHECK(5_u64 <= x);
-                CHECK(5_usize <= x);
-            }
-
-            SUBCASE("negative")
-            {
-                auto x = Integer(type(10));
-
-                CHECK(x <= 10_i8);
-                CHECK(x <= 10_i16);
-                CHECK(x <= 10_i32);
-                CHECK(x <= 10_i64);
-                CHECK(x <= 10_isize);
             }
         }
     }

@@ -49,6 +49,12 @@
 
 namespace ztd
 {
+template<typename T> struct overflow_result final
+{
+    T value;
+    bool overflow;
+};
+
 template<integer_tag Tag> class integer final
 {
     static constexpr bool is_strict_math = std::same_as<detail::default_math, detail::math_strict>;
@@ -1546,7 +1552,7 @@ template<integer_tag Tag> class integer final
      * @brief overflowing_abs - Overflowing absolute value
      * @return self.abs(), If an overflow would occur the minimum value will be returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_abs() const noexcept
         requires(tag::is_signed)
     {
@@ -1561,7 +1567,7 @@ template<integer_tag Tag> class integer final
      * @brief overflowing_add - Overflowing addition
      * @return self + rhs, If an overflow would occurred the wrapped value is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_add(const integer<Tag> rhs) const noexcept
     {
         integer_type result;
@@ -1573,7 +1579,7 @@ template<integer_tag Tag> class integer final
      * @brief overflowing_add - Overflowing addition
      * @return self + rhs, If an overflow would occurred the wrapped value is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_add(const integer<sign_conversion> rhs) const noexcept
     {
         integer_type result;
@@ -1585,7 +1591,7 @@ template<integer_tag Tag> class integer final
      * @brief overflowing_sub - Overflowing subtraction
      * @return self - rhs, If an overflow would occurred the wrapped value is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_sub(const integer<Tag> rhs) const noexcept
     {
         integer_type result;
@@ -1597,7 +1603,7 @@ template<integer_tag Tag> class integer final
      * @brief overflowing_sub - Overflowing subtraction
      * @return self - rhs, If an overflow would occurred the wrapped value is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_sub(const integer<sign_conversion> rhs) const noexcept
     {
         integer_type result;
@@ -1609,7 +1615,7 @@ template<integer_tag Tag> class integer final
      * @brief overflowing_mul - Overflowing multiplication
      * @return self * rhs, If an overflow would occurred the wrapped value is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_mul(const integer<Tag> rhs) const noexcept
     {
         integer_type result;
@@ -1621,7 +1627,7 @@ template<integer_tag Tag> class integer final
      * @brief overflowing_div - Overflowing division
      * @return self / rhs, If an overflow would occur then MIN is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_div(const integer<Tag> rhs) const noexcept
     {
         panic_if(rhs == 0, panic_type::div_zero);
@@ -1643,7 +1649,7 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded towards zero. If an overflow would occur then
      * MIN is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_div_down(const integer<Tag> rhs) const noexcept
     {
         return overflowing_div(rhs);
@@ -1654,7 +1660,7 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded away from zero. If an overflow would occur then
      * MIN is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_div_up(const integer<Tag> rhs) const noexcept
     {
         panic_if(rhs == 0, panic_type::div_zero);
@@ -1680,7 +1686,7 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded towards negative infinity. If an overflow would
      * occur then MIN is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_div_floor(const integer<Tag> rhs) const noexcept
     {
         panic_if(rhs == 0, panic_type::div_zero);
@@ -1706,7 +1712,7 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded towards positive infinity. If an overflow would
      * occur then MIN is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_div_ceil(const integer<Tag> rhs) const noexcept
     {
         panic_if(rhs == 0, panic_type::div_zero);
@@ -1733,7 +1739,7 @@ template<integer_tag Tag> class integer final
      * when rhs > 0 and toward positive infinity when rhs < 0. If an
      * overflow would occur then MIN is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_div_euclid(const integer<Tag> rhs) const noexcept
     {
         panic_if(rhs == 0, panic_type::div_zero);
@@ -1757,7 +1763,7 @@ template<integer_tag Tag> class integer final
      * @brief overflowing_rem - Overflowing remainder
      * @return self % rhs, If an overflow would occur then 0 is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_rem(const integer<Tag> rhs) const noexcept
     {
         panic_if(rhs == 0, panic_type::rem_zero);
@@ -1776,7 +1782,7 @@ template<integer_tag Tag> class integer final
      * @brief overflowing_rem_euclid - Overflowing euclidean remainder
      * @return self % rhs, If an overflow would occur then 0 is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_rem_euclid(const integer<Tag> rhs) const noexcept
     {
         panic_if(rhs == 0, panic_type::rem_zero);
@@ -1815,7 +1821,7 @@ template<integer_tag Tag> class integer final
      * @brief overflowing_neg - Overflowing negation
      * @return -self, If an overflow would occur the minimum value will be returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_neg() const noexcept
     {
         if constexpr (detail::is_signed_integer<integer_type>)
@@ -1842,7 +1848,7 @@ template<integer_tag Tag> class integer final
      * @brief overflowing_pow - Overflowing exponentiation.
      * @return self.pow(exp), If an overflow would occurred the wrapped value is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_pow(const integer<detail::u32> exp) const noexcept
     {
         if (*this == 0)
@@ -1868,7 +1874,7 @@ template<integer_tag Tag> class integer final
      * is too large, then value is masked with (N-1) where N is the number of bits, and this
      * value is then used to perform the shift.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_shl(const integer<detail::u32> rhs) const noexcept
     {
         using U = std::make_unsigned_t<value_type>;
@@ -1888,7 +1894,7 @@ template<integer_tag Tag> class integer final
      * is too large, then value is masked with (N-1) where N is the number of bits, and this
      * value is then used to perform the shift.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
+    [[nodiscard]] constexpr overflow_result<integer>
     overflowing_shr(const integer<detail::u32> rhs) const noexcept
     {
         const std::uint32_t bits = BITS().data();

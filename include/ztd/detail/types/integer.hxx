@@ -67,8 +67,13 @@ template<integer_tag Tag> class integer final
     constexpr integer() noexcept : value_(static_cast<value_type>(0)) {}
 
     template<typename T>
-    constexpr integer(const T rhs) noexcept
-        requires(std::same_as<T, bool>)
+    constexpr integer(const T) noexcept
+        requires(detail::is_char<T>)
+    = delete ("help: cannot construct an integer from a char");
+
+    template<typename T>
+    constexpr integer(const T) noexcept
+        requires(detail::is_bool<T>)
     = delete ("help: cannot construct an integer from a bool");
 
     template<typename T>
@@ -204,7 +209,7 @@ template<integer_tag Tag> class integer final
 
     // conversions operators
 
-    explicit operator bool() = delete ("help: use either '!= 0' or '== 0'");
+    explicit operator bool() const = delete ("help: use either '!= 0' or '== 0'");
 
     constexpr operator uint8_t() = delete ("help: implicit conversion is not supported");
     constexpr operator uint16_t() = delete ("help: implicit conversion is not supported");
@@ -221,8 +226,15 @@ template<integer_tag Tag> class integer final
 
     // assignment operators
 
-    constexpr integer<Tag>&
-    operator=(const bool rhs) = delete ("help: cannot assign a bool to an integer");
+    template<typename T>
+    constexpr integer<Tag>& operator=(const T)
+        requires(detail::is_char<T>)
+    = delete ("help: cannot assign a char to an integer");
+
+    template<typename T>
+    constexpr integer<Tag>& operator=(const T)
+        requires(detail::is_bool<T>)
+    = delete ("help: cannot assign a bool to an integer");
 
     template<typename T>
     constexpr integer<Tag>&

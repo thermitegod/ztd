@@ -49,6 +49,8 @@ namespace ztd
 {
 template<integer_tag Tag> class integer final
 {
+    static constexpr bool is_strict_math = std::same_as<detail::default_math, detail::math_strict>;
+
   public:
     using tag = Tag;
     using value_type = tag::value_type;
@@ -86,7 +88,7 @@ template<integer_tag Tag> class integer final
     create(const T rhs) noexcept
         requires(detail::is_integer<T>)
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_create(rhs);
         }
@@ -762,7 +764,7 @@ template<integer_tag Tag> class integer final
     abs() const noexcept
         requires(tag::is_signed)
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_abs();
         }
@@ -779,7 +781,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     add(const integer<Tag> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_add(rhs);
         }
@@ -796,7 +798,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     add(const integer<sign_conversion> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_add(rhs);
         }
@@ -813,7 +815,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     sub(const integer<Tag> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_sub(rhs);
         }
@@ -830,7 +832,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     sub(const integer<sign_conversion> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_sub(rhs);
         }
@@ -847,7 +849,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     mul(const integer<Tag> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_mul(rhs);
         }
@@ -864,7 +866,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     div(const integer<Tag> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_div(rhs);
         }
@@ -883,7 +885,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     div_down(const integer<Tag> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_div_down(rhs);
         }
@@ -900,7 +902,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     div_up(const integer<Tag> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_div_up(rhs);
         }
@@ -917,7 +919,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     div_floor(const integer<Tag> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_div_floor(rhs);
         }
@@ -934,7 +936,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     div_ceil(const integer<Tag> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_div_ceil(rhs);
         }
@@ -953,7 +955,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     div_euclid(const integer<Tag> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_div_euclid(rhs);
         }
@@ -985,7 +987,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     rem(const integer<Tag> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_rem(rhs);
         }
@@ -1002,7 +1004,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     rem_euclid(const integer<Tag> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_rem_euclid(rhs);
         }
@@ -1019,7 +1021,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     neg() const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_neg();
         }
@@ -1036,7 +1038,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     pow(const integer<detail::u32> exp) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_pow(exp);
         }
@@ -1053,7 +1055,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     shl(const integer<detail::u32> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_shl(rhs);
         }
@@ -1070,7 +1072,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     shr(const integer<detail::u32> rhs) const noexcept
     {
-        if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+        if constexpr (is_strict_math)
         {
             return strict_shr(rhs);
         }
@@ -2552,7 +2554,7 @@ template<integer_tag Tag> class integer final
         auto x = checked_next_power_of_two();
         if (!x)
         {
-            if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+            if constexpr (is_strict_math)
             {
                 ztd::panic("next power of two overflow");
             }
@@ -2964,7 +2966,7 @@ template<integer_tag Tag> class integer final
         auto x = checked_next_multiple_of(rhs);
         if (!x)
         {
-            if constexpr (std::same_as<detail::default_math, detail::math_strict>)
+            if constexpr (is_strict_math)
             {
                 ztd::panic("next multiple overflow");
             }

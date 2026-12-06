@@ -112,7 +112,7 @@ template<integer_tag Tag> class integer final
         {
             return std::nullopt;
         }
-        return unchecked_create(e.value());
+        return unchecked_create(*e);
     }
 
     /**
@@ -146,7 +146,7 @@ template<integer_tag Tag> class integer final
     {
         auto x = checked_create(v);
         ztd::panic_if(!x, "attempt to create integer overflows");
-        return x.value();
+        return *x;
     }
 
     /**
@@ -1430,7 +1430,7 @@ template<integer_tag Tag> class integer final
         {
             return MAX();
         }
-        return x.value();
+        return *x;
     }
 
     /**
@@ -1613,7 +1613,7 @@ template<integer_tag Tag> class integer final
     {
         auto x = checked_abs();
         panic_if(!x, panic_type::neg);
-        return x.value();
+        return *x;
     }
 
     /**
@@ -2563,7 +2563,7 @@ template<integer_tag Tag> class integer final
                 return unchecked_create(0);
             }
         }
-        return x.value();
+        return *x;
     }
 
     /**
@@ -2608,7 +2608,7 @@ template<integer_tag Tag> class integer final
         {
             return unchecked_create(0);
         }
-        return x.value();
+        return *x;
     }
 
     /**
@@ -2975,7 +2975,7 @@ template<integer_tag Tag> class integer final
                 return unchecked_create(0);
             }
         }
-        return x.value();
+        return *x;
     }
 
     /**

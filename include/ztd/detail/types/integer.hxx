@@ -96,14 +96,9 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief create
-     *
-     *  - Extract a numeric value from a string, the string must only
-     *    be a numeric and can not be a mix of letters, numbers, or control
-     *    characters.
-     *
+     * @brief create - Extract a numeric value from a string, the string must only
+     * be a numeric and can not be a mix of letters, numbers, or control characters.
      * @param[in] str The string to extract a numeric value from
-     *
      * @return The numeric value from str, or std::nullopt.
      */
     [[nodiscard]] static constexpr std::optional<integer<Tag>>
@@ -118,25 +113,21 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief checked_create
-     *
-     *  - Create an integer with bounds checking. If the integral
-     *    value will not fit in this type return std::nullopt.
-     *
+     * @brief checked_create - Create an integer with bounds checking. If the integral
+     * value will not fit in this type return std::nullopt.
      * @param[in] v Integral to create from
-     *
      * @return The integer, std::nullopt
      */
     template<typename T>
     [[nodiscard]] static constexpr std::optional<integer<Tag>>
-    checked_create(const T rhs) noexcept
+    checked_create(const T v) noexcept
         requires(detail::is_integer<T>)
     {
-        if (!std::in_range<integer_type>(rhs))
+        if (!std::in_range<integer_type>(v))
         {
             return std::nullopt;
         }
-        return unchecked_create(rhs);
+        return unchecked_create(v);
     }
 
     /**
@@ -147,10 +138,10 @@ template<typename Tag> class integer final
      */
     template<typename T>
     [[nodiscard]] static constexpr integer<Tag>
-    strict_create(const T rhs) noexcept
+    strict_create(const T v) noexcept
         requires(detail::is_integer<T>)
     {
-        auto x = checked_create(rhs);
+        auto x = checked_create(v);
         ztd::panic_if(!x, "attempt to create integer overflows");
         return x.value();
     }
@@ -169,13 +160,9 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief saturating_create
-     *
-     *  - Create an integer, saturating the value if it will
-     *    not fit in this type.
-     *
+     * @brief saturating_create - Create an integer, saturating the value if it
+     * will not fit in this type.
      * @param[in] v Integral to create from
-     *
      * @return The integer
      */
     template<typename T>
@@ -958,8 +945,9 @@ template<typename Tag> class integer final
 
     /**
      * @brief div_euclid - euclidean division
-     * @return self / rhs, rounded towards the nearest integer. Exact ties are
-     * rounded towards positive infinity. side effects determined by default math mode.
+     * @return self / rhs, euclidean: rounds toward negative infinity
+     * when rhs > 0 and toward positive infinity when rhs < 0.
+     * side effects determined by default math mode.
      */
     [[nodiscard]] constexpr integer<Tag>
     div_euclid(const integer<Tag> rhs) const noexcept
@@ -1075,7 +1063,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief shl - integer shift right.
+     * @brief shr - integer shift right.
      * @return self >> rhs, side effects determined by default math mode.
      */
     [[nodiscard]] constexpr integer<Tag>
@@ -1300,9 +1288,9 @@ template<typename Tag> class integer final
 
     /**
      * @brief checked_div_euclid - Checked euclidean division
-     * @return self / rhs, rounded towards the nearest integer. Exact ties are
-     * rounded towards positive infinity, or std::nullopt if a overflow, underflow,
-     * or other error occured.
+     * @return self / rhs, euclidean: rounds toward negative infinity
+     * when rhs > 0 and toward positive infinity when rhs < 0, or std::nullopt
+     * if a overflow, underflow, or other error occured.
      */
     [[nodiscard]] constexpr std::optional<integer<Tag>>
     checked_div_euclid(const integer<Tag> rhs) const noexcept
@@ -1427,7 +1415,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief saturating_abs - Checked absolute value
+     * @brief saturating_abs - Saturating absolute value
      * @return self.abs(), instead of overflowing will return a saturated value.
      */
     [[nodiscard]] constexpr integer<Tag>
@@ -1443,7 +1431,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief saturating_add - Checked integer addition
+     * @brief saturating_add - Saturating integer addition
      * @return self + rhs, instead of overflowing will return a saturated value.
      */
     [[nodiscard]] constexpr integer<Tag>
@@ -1453,14 +1441,14 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief saturating_add - Checked integer addition
+     * @brief saturating_add - Saturating integer addition
      * @return self + rhs, instead of overflowing will return a saturated value.
      */
     [[nodiscard]] constexpr integer<Tag> saturating_add(const integer<sign_conversion> rhs)
         const noexcept = delete ("TODO std::add_sat requires both args are the same type");
 
     /**
-     * @brief saturating_sub - Checked integer subtraction
+     * @brief saturating_sub - Saturating integer subtraction
      * @return self - rhs, instead of overflowing will return a saturated value.
      */
     [[nodiscard]] constexpr integer<Tag>
@@ -1470,14 +1458,14 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief saturating_sub - Checked integer subtraction
+     * @brief saturating_sub - Saturating integer subtraction
      * @return self - rhs, instead of overflowing will return a saturated value.
      */
     [[nodiscard]] constexpr integer<Tag> saturating_sub(const integer<sign_conversion> rhs)
         const noexcept = delete ("TODO std::sub_sat requires both args are the same type");
 
     /**
-     * @brief saturating_mul - Checked integer multiplication
+     * @brief saturating_mul - Saturating integer multiplication
      * @return self * rhs, instead of overflowing will return a saturated value.
      */
     [[nodiscard]] constexpr integer<Tag>
@@ -1487,7 +1475,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief saturating_div - Checked integer division
+     * @brief saturating_div - Saturating integer division
      * @return self / rhs, instead of overflowing will return a saturated value.
      */
     [[nodiscard]] constexpr integer<Tag>
@@ -1566,9 +1554,9 @@ template<typename Tag> class integer final
 
     /**
      * @brief saturating_div_euclid - Saturating euclidean division
-     * @return self / rhs, rounded towards the nearest integer. Exact ties are
-     * rounded towards positive infinity, instead of overflowing will return a
-     * saturated value.
+     * @return self / rhs, euclidean: rounds toward negative infinity
+     * when rhs > 0 and toward positive infinity when rhs < 0, instead
+     * of overflowing will return a saturated value.
      */
     [[nodiscard]] constexpr integer<Tag>
     saturating_div_euclid(const integer<Tag> rhs) const noexcept
@@ -1593,7 +1581,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief saturating_pow - Strict integer exponentiation.
+     * @brief saturating_pow - Saturating integer exponentiation.
      * @return self.pow(exp), instead of overflowing will return a saturated value.
      */
     [[nodiscard]] constexpr integer<Tag>
@@ -1753,9 +1741,9 @@ template<typename Tag> class integer final
 
     /**
      * @brief strict_div_euclid - Strict euclidean division
-     * @return self / rhs, rounded towards the nearest integer. Exact ties are
-     * rounded towards positive infinity. Will panic on any overflow, underflow,
-     * or any other error that occured.
+     * @return self / rhs, euclidean: rounds toward negative infinity
+     * when rhs > 0 and toward positive infinity when rhs < 0. Will panic on
+     * any overflow, underflow, or any other error that occured.
      */
     [[nodiscard]] constexpr integer<Tag>
     strict_div_euclid(const integer<Tag> rhs) const noexcept
@@ -1838,7 +1826,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_abs - Wrapping (modular) absolute value
+     * @brief overflowing_abs - Overflowing absolute value
      * @return self.abs(), If an overflow would occur the minimum value will be returned.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -1853,7 +1841,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_add - Wrapping (modular) addition
+     * @brief overflowing_add - Overflowing addition
      * @return self + rhs, If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -1865,7 +1853,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_add - Wrapping (modular) addition
+     * @brief overflowing_add - Overflowing addition
      * @return self + rhs, If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -1877,7 +1865,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_sub - Wrapping (modular) subtraction
+     * @brief overflowing_sub - Overflowing subtraction
      * @return self - rhs, If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -1889,7 +1877,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_sub - Wrapping (modular) subtraction
+     * @brief overflowing_sub - Overflowing subtraction
      * @return self - rhs, If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -1901,7 +1889,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_mul - Wrapping (modular) multiplication
+     * @brief overflowing_mul - Overflowing multiplication
      * @return self * rhs, If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -1913,7 +1901,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_div - Wrapping (modular) division
+     * @brief overflowing_div - Overflowing division
      * @return self / rhs, If an overflow would occur then MIN is returned.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -1932,7 +1920,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_div_down - Wrapping (modular) division
+     * @brief overflowing_div_down - Overflowing division
      * NOTE - this has the same behaviour as div(), use when you want to explicitly
      * set the rounding mode.
      * @return self / rhs, rounded towards zero. If an overflow would occur then
@@ -1945,7 +1933,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_div_up - Wrapping (modular) division
+     * @brief overflowing_div_up - Overflowing division
      * @return self / rhs, rounded away from zero. If an overflow would occur then
      * MIN is returned.
      */
@@ -1971,7 +1959,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_div_floor - Wrapping (modular) division
+     * @brief overflowing_div_floor - Overflowing division
      * @return self / rhs, rounded towards negative infinity. If an overflow would
      * occur then MIN is returned.
      */
@@ -1997,7 +1985,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_div_ceil - Wrapping (modular) division
+     * @brief overflowing_div_ceil - Overflowing division
      * @return self / rhs, rounded towards positive infinity. If an overflow would
      * occur then MIN is returned.
      */
@@ -2023,9 +2011,10 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_div_euclid - Wrapping euclidean division
-     * @return self / rhs, rounded towards the nearest integer. Exact ties are
-     * rounded towards positive infinity. If an overflow would occur then MIN is returned.
+     * @brief overflowing_div_euclid - Overflowing euclidean division
+     * @return self / rhs, euclidean: rounds toward negative infinity
+     * when rhs > 0 and toward positive infinity when rhs < 0. If an
+     * overflow would occur then MIN is returned.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
     overflowing_div_euclid(const integer<Tag> rhs) const noexcept
@@ -2048,7 +2037,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_rem - Wrapping (modular) remainder
+     * @brief overflowing_rem - Overflowing remainder
      * @return self % rhs, If an overflow would occur then 0 is returned.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -2067,7 +2056,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_rem_euclid - Wrapping euclidean remainder
+     * @brief overflowing_rem_euclid - Overflowing euclidean remainder
      * @return self % rhs, If an overflow would occur then 0 is returned.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -2106,7 +2095,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_neg - Wrapping (modular) negation
+     * @brief overflowing_neg - Overflowing negation
      * @return -self, If an overflow would occur the minimum value will be returned.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -2133,7 +2122,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_pow - Wrapping (modular) exponentiation.
+     * @brief overflowing_pow - Overflowing exponentiation.
      * @return self.pow(exp), If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -2156,10 +2145,10 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_shl - Wrapping shift left.
+     * @brief overflowing_shl - Overflowing shift left.
      * @return the shifted version of self along with a boolean indicating whether
      * the shift value was larger than or equal to the number of bits. If the shift value
-     * is too large, then value is masked (N-1) where N is the number of bits, and this
+     * is too large, then value is masked with (N-1) where N is the number of bits, and this
      * value is then used to perform the shift.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -2186,10 +2175,10 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief overflowing_shr - Wrapping shift right.
+     * @brief overflowing_shr - Overflowing shift right.
      * @return the shifted version of self along with a boolean indicating whether
      * the shift value was larger than or equal to the number of bits. If the shift value
-     * is too large, then value is masked (N-1) where N is the number of bits, and this
+     * is too large, then value is masked with (N-1) where N is the number of bits, and this
      * value is then used to perform the shift.
      */
     [[nodiscard]] constexpr std::tuple<integer<Tag>, bool>
@@ -2332,8 +2321,8 @@ template<typename Tag> class integer final
 
     /**
      * @brief wrapping_div_euclid - Wrapping euclidean division
-     * @return self / rhs, rounded towards the nearest integer. Exact ties are
-     * rounded towards positive infinity.
+     * @return self / rhs, euclidean: rounds toward negative infinity
+     * when rhs > 0 and toward positive infinity when rhs < 0.
      */
     [[nodiscard]] constexpr integer<Tag>
     wrapping_div_euclid(const integer<Tag> rhs) const noexcept
@@ -2387,7 +2376,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief wrapping_shl - Strict integer shift left.
+     * @brief wrapping_shl - Wrapping integer shift left.
      * @return self << rhs, If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr integer<Tag>
@@ -2398,7 +2387,7 @@ template<typename Tag> class integer final
     }
 
     /**
-     * @brief wrapping_shr - Strict integer shift right.
+     * @brief wrapping_shr - Wrapping integer shift right.
      * @return self >> rhs, If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr integer<Tag>
@@ -2649,8 +2638,8 @@ template<typename Tag> class integer final
     /**
      * @brief checked_next_power_of_two
      * @return the smallest power of two greater than or equal to self.
-     *         If the next power of two is greater than the type's maximum
-     *         value, std::nullopt is returned.
+     * If the next power of two is greater than the type's maximum value,
+     * std::nullopt is returned.
      */
     [[nodiscard]] constexpr std::optional<integer<Tag>>
     checked_next_power_of_two() const noexcept
@@ -2766,9 +2755,9 @@ template<typename Tag> class integer final
     /**
      * @brief signum
      * @return a number that represents the sign of self
-     *         - -1 if the number is negative
-     *         - 0 if the number is zero
-     *         - 1 if the number is positive
+     * -1 if the number is negative
+     * 0 if the number is zero
+     * 1 if the number is positive
      */
     [[nodiscard]] constexpr integer<Tag>
     signum() const noexcept

@@ -217,6 +217,52 @@ TEST_SUITE("unsigned integer<T>")
         }
     }
 
+    TEST_CASE_TEMPLATE("reverse_bits ",
+                       TestType,
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
+    {
+        using Integer = TestType;
+
+        constexpr std::uint32_t top = Integer::BITS().data() - 1;
+        const Integer high = Integer(1) << top;
+
+        SUBCASE("zero")
+        {
+            CHECK(Integer(0).reverse_bits() == 0);
+            CHECK((~Integer(0)).reverse_bits() == ~Integer(0));
+        }
+
+        SUBCASE("lowest and highest bit swap")
+        {
+            CHECK(Integer(1).reverse_bits() == high);
+            CHECK(high.reverse_bits() == 1);
+        }
+
+        SUBCASE("mirrored position")
+        {
+            for (const auto k : std::views::iota(0u, top + 1))
+            {
+                CAPTURE(k);
+                CHECK((Integer(1) << k).reverse_bits() == (Integer(1) << (top - k)));
+            }
+        }
+
+        SUBCASE("multi bit")
+        {
+            CHECK(Integer(6).reverse_bits() == (Integer(3) << (top - 2)));
+        }
+
+        SUBCASE("overflow")
+        {
+            CHECK((Integer::MAX() >> 1).reverse_bits() == Integer::MAX() - 1);
+        }
+    }
+
     TEST_CASE_TEMPLATE("swap_bytes ",
                        TestType,
                        //

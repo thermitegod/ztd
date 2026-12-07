@@ -2183,6 +2183,26 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief reverse_bits
+     * @return self with the order of its bits reversed.
+     */
+    [[nodiscard]] constexpr integer
+    reverse_bits() const noexcept
+    {
+        using U = std::make_unsigned_t<value_type>;
+        constexpr U all = static_cast<U>(~U{0});
+        constexpr U m1 = static_cast<U>(all / 0x03);
+        constexpr U m2 = static_cast<U>(all / 0x05);
+        constexpr U m4 = static_cast<U>(all / 0x11);
+
+        U u = static_cast<std::make_unsigned_t<value_type>>(value_);
+        u = static_cast<U>(((u >> 1) & m1) | ((u & m1) << 1));
+        u = static_cast<U>(((u >> 2) & m2) | ((u & m2) << 2));
+        u = static_cast<U>(((u >> 4) & m4) | ((u & m4) << 4));
+        return unchecked_create(std::byteswap(u));
+    }
+
+    /**
      * @brief swap_bytes
      * @return reverses the byte order of the integer.
      */

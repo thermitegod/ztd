@@ -19,31 +19,53 @@
 
 #include <concepts>
 #include <limits>
+#include <stdfloat>
 #include <type_traits>
 #include <utility>
 
-namespace ztd::detail
+namespace ztd
 {
 template<typename T>
-concept is_bool = std::same_as<T, bool>;
+concept is_boolean = std::same_as<T, bool>;
 
 template<typename T>
-concept is_char = std::same_as<T, char> || std::same_as<T, wchar_t> || std::same_as<T, char8_t> ||
-                  std::same_as<T, char16_t> || std::same_as<T, char32_t>;
+concept is_character =
+    std::same_as<T, char> || std::same_as<T, wchar_t> || std::same_as<T, char8_t> ||
+    std::same_as<T, char16_t> || std::same_as<T, char32_t>;
 
 template<typename T>
-concept is_integer =
-    std::integral<T> && std::same_as<T, std::remove_cv_t<T>> && !is_bool<T> && !is_char<T>;
+concept is_builtin_floating_standard =
+    std::same_as<T, float> || std::same_as<T, double> || std::same_as<T, long double>;
+
+#if 0
+// TODO supporting std::float16_t, std::float128_t would require a lot more code changes
+template<typename T>
+concept is_builtin_floating_extended =
+    std::same_as<T, std::float16_t> || std::same_as<T, std::float32_t> ||
+    std::same_as<T, std::float64_t> || std::same_as<T, std::float128_t> ||
+    std::same_as<T, std::bfloat16_t>;
+#else
+template<typename T>
+concept is_builtin_floating_extended =
+    std::same_as<T, std::float32_t> || std::same_as<T, std::float64_t>;
+#endif
 
 template<typename T>
-concept is_signed_integer = is_integer<T> && std::signed_integral<T>;
+concept is_builtin_floating = is_builtin_floating_standard<T> || is_builtin_floating_extended<T>;
 
 template<typename T>
-concept is_unsigned_integer = is_integer<T> && std::unsigned_integral<T>;
+concept is_builtin_integer =
+    std::integral<T> && std::same_as<T, std::remove_cv_t<T>> && !is_boolean<T> && !is_character<T>;
+
+template<typename T>
+concept is_builtin_signed_integer = is_builtin_integer<T> && std::signed_integral<T>;
+
+template<typename T>
+concept is_builtin_unsigned_integer = is_builtin_integer<T> && std::unsigned_integral<T>;
 
 template<typename From, typename To>
 concept is_lossless_convertible =
-    is_integer<From> && is_integer<To> &&
+    is_builtin_integer<From> && is_builtin_integer<To> &&
     std::cmp_greater_equal(std::numeric_limits<From>::min(), std::numeric_limits<To>::min()) &&
     std::cmp_less_equal(std::numeric_limits<From>::max(), std::numeric_limits<To>::max());
-} // namespace ztd::detail
+} // namespace ztd

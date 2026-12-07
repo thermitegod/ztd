@@ -46,7 +46,7 @@ template<typename T>
 [[nodiscard]] inline T
 random(const T min = std::numeric_limits<T>::min(),
        const T max = std::numeric_limits<T>::max()) noexcept
-    requires(detail::is_integer<T>)
+    requires(is_builtin_integer<T>)
 {
     ztd::panic_if(min > max, "random: min ({}) is greater than max ({})", min, max);
 

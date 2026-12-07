@@ -40,7 +40,7 @@ template<base B, std::size_t S> class byte
 
     template<typename T>
     constexpr explicit byte(const T& rhs)
-        requires(detail::is_unsigned_integer<T>)
+        requires(is_builtin_unsigned_integer<T>)
         : value_(rhs)
     {
         calculate();
@@ -69,7 +69,7 @@ template<base B, std::size_t S> class byte
     template<typename T>
     [[nodiscard]] constexpr byte
     operator*(const T& rhs) const noexcept
-        requires(detail::is_unsigned_integer<T>)
+        requires(is_builtin_unsigned_integer<T>)
     {
         return byte{value_ * ztd::u64(rhs)};
     }
@@ -77,7 +77,7 @@ template<base B, std::size_t S> class byte
     template<typename T>
     [[nodiscard]] constexpr byte
     operator/(const T& rhs) const noexcept
-        requires(detail::is_unsigned_integer<T>)
+        requires(is_builtin_unsigned_integer<T>)
     {
         return byte{value_ / ztd::u64(rhs)};
     }
@@ -85,7 +85,7 @@ template<base B, std::size_t S> class byte
     template<typename T>
     [[nodiscard]] constexpr byte
     operator%(const T& rhs) const noexcept
-        requires(detail::is_unsigned_integer<T>)
+        requires(is_builtin_unsigned_integer<T>)
     {
         return byte{value_ % ztd::u64(rhs)};
     }
@@ -109,7 +109,7 @@ template<base B, std::size_t S> class byte
     template<typename T>
     constexpr byte&
     operator*=(const T& rhs) noexcept
-        requires(detail::is_unsigned_integer<T>)
+        requires(is_builtin_unsigned_integer<T>)
     {
         value_ *= ztd::u64(rhs);
         calculate();
@@ -119,7 +119,7 @@ template<base B, std::size_t S> class byte
     template<typename T>
     constexpr byte&
     operator/=(const T& rhs) noexcept
-        requires(detail::is_unsigned_integer<T>)
+        requires(is_builtin_unsigned_integer<T>)
     {
         value_ /= ztd::u64(rhs);
         calculate();
@@ -129,7 +129,7 @@ template<base B, std::size_t S> class byte
     template<typename T>
     constexpr byte&
     operator%=(const T& rhs) noexcept
-        requires(detail::is_unsigned_integer<T>)
+        requires(is_builtin_unsigned_integer<T>)
     {
         value_ %= ztd::u64(rhs);
         calculate();

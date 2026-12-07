@@ -70,21 +70,21 @@ template<integer_tag Tag> class integer final
 
     template<typename T>
     constexpr integer(const T) noexcept
-        requires(detail::is_char<T>)
+        requires(is_character<T>)
     = delete ("help: cannot construct an integer from a char");
 
     template<typename T>
     constexpr integer(const T) noexcept
-        requires(detail::is_bool<T>)
+        requires(is_boolean<T>)
     = delete ("help: cannot construct an integer from a bool");
 
-    template<detail::is_integer T> constexpr integer(const T rhs) noexcept : value_(convert(rhs)) {}
+    template<is_builtin_integer T> constexpr integer(const T rhs) noexcept : value_(convert(rhs)) {}
 
     /**
      * @brief create
      * @return an integer, side effects determined by default math mode.
      */
-    template<detail::is_integer T>
+    template<is_builtin_integer T>
     [[nodiscard]] static constexpr integer
     create(const T rhs) noexcept
     {
@@ -114,10 +114,9 @@ template<integer_tag Tag> class integer final
      * @param[in] v Integral to create from
      * @return The integer, std::nullopt
      */
-    template<typename T>
+    template<is_builtin_integer T>
     [[nodiscard]] static constexpr std::optional<integer>
     checked_create(const T v) noexcept
-        requires(detail::is_integer<T>)
     {
         if (!std::in_range<value_type>(v))
         {
@@ -132,7 +131,7 @@ template<integer_tag Tag> class integer final
      * @param[in] v Integral to create from
      * @return The integer
      */
-    template<detail::is_integer T>
+    template<is_builtin_integer T>
     [[nodiscard]] static constexpr integer
     strict_create(const T v) noexcept
     {
@@ -145,10 +144,9 @@ template<integer_tag Tag> class integer final
      * @param[in] v Integral to create from
      * @return The integer
      */
-    template<typename T>
+    template<is_builtin_integer T>
     [[nodiscard]] static constexpr integer
     unchecked_create(const T v) noexcept
-        requires(detail::is_integer<T>)
     {
         return integer(static_cast<value_type>(v));
     }
@@ -159,10 +157,9 @@ template<integer_tag Tag> class integer final
      * @param[in] v Integral to create from
      * @return The integer
      */
-    template<typename T>
+    template<is_builtin_integer T>
     [[nodiscard]] static constexpr integer
     saturating_create(const T v) noexcept
-        requires(detail::is_integer<T>)
     {
         return unchecked_create(std::saturating_cast<value_type>(v));
     }
@@ -199,18 +196,18 @@ template<integer_tag Tag> class integer final
 
     template<typename T>
     constexpr integer& operator=(const T)
-        requires(detail::is_char<T>)
+        requires(is_character<T>)
     = delete ("help: cannot assign a char to an integer");
 
     template<typename T>
     constexpr integer& operator=(const T)
-        requires(detail::is_bool<T>)
+        requires(is_boolean<T>)
     = delete ("help: cannot assign a bool to an integer");
 
     template<typename T>
     constexpr integer&
     operator=(const T rhs) noexcept
-        requires(detail::is_integer<T>)
+        requires(is_builtin_integer<T>)
     {
         value_ = convert(rhs);
         return *this;
@@ -368,7 +365,7 @@ template<integer_tag Tag> class integer final
 
     // bit shift left
 
-    template<detail::is_integer T>
+    template<is_builtin_integer T>
     [[nodiscard]] constexpr integer
     operator<<(const T rhs) const noexcept
     {
@@ -382,7 +379,7 @@ template<integer_tag Tag> class integer final
         return shl(shift_amount(rhs.value_, panic_type::shl));
     }
 
-    template<detail::is_integer T>
+    template<is_builtin_integer T>
     constexpr integer&
     operator<<=(const T rhs) noexcept
     {
@@ -398,7 +395,7 @@ template<integer_tag Tag> class integer final
 
     // bit shift right
 
-    template<detail::is_integer T>
+    template<is_builtin_integer T>
     [[nodiscard]] constexpr integer
     operator>>(const T rhs) const noexcept
     {
@@ -411,7 +408,7 @@ template<integer_tag Tag> class integer final
         return shr(shift_amount(rhs.value_, panic_type::shr));
     }
 
-    template<detail::is_integer T>
+    template<is_builtin_integer T>
     constexpr integer&
     operator>>=(const T rhs) noexcept
     {
@@ -441,7 +438,7 @@ template<integer_tag Tag> class integer final
     template<typename T>
     [[nodiscard]] friend constexpr bool
     operator==(const integer lhs, const T rhs) noexcept
-        requires(detail::is_integer<T>)
+        requires(is_builtin_integer<T>)
     {
         return std::cmp_equal(lhs.value_, rhs);
     }
@@ -449,7 +446,7 @@ template<integer_tag Tag> class integer final
     template<typename T>
     [[nodiscard]] friend constexpr std::strong_ordering
     operator<=>(const integer lhs, const T rhs) noexcept
-        requires(detail::is_integer<T>)
+        requires(is_builtin_integer<T>)
     {
         if (std::cmp_less(lhs.value_, rhs))
         {
@@ -2817,11 +2814,11 @@ template<integer_tag Tag> class integer final
         }
     }
 
-    template<detail::is_integer T>
+    template<is_builtin_integer T>
     [[nodiscard]] static constexpr value_type
     convert(const T rhs) noexcept
     {
-        if constexpr (!detail::is_lossless_convertible<T, value_type> && is_strict_math)
+        if constexpr (!is_lossless_convertible<T, value_type> && is_strict_math)
         {
             panic_if(!std::in_range<value_type>(rhs), panic_type::convert);
         }
@@ -2851,7 +2848,7 @@ template<integer_tag Tag> class integer final
         return r.value;
     }
 
-    template<detail::is_integer T>
+    template<is_builtin_integer T>
     [[nodiscard]] static constexpr integer<detail::u32>
     shift_amount(const T n, [[maybe_unused]] const panic_type t) noexcept
     {

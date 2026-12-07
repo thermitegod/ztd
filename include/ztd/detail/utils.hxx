@@ -42,7 +42,7 @@ namespace ztd
 template<typename T>
 [[nodiscard]] constexpr std::expected<T, std::error_code>
 from_string(std::string_view str) noexcept
-    requires(detail::is_integer<T> || std::is_floating_point_v<T>)
+    requires(is_builtin_integer<T> || std::is_floating_point_v<T>)
 {
     T result{};
     const auto [ptr, ec] = std::from_chars(str.data(), str.data() + str.size(), result);
@@ -72,7 +72,7 @@ from_string(std::string_view str) noexcept
 template<typename T>
 [[nodiscard]] constexpr std::array<T, 2>
 divmod(T lhs, T rhs) noexcept
-    requires(detail::is_integer<T>)
+    requires(is_builtin_integer<T>)
 {
     return {T(lhs / rhs), T(lhs % rhs)};
 }

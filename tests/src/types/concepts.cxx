@@ -25,58 +25,58 @@ TEST_SUITE("integer<T>")
 {
     TEST_CASE("type traits")
     {
-        SUBCASE("is_integer")
+        SUBCASE("is_builtin_integer")
         {
-            CHECK(ztd::detail::is_integer<std::uint8_t>);
-            CHECK(ztd::detail::is_integer<std::uint16_t>);
-            CHECK(ztd::detail::is_integer<std::uint32_t>);
-            CHECK(ztd::detail::is_integer<std::uint64_t>);
-            CHECK(ztd::detail::is_integer<std::size_t>);
+            CHECK(ztd::is_builtin_integer<std::uint8_t>);
+            CHECK(ztd::is_builtin_integer<std::uint16_t>);
+            CHECK(ztd::is_builtin_integer<std::uint32_t>);
+            CHECK(ztd::is_builtin_integer<std::uint64_t>);
+            CHECK(ztd::is_builtin_integer<std::size_t>);
 
-            CHECK(ztd::detail::is_integer<std::int8_t>);
-            CHECK(ztd::detail::is_integer<std::int16_t>);
-            CHECK(ztd::detail::is_integer<std::int32_t>);
-            CHECK(ztd::detail::is_integer<std::int64_t>);
-            CHECK(ztd::detail::is_integer<std::ptrdiff_t>);
+            CHECK(ztd::is_builtin_integer<std::int8_t>);
+            CHECK(ztd::is_builtin_integer<std::int16_t>);
+            CHECK(ztd::is_builtin_integer<std::int32_t>);
+            CHECK(ztd::is_builtin_integer<std::int64_t>);
+            CHECK(ztd::is_builtin_integer<std::ptrdiff_t>);
 
-            CHECK_FALSE(ztd::detail::is_integer<char>);
-            CHECK_FALSE(ztd::detail::is_integer<bool>);
+            CHECK_FALSE(ztd::is_builtin_integer<char>);
+            CHECK_FALSE(ztd::is_builtin_integer<bool>);
         }
 
-        SUBCASE("is_signed_integer")
+        SUBCASE("is_signed_builtin_integer")
         {
-            CHECK_FALSE(ztd::detail::is_signed_integer<std::uint8_t>);
-            CHECK_FALSE(ztd::detail::is_signed_integer<std::uint16_t>);
-            CHECK_FALSE(ztd::detail::is_signed_integer<std::uint32_t>);
-            CHECK_FALSE(ztd::detail::is_signed_integer<std::uint64_t>);
-            CHECK_FALSE(ztd::detail::is_signed_integer<std::size_t>);
+            CHECK_FALSE(ztd::is_builtin_signed_integer<std::uint8_t>);
+            CHECK_FALSE(ztd::is_builtin_signed_integer<std::uint16_t>);
+            CHECK_FALSE(ztd::is_builtin_signed_integer<std::uint32_t>);
+            CHECK_FALSE(ztd::is_builtin_signed_integer<std::uint64_t>);
+            CHECK_FALSE(ztd::is_builtin_signed_integer<std::size_t>);
 
-            CHECK(ztd::detail::is_signed_integer<std::int8_t>);
-            CHECK(ztd::detail::is_signed_integer<std::int16_t>);
-            CHECK(ztd::detail::is_signed_integer<std::int32_t>);
-            CHECK(ztd::detail::is_signed_integer<std::int64_t>);
-            CHECK(ztd::detail::is_signed_integer<std::ptrdiff_t>);
+            CHECK(ztd::is_builtin_signed_integer<std::int8_t>);
+            CHECK(ztd::is_builtin_signed_integer<std::int16_t>);
+            CHECK(ztd::is_builtin_signed_integer<std::int32_t>);
+            CHECK(ztd::is_builtin_signed_integer<std::int64_t>);
+            CHECK(ztd::is_builtin_signed_integer<std::ptrdiff_t>);
 
-            CHECK_FALSE(ztd::detail::is_signed_integer<char>);
-            CHECK_FALSE(ztd::detail::is_signed_integer<bool>);
+            CHECK_FALSE(ztd::is_builtin_signed_integer<char>);
+            CHECK_FALSE(ztd::is_builtin_signed_integer<bool>);
         }
 
-        SUBCASE("is_unsigned_integer")
+        SUBCASE("is_unsigned_builtin_integer")
         {
-            CHECK(ztd::detail::is_unsigned_integer<std::uint8_t>);
-            CHECK(ztd::detail::is_unsigned_integer<std::uint16_t>);
-            CHECK(ztd::detail::is_unsigned_integer<std::uint32_t>);
-            CHECK(ztd::detail::is_unsigned_integer<std::uint64_t>);
-            CHECK(ztd::detail::is_unsigned_integer<std::size_t>);
+            CHECK(ztd::is_builtin_unsigned_integer<std::uint8_t>);
+            CHECK(ztd::is_builtin_unsigned_integer<std::uint16_t>);
+            CHECK(ztd::is_builtin_unsigned_integer<std::uint32_t>);
+            CHECK(ztd::is_builtin_unsigned_integer<std::uint64_t>);
+            CHECK(ztd::is_builtin_unsigned_integer<std::size_t>);
 
-            CHECK_FALSE(ztd::detail::is_unsigned_integer<std::int8_t>);
-            CHECK_FALSE(ztd::detail::is_unsigned_integer<std::int16_t>);
-            CHECK_FALSE(ztd::detail::is_unsigned_integer<std::int32_t>);
-            CHECK_FALSE(ztd::detail::is_unsigned_integer<std::int64_t>);
-            CHECK_FALSE(ztd::detail::is_unsigned_integer<std::ptrdiff_t>);
+            CHECK_FALSE(ztd::is_builtin_unsigned_integer<std::int8_t>);
+            CHECK_FALSE(ztd::is_builtin_unsigned_integer<std::int16_t>);
+            CHECK_FALSE(ztd::is_builtin_unsigned_integer<std::int32_t>);
+            CHECK_FALSE(ztd::is_builtin_unsigned_integer<std::int64_t>);
+            CHECK_FALSE(ztd::is_builtin_unsigned_integer<std::ptrdiff_t>);
 
-            CHECK_FALSE(ztd::detail::is_unsigned_integer<char>);
-            CHECK_FALSE(ztd::detail::is_unsigned_integer<bool>);
+            CHECK_FALSE(ztd::is_builtin_unsigned_integer<char>);
+            CHECK_FALSE(ztd::is_builtin_unsigned_integer<bool>);
         }
     }
 }

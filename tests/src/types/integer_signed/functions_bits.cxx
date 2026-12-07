@@ -179,6 +179,75 @@ TEST_SUITE("signed integer<T>")
         }
     }
 
+    TEST_CASE_TEMPLATE("highest_one and lowest_one",
+                       TestType,
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
+    {
+        using Integer = TestType;
+
+        constexpr std::uint32_t top = Integer::BITS().data() - 1;
+
+        SUBCASE("zero")
+        {
+            CHECK(Integer(0).highest_one() == std::nullopt);
+            CHECK(Integer(0).lowest_one() == std::nullopt);
+        }
+
+        SUBCASE("single bit")
+        {
+            for (const auto k : std::views::iota(0u, top + 1))
+            {
+                CAPTURE(k);
+                const Integer x = Integer(1) << k;
+                CHECK(x.highest_one() == k);
+                CHECK(x.lowest_one() == k);
+            }
+        }
+
+        SUBCASE("two bits")
+        {
+            for (const auto lo : std::views::iota(0u, top + 1))
+            {
+                for (const auto hi : std::views::iota(lo, top + 1))
+                {
+                    CAPTURE(lo);
+                    CAPTURE(hi);
+                    const Integer x = (Integer(1) << lo) | (Integer(1) << hi);
+                    CHECK(x.lowest_one() == lo);
+                    CHECK(x.highest_one() == hi);
+                }
+            }
+        }
+
+        SUBCASE("all bits set")
+        {
+            CHECK((~Integer(0)).highest_one() == top);
+            CHECK((~Integer(0)).lowest_one() == 0);
+        }
+
+        SUBCASE("limits")
+        {
+            if constexpr (Integer::tag::is_signed)
+            {
+                CHECK(Integer::MAX().highest_one() == top - 1);
+                CHECK(Integer::MAX().lowest_one() == 0);
+                CHECK(Integer::MIN().highest_one() == top);
+                CHECK(Integer::MIN().lowest_one() == top);
+                CHECK(Integer(-1).highest_one() == top);
+            }
+            else
+            {
+                CHECK(Integer::MAX().highest_one() == top);
+                CHECK(Integer::MAX().lowest_one() == 0);
+            }
+        }
+    }
+
     TEST_CASE_TEMPLATE("rotate_right ",
                        TestType,
                        //

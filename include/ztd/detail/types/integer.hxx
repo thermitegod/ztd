@@ -2157,6 +2157,36 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief highest_one
+     * @return the index of the highest bit set to one, or std::nullopt if self is zero.
+     */
+    [[nodiscard]] constexpr std::optional<integer<detail::u32>>
+    highest_one() const noexcept
+    {
+        const auto u = static_cast<std::make_unsigned_t<value_type>>(value_);
+        if (u == 0)
+        {
+            return std::nullopt;
+        }
+        return integer<detail::u32>::unchecked_create(std::bit_width(u) - 1);
+    }
+
+    /**
+     * @brief lowest_one
+     * @return the index of the lowest bit set to one, or std::nullopt if self is zero.
+     */
+    [[nodiscard]] constexpr std::optional<integer<detail::u32>>
+    lowest_one() const noexcept
+    {
+        const auto u = static_cast<std::make_unsigned_t<value_type>>(value_);
+        if (u == 0)
+        {
+            return std::nullopt;
+        }
+        return integer<detail::u32>::unchecked_create(std::countr_zero(u));
+    }
+
+    /**
      * @brief rotate_right
      * @return the bits shifted to the right by a specified amount, n, wrapping
      * the truncated bits to the end of the resulting integer.

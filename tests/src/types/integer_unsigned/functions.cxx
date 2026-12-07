@@ -75,6 +75,63 @@ TEST_SUITE("unsigned integer<T>")
         CHECK((Integer(10)).abs_diff(Integer(100)) == Integer(90));
     }
 
+    TEST_CASE_TEMPLATE("checked_signed_diff ",
+                       TestType,
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
+    {
+        using Integer = TestType;
+        using Signed = Integer::signed_t;
+
+        constexpr std::uint32_t top = Integer::BITS().data() - 1;
+
+        const Integer zero(0);
+        const Integer half = Integer(1) << top;
+        const Integer below_half = half - 1;
+
+        SUBCASE("equal operands")
+        {
+            for (const Integer v : {zero, Integer(1), below_half, half, Integer::MAX()})
+            {
+                CAPTURE(v);
+                CHECK(v.checked_signed_diff(v) == 0);
+            }
+        }
+
+        SUBCASE("small differences")
+        {
+            CHECK(Integer(100).checked_signed_diff(Integer(50)) == 50);
+            CHECK(Integer(50).checked_signed_diff(Integer(100)) == -50);
+        }
+
+        SUBCASE("small difference sign boundary")
+        {
+            CHECK(half.checked_signed_diff(below_half) == 1);
+            CHECK(below_half.checked_signed_diff(half) == -1);
+            CHECK(Integer::MAX().checked_signed_diff(Integer::MAX() - 1) == 1);
+            CHECK((Integer::MAX() - 1).checked_signed_diff(Integer::MAX()) == -1);
+        }
+
+        SUBCASE("limits")
+        {
+            CHECK(below_half.checked_signed_diff(zero) == Signed::MAX());
+            CHECK(zero.checked_signed_diff(half) == Signed::MIN());
+        }
+
+        SUBCASE("overflow")
+        {
+            CHECK(half.checked_signed_diff(zero) == std::nullopt);
+            CHECK(zero.checked_signed_diff(half + 1) == std::nullopt);
+
+            CHECK(Integer::MAX().checked_signed_diff(zero) == std::nullopt);
+            CHECK(zero.checked_signed_diff(Integer::MAX()) == std::nullopt);
+        }
+    }
+
     TEST_CASE_TEMPLATE("max ",
                        TestType,
                        //

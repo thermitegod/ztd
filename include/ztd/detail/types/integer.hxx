@@ -2074,6 +2074,25 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief checked_signed_diff
+     * @return self - rhs as the signed type of the same width, or std::nullopt
+     * if the difference does not fit.
+     */
+    [[nodiscard]] constexpr std::optional<signed_t>
+    checked_signed_diff(const integer rhs) const noexcept
+        requires(tag::is_unsigned)
+    {
+        using S = std::make_signed_t<value_type>;
+        const S diff = static_cast<S>(static_cast<value_type>(value_ - rhs.value_));
+
+        if ((value_ >= rhs.value_) == (diff < 0))
+        {
+            return std::nullopt;
+        }
+        return signed_t::unchecked_create(diff);
+    }
+
+    /**
      * @brief unsigned_abs
      * @return the absolute value of self without any wrapping or panicking.
      */

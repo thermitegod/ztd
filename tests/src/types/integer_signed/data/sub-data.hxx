@@ -41,49 +41,49 @@ template<typename T>
 std::vector<detail::sub<T>> sub_data{
     // zero
     {
-        .x = T(typename T::integer_type(0)),
-        .y = T(typename T::integer_type(0)),
-        .result = T(typename T::integer_type(0)),
+        .x = T(typename T::value_type(0)),
+        .y = T(typename T::value_type(0)),
+        .result = T(typename T::value_type(0)),
     },
 
     // positive - positive
     {
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(10)),
-        .result = T(typename T::integer_type(-5)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(10)),
+        .result = T(typename T::value_type(-5)),
     },
 
     // positive - negative
     {
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(-10)),
-        .result = T(typename T::integer_type(15)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(-10)),
+        .result = T(typename T::value_type(15)),
     },
 
     {
-        .x = T(typename T::integer_type(10)),
-        .y = T(typename T::integer_type(-5)),
-        .result = T(typename T::integer_type(15)),
+        .x = T(typename T::value_type(10)),
+        .y = T(typename T::value_type(-5)),
+        .result = T(typename T::value_type(15)),
     },
 
     // negative - positive
     {
-        .x = T(typename T::integer_type(-5)),
-        .y = T(typename T::integer_type(10)),
-        .result = T(typename T::integer_type(-15)),
+        .x = T(typename T::value_type(-5)),
+        .y = T(typename T::value_type(10)),
+        .result = T(typename T::value_type(-15)),
     },
 
     {
-        .x = T(typename T::integer_type(-10)),
-        .y = T(typename T::integer_type(5)),
-        .result = T(typename T::integer_type(-15)),
+        .x = T(typename T::value_type(-10)),
+        .y = T(typename T::value_type(5)),
+        .result = T(typename T::value_type(-15)),
     },
 
     // negative - negative
     {
-        .x = T(typename T::integer_type(-5)),
-        .y = T(typename T::integer_type(-10)),
-        .result = T(typename T::integer_type(5)),
+        .x = T(typename T::value_type(-5)),
+        .y = T(typename T::value_type(-10)),
+        .result = T(typename T::value_type(5)),
     },
 };
 
@@ -92,29 +92,29 @@ template<typename T, typename U>
 std::vector<detail::sub_unsigned<T, U>> sub_unsigned_data{
     // zerosub
     {
-        .x = T(typename T::integer_type(0)),
-        .y = U(typename U::integer_type(0)),
-        .result = T(typename T::integer_type(0)),
+        .x = T(typename T::value_type(0)),
+        .y = U(typename U::value_type(0)),
+        .result = T(typename T::value_type(0)),
     },
 
     // positive - positive
     {
-        .x = T(typename T::integer_type(5)),
-        .y = U(typename U::integer_type(10)),
-        .result = T(typename T::integer_type(-5)),
+        .x = T(typename T::value_type(5)),
+        .y = U(typename U::value_type(10)),
+        .result = T(typename T::value_type(-5)),
     },
 
     // negative - positive
     {
-        .x = T(typename T::integer_type(-5)),
-        .y = U(typename U::integer_type(10)),
-        .result = T(typename T::integer_type(-15)),
+        .x = T(typename T::value_type(-5)),
+        .y = U(typename U::value_type(10)),
+        .result = T(typename T::value_type(-15)),
     },
 
     {
-        .x = T(typename T::integer_type(-10)),
-        .y = U(typename U::integer_type(5)),
-        .result = T(typename T::integer_type(-15)),
+        .x = T(typename T::value_type(-10)),
+        .y = U(typename U::value_type(5)),
+        .result = T(typename T::value_type(-15)),
     },
 };
 } // namespace test::signed_int

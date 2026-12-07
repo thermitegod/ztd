@@ -32,7 +32,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK(Integer::MAX() == std::numeric_limits<type>::max());
     }
@@ -46,7 +46,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK(Integer::MIN() == std::numeric_limits<type>::min());
     }
@@ -83,27 +83,27 @@ TEST_SUITE("unsigned integer<T>")
     {
         SUBCASE("u8")
         {
-            CHECK(sizeof(ztd::v2::u8) == sizeof(ztd::v2::u8::integer_type));
+            CHECK(sizeof(ztd::v2::u8) == sizeof(ztd::v2::u8::value_type));
         }
 
         SUBCASE("u16")
         {
-            CHECK(sizeof(ztd::v2::u16) == sizeof(ztd::v2::u16::integer_type));
+            CHECK(sizeof(ztd::v2::u16) == sizeof(ztd::v2::u16::value_type));
         }
 
         SUBCASE("u32")
         {
-            CHECK(sizeof(ztd::v2::u32) == sizeof(ztd::v2::u32::integer_type));
+            CHECK(sizeof(ztd::v2::u32) == sizeof(ztd::v2::u32::value_type));
         }
 
         SUBCASE("u64")
         {
-            CHECK(sizeof(ztd::v2::u64) == sizeof(ztd::v2::u64::integer_type));
+            CHECK(sizeof(ztd::v2::u64) == sizeof(ztd::v2::u64::value_type));
         }
 
         SUBCASE("usize")
         {
-            CHECK(sizeof(ztd::v2::usize) == sizeof(ztd::v2::usize::integer_type));
+            CHECK(sizeof(ztd::v2::usize) == sizeof(ztd::v2::usize::value_type));
         }
     }
 }

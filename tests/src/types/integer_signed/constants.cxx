@@ -32,7 +32,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK(Integer::MAX() == std::numeric_limits<type>::max());
     }
@@ -46,7 +46,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK(Integer::MIN() == std::numeric_limits<type>::min());
     }
@@ -83,27 +83,27 @@ TEST_SUITE("signed integer<T>")
     {
         SUBCASE("i8")
         {
-            CHECK(sizeof(ztd::v2::i8) == sizeof(ztd::v2::i8::integer_type));
+            CHECK(sizeof(ztd::v2::i8) == sizeof(ztd::v2::i8::value_type));
         }
 
         SUBCASE("i16")
         {
-            CHECK(sizeof(ztd::v2::i16) == sizeof(ztd::v2::i16::integer_type));
+            CHECK(sizeof(ztd::v2::i16) == sizeof(ztd::v2::i16::value_type));
         }
 
         SUBCASE("i32")
         {
-            CHECK(sizeof(ztd::v2::i32) == sizeof(ztd::v2::i32::integer_type));
+            CHECK(sizeof(ztd::v2::i32) == sizeof(ztd::v2::i32::value_type));
         }
 
         SUBCASE("i64")
         {
-            CHECK(sizeof(ztd::v2::i64) == sizeof(ztd::v2::i64::integer_type));
+            CHECK(sizeof(ztd::v2::i64) == sizeof(ztd::v2::i64::value_type));
         }
 
         SUBCASE("isize")
         {
-            CHECK(sizeof(ztd::v2::isize) == sizeof(ztd::v2::isize::integer_type));
+            CHECK(sizeof(ztd::v2::isize) == sizeof(ztd::v2::isize::value_type));
         }
     }
 }

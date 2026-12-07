@@ -34,51 +34,51 @@ std::vector<detail::div<T>> div_data{
     // positive / positive
     {
         // low decimal
-        .x = T(typename T::integer_type(7)),
-        .y = T(typename T::integer_type(3)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(7)),
+        .y = T(typename T::value_type(3)),
+        .result = T(typename T::value_type(2)),
     },
 
     {
         // mid decimal
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(2)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(2)),
+        .result = T(typename T::value_type(2)),
     },
 
     {
         // high decimal
-        .x = T(typename T::integer_type(8)),
-        .y = T(typename T::integer_type(3)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(8)),
+        .y = T(typename T::value_type(3)),
+        .result = T(typename T::value_type(2)),
     },
 
     {
         // exact
-        .x = T(typename T::integer_type(10)),
-        .y = T(typename T::integer_type(5)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(10)),
+        .y = T(typename T::value_type(5)),
+        .result = T(typename T::value_type(2)),
     },
 
     // zero dividend
     {
-        .x = T(typename T::integer_type(0)),
-        .y = T(typename T::integer_type(5)),
-        .result = typename T::integer_type(0),
+        .x = T(typename T::value_type(0)),
+        .y = T(typename T::value_type(5)),
+        .result = typename T::value_type(0),
     },
 
     // dividend smaller than divisor
     {
-        .x = T(typename T::integer_type(1)),
-        .y = T(typename T::integer_type(3)),
-        .result = typename T::integer_type(0),
+        .x = T(typename T::value_type(1)),
+        .y = T(typename T::value_type(3)),
+        .result = typename T::value_type(0),
     },
 
     // divisor +1
     {
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(1)),
-        .result = T(typename T::integer_type(5)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(1)),
+        .result = T(typename T::value_type(5)),
     },
 };
 
@@ -87,51 +87,51 @@ std::vector<detail::div<T>> div_up_data{
     // positive / positive
     {
         // low decimal
-        .x = T(typename T::integer_type(7)),
-        .y = T(typename T::integer_type(3)),
-        .result = T(typename T::integer_type(3)),
+        .x = T(typename T::value_type(7)),
+        .y = T(typename T::value_type(3)),
+        .result = T(typename T::value_type(3)),
     },
 
     {
         // mid decimal
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(2)),
-        .result = T(typename T::integer_type(3)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(2)),
+        .result = T(typename T::value_type(3)),
     },
 
     {
         // high decimal
-        .x = T(typename T::integer_type(8)),
-        .y = T(typename T::integer_type(3)),
-        .result = T(typename T::integer_type(3)),
+        .x = T(typename T::value_type(8)),
+        .y = T(typename T::value_type(3)),
+        .result = T(typename T::value_type(3)),
     },
 
     {
         // exact
-        .x = T(typename T::integer_type(10)),
-        .y = T(typename T::integer_type(5)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(10)),
+        .y = T(typename T::value_type(5)),
+        .result = T(typename T::value_type(2)),
     },
 
     // zero dividend
     {
-        .x = T(typename T::integer_type(0)),
-        .y = T(typename T::integer_type(5)),
-        .result = typename T::integer_type(0),
+        .x = T(typename T::value_type(0)),
+        .y = T(typename T::value_type(5)),
+        .result = typename T::value_type(0),
     },
 
     // dividend smaller than divisor
     {
-        .x = T(typename T::integer_type(1)),
-        .y = T(typename T::integer_type(3)),
-        .result = typename T::integer_type(1),
+        .x = T(typename T::value_type(1)),
+        .y = T(typename T::value_type(3)),
+        .result = typename T::value_type(1),
     },
 
     // divisor +1, -1
     {
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(1)),
-        .result = T(typename T::integer_type(5)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(1)),
+        .result = T(typename T::value_type(5)),
     },
 };
 
@@ -140,50 +140,50 @@ std::vector<detail::div<T>> div_floor_data{
     // positive / positive
     {
         // low decimal
-        .x = T(typename T::integer_type(7)),
-        .y = T(typename T::integer_type(3)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(7)),
+        .y = T(typename T::value_type(3)),
+        .result = T(typename T::value_type(2)),
     },
 
     {
         // mid decimal
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(2)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(2)),
+        .result = T(typename T::value_type(2)),
     },
 
     {
         // high decimal
-        .x = T(typename T::integer_type(8)),
-        .y = T(typename T::integer_type(3)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(8)),
+        .y = T(typename T::value_type(3)),
+        .result = T(typename T::value_type(2)),
     },
 
     {
         // exact
-        .x = T(typename T::integer_type(10)),
-        .y = T(typename T::integer_type(5)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(10)),
+        .y = T(typename T::value_type(5)),
+        .result = T(typename T::value_type(2)),
     },
 
     // zero dividend
     {
-        .x = T(typename T::integer_type(0)),
-        .y = T(typename T::integer_type(5)),
-        .result = typename T::integer_type(0),
+        .x = T(typename T::value_type(0)),
+        .y = T(typename T::value_type(5)),
+        .result = typename T::value_type(0),
     },
     // dividend smaller than divisor
     {
-        .x = T(typename T::integer_type(1)),
-        .y = T(typename T::integer_type(3)),
-        .result = typename T::integer_type(0),
+        .x = T(typename T::value_type(1)),
+        .y = T(typename T::value_type(3)),
+        .result = typename T::value_type(0),
     },
 
     // divisor +1
     {
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(1)),
-        .result = T(typename T::integer_type(5)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(1)),
+        .result = T(typename T::value_type(5)),
     },
 };
 
@@ -192,51 +192,51 @@ std::vector<detail::div<T>> div_ceil_data{
     // positive / positive
     {
         // low decimal
-        .x = T(typename T::integer_type(7)),
-        .y = T(typename T::integer_type(3)),
-        .result = T(typename T::integer_type(3)),
+        .x = T(typename T::value_type(7)),
+        .y = T(typename T::value_type(3)),
+        .result = T(typename T::value_type(3)),
     },
 
     {
         // mid decimal
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(2)),
-        .result = T(typename T::integer_type(3)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(2)),
+        .result = T(typename T::value_type(3)),
     },
 
     {
         // high decimal
-        .x = T(typename T::integer_type(8)),
-        .y = T(typename T::integer_type(3)),
-        .result = T(typename T::integer_type(3)),
+        .x = T(typename T::value_type(8)),
+        .y = T(typename T::value_type(3)),
+        .result = T(typename T::value_type(3)),
     },
 
     {
         // exact
-        .x = T(typename T::integer_type(10)),
-        .y = T(typename T::integer_type(5)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(10)),
+        .y = T(typename T::value_type(5)),
+        .result = T(typename T::value_type(2)),
     },
 
     // zero dividend
     {
-        .x = T(typename T::integer_type(0)),
-        .y = T(typename T::integer_type(5)),
-        .result = typename T::integer_type(0),
+        .x = T(typename T::value_type(0)),
+        .y = T(typename T::value_type(5)),
+        .result = typename T::value_type(0),
     },
 
     // dividend smaller than divisor
     {
-        .x = T(typename T::integer_type(1)),
-        .y = T(typename T::integer_type(3)),
-        .result = typename T::integer_type(1),
+        .x = T(typename T::value_type(1)),
+        .y = T(typename T::value_type(3)),
+        .result = typename T::value_type(1),
     },
 
     // divisor +1
     {
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(1)),
-        .result = T(typename T::integer_type(5)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(1)),
+        .result = T(typename T::value_type(5)),
     },
 };
 
@@ -245,51 +245,51 @@ std::vector<detail::div<T>> div_euclid_data{
     // positive / positive
     {
         // low decimal
-        .x = T(typename T::integer_type(7)),
-        .y = T(typename T::integer_type(3)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(7)),
+        .y = T(typename T::value_type(3)),
+        .result = T(typename T::value_type(2)),
     },
 
     {
         // mid decimal
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(2)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(2)),
+        .result = T(typename T::value_type(2)),
     },
 
     {
         // high decimal
-        .x = T(typename T::integer_type(8)),
-        .y = T(typename T::integer_type(3)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(8)),
+        .y = T(typename T::value_type(3)),
+        .result = T(typename T::value_type(2)),
     },
 
     {
         // exact
-        .x = T(typename T::integer_type(10)),
-        .y = T(typename T::integer_type(5)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(10)),
+        .y = T(typename T::value_type(5)),
+        .result = T(typename T::value_type(2)),
     },
 
     // zero dividend
     {
-        .x = T(typename T::integer_type(0)),
-        .y = T(typename T::integer_type(5)),
-        .result = typename T::integer_type(0),
+        .x = T(typename T::value_type(0)),
+        .y = T(typename T::value_type(5)),
+        .result = typename T::value_type(0),
     },
 
     // dividend smaller than divisor
     {
-        .x = T(typename T::integer_type(1)),
-        .y = T(typename T::integer_type(3)),
-        .result = typename T::integer_type(0),
+        .x = T(typename T::value_type(1)),
+        .y = T(typename T::value_type(3)),
+        .result = typename T::value_type(0),
     },
 
     // divisor +1
     {
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(1)),
-        .result = T(typename T::integer_type(5)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(1)),
+        .result = T(typename T::value_type(5)),
     },
 };
 
@@ -297,23 +297,23 @@ template<typename T>
 std::vector<detail::div<T>> div_exact_data{
     // positive / positive
     {
-        .x = T(typename T::integer_type(10)),
-        .y = T(typename T::integer_type(5)),
-        .result = T(typename T::integer_type(2)),
+        .x = T(typename T::value_type(10)),
+        .y = T(typename T::value_type(5)),
+        .result = T(typename T::value_type(2)),
     },
 
     // zero dividend
     {
-        .x = T(typename T::integer_type(0)),
-        .y = T(typename T::integer_type(5)),
-        .result = typename T::integer_type(0),
+        .x = T(typename T::value_type(0)),
+        .y = T(typename T::value_type(5)),
+        .result = typename T::value_type(0),
     },
 
     // divisor +1
     {
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(1)),
-        .result = T(typename T::integer_type(5)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(1)),
+        .result = T(typename T::value_type(5)),
     },
 };
 } // namespace test::unsigned_int

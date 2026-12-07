@@ -39,7 +39,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -70,7 +70,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -103,7 +103,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -134,7 +134,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -167,7 +167,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -276,7 +276,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("example")
         {
@@ -309,7 +309,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("example")
         {
@@ -342,7 +342,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("example")
         {
@@ -384,7 +384,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -494,7 +494,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("zero")
         {

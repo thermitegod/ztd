@@ -41,7 +41,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -66,7 +66,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("zero")
         {
@@ -206,7 +206,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -243,7 +243,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -280,7 +280,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("positive")
         {
@@ -310,7 +310,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("positive")
         {
@@ -343,7 +343,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("positive")
         {
@@ -376,7 +376,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("even numbers")
         {
@@ -427,7 +427,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("even numbers")
         {
@@ -478,7 +478,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("base")
         {
@@ -498,7 +498,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK(Integer(type(2)).ilog2() == 1_u32);
         CHECK(Integer(type(3)).ilog2() == 1_u32);
@@ -637,7 +637,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK(Integer(type(2)).ilog10() == 0_u32);
         CHECK(Integer(type(3)).ilog10() == 0_u32);
@@ -776,7 +776,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("base")
         {
@@ -802,7 +802,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("negative")
         {
@@ -819,7 +819,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("negative")
         {
@@ -836,7 +836,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK(Integer(type(0)).isqrt() == Integer(type(0)));
         CHECK(Integer(type(1)).isqrt() == Integer(type(1)));
@@ -977,7 +977,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK(Integer::MIN().checked_isqrt() == std::nullopt);
         CHECK(Integer(type(-10)).checked_isqrt() == std::nullopt);
@@ -1130,7 +1130,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("small range")
         {

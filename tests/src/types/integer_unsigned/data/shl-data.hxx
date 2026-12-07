@@ -35,31 +35,31 @@ template<typename T>
 std::vector<detail::shl<T>> shl_data{
     // zero
     {
-        .x = T(typename T::integer_type(0)),
+        .x = T(typename T::value_type(0)),
         .shift = 0_u32,
-        .result = T(typename T::integer_type(0)),
+        .result = T(typename T::value_type(0)),
     },
     {
-        .x = T(typename T::integer_type(5)),
+        .x = T(typename T::value_type(5)),
         .shift = 0_u32,
-        .result = T(typename T::integer_type(5)),
+        .result = T(typename T::value_type(5)),
     },
 
     // normal shift
     {
-        .x = T(typename T::integer_type(1)),
+        .x = T(typename T::value_type(1)),
         .shift = 1_u32,
-        .result = T(typename T::integer_type(2)),
+        .result = T(typename T::value_type(2)),
     },
     {
-        .x = T(typename T::integer_type(1)),
+        .x = T(typename T::value_type(1)),
         .shift = 4_u32,
-        .result = T(typename T::integer_type(16)),
+        .result = T(typename T::value_type(16)),
     },
     {
-        .x = T(typename T::integer_type(5)),
+        .x = T(typename T::value_type(5)),
         .shift = 2_u32,
-        .result = T(typename T::integer_type(20)),
+        .result = T(typename T::value_type(20)),
     },
 };
 } // namespace test::unsigned_int

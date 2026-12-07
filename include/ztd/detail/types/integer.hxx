@@ -64,9 +64,6 @@ template<integer_tag Tag> class integer final
     using signed_t = integer<typename tag::signed_tag>;
     using unsigned_t = integer<typename tag::unsigned_tag>;
 
-    // deprecated
-    using integer_type = value_type;
-
     template<integer_tag T> friend class integer;
 
     constexpr integer() noexcept = default;
@@ -103,7 +100,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] static constexpr std::optional<integer>
     create(std::string_view str) noexcept
     {
-        auto e = ztd::from_string<integer_type>(str);
+        auto e = ztd::from_string<value_type>(str);
         if (!e)
         {
             return std::nullopt;
@@ -122,7 +119,7 @@ template<integer_tag Tag> class integer final
     checked_create(const T v) noexcept
         requires(detail::is_integer<T>)
     {
-        if (!std::in_range<integer_type>(v))
+        if (!std::in_range<value_type>(v))
         {
             return std::nullopt;
         }
@@ -153,7 +150,7 @@ template<integer_tag Tag> class integer final
     unchecked_create(const T v) noexcept
         requires(detail::is_integer<T>)
     {
-        return integer(static_cast<integer_type>(v));
+        return integer(static_cast<value_type>(v));
     }
 
     /**
@@ -167,7 +164,7 @@ template<integer_tag Tag> class integer final
     saturating_create(const T v) noexcept
         requires(detail::is_integer<T>)
     {
-        return unchecked_create(std::saturating_cast<integer_type>(v));
+        return unchecked_create(std::saturating_cast<value_type>(v));
     }
 
     /**

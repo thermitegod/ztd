@@ -33,34 +33,34 @@ template<typename T>
 std::vector<detail::mul<T>> mul_data{
     // zero
     {
-        .x = T(typename T::integer_type(0)),
-        .y = T(typename T::integer_type(0)),
-        .result = T(typename T::integer_type(0)),
+        .x = T(typename T::value_type(0)),
+        .y = T(typename T::value_type(0)),
+        .result = T(typename T::value_type(0)),
     },
 
     {
-        .x = T(typename T::integer_type(10)),
-        .y = T(typename T::integer_type(0)),
-        .result = T(typename T::integer_type(0)),
+        .x = T(typename T::value_type(10)),
+        .y = T(typename T::value_type(0)),
+        .result = T(typename T::value_type(0)),
     },
 
     {
-        .x = T(typename T::integer_type(0)),
-        .y = T(typename T::integer_type(10)),
-        .result = T(typename T::integer_type(0)),
+        .x = T(typename T::value_type(0)),
+        .y = T(typename T::value_type(10)),
+        .result = T(typename T::value_type(0)),
     },
 
     // positive * positive
     {
-        .x = T(typename T::integer_type(5)),
-        .y = T(typename T::integer_type(2)),
-        .result = T(typename T::integer_type(10)),
+        .x = T(typename T::value_type(5)),
+        .y = T(typename T::value_type(2)),
+        .result = T(typename T::value_type(10)),
     },
 
     {
-        .x = T(typename T::integer_type(2)),
-        .y = T(typename T::integer_type(5)),
-        .result = T(typename T::integer_type(10)),
+        .x = T(typename T::value_type(2)),
+        .y = T(typename T::value_type(5)),
+        .result = T(typename T::value_type(10)),
     },
 };
 } // namespace test::unsigned_int

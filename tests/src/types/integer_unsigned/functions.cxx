@@ -41,7 +41,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -66,7 +66,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK((Integer(type(100))).abs_diff(Integer(type(80))) == Integer(type(20)));
         CHECK((Integer(type(100))).abs_diff(Integer(type(10))) == Integer(type(90)));
@@ -84,7 +84,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -121,7 +121,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -158,7 +158,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("even numbers")
         {
@@ -209,7 +209,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("even numbers")
         {
@@ -260,7 +260,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("base")
         {
@@ -280,7 +280,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK(Integer(type(2)).ilog2() == 1_u32);
         CHECK(Integer(type(3)).ilog2() == 1_u32);
@@ -419,7 +419,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK(Integer(type(2)).ilog10() == 0_u32);
         CHECK(Integer(type(3)).ilog10() == 0_u32);
@@ -558,7 +558,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("base")
         {
@@ -578,7 +578,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK(Integer(type(0)).isqrt() == Integer(type(0)));
         CHECK(Integer(type(1)).isqrt() == Integer(type(1)));
@@ -718,7 +718,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("small range")
         {
@@ -865,7 +865,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         constexpr auto top = Integer::BITS().data() - 1;
 
@@ -919,7 +919,7 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::v2::usize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         CHECK(Integer(type(0)).is_multiple_of(type(0)));
         CHECK_FALSE(Integer(type(5)).is_multiple_of(type(0)));

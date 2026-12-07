@@ -34,16 +34,16 @@ std::vector<detail::rem<T>> rem_data{
     // positive / positive
     {
         // rem
-        .x = T(typename T::integer_type(7)),
-        .y = T(typename T::integer_type(3)),
-        .result = T(typename T::integer_type(1)),
+        .x = T(typename T::value_type(7)),
+        .y = T(typename T::value_type(3)),
+        .result = T(typename T::value_type(1)),
     },
 
     {
         // exact
-        .x = T(typename T::integer_type(10)),
-        .y = T(typename T::integer_type(5)),
-        .result = T(typename T::integer_type(0)),
+        .x = T(typename T::value_type(10)),
+        .y = T(typename T::value_type(5)),
+        .result = T(typename T::value_type(0)),
     },
 };
 
@@ -52,16 +52,16 @@ std::vector<detail::rem<T>> rem_euclid_data{
     // positive / positive
     {
         // rem
-        .x = T(typename T::integer_type(7)),
-        .y = T(typename T::integer_type(3)),
-        .result = T(typename T::integer_type(1)),
+        .x = T(typename T::value_type(7)),
+        .y = T(typename T::value_type(3)),
+        .result = T(typename T::value_type(1)),
     },
 
     {
         // exact
-        .x = T(typename T::integer_type(10)),
-        .y = T(typename T::integer_type(5)),
-        .result = T(typename T::integer_type(0)),
+        .x = T(typename T::value_type(10)),
+        .y = T(typename T::value_type(5)),
+        .result = T(typename T::value_type(0)),
     },
 };
 } // namespace test::unsigned_int

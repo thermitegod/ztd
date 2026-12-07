@@ -33,7 +33,7 @@ TEST_SUITE("signed integer<T>")
     {
         using Integer = TestType;
 
-        // using type = typename Integer::integer_type;
+        // using type = typename Integer::value_type;
 
         SUBCASE("basic") {}
 
@@ -58,7 +58,7 @@ TEST_SUITE("signed integer<T>")
     {
         using Integer = TestType;
 
-        // using type = typename Integer::integer_type;
+        // using type = typename Integer::value_type;
 
         SUBCASE("basic") {}
 
@@ -83,7 +83,7 @@ TEST_SUITE("signed integer<T>")
     {
         using Integer = TestType;
 
-        // using type = typename Integer::integer_type;
+        // using type = typename Integer::value_type;
 
         SUBCASE("basic") {}
 
@@ -108,7 +108,7 @@ TEST_SUITE("signed integer<T>")
     {
         using Integer = TestType;
 
-        // using type = typename Integer::integer_type;
+        // using type = typename Integer::value_type;
 
         SUBCASE("basic") {}
 
@@ -133,7 +133,7 @@ TEST_SUITE("signed integer<T>")
     {
         using Integer = TestType;
 
-        // using type = typename Integer::integer_type;
+        // using type = typename Integer::value_type;
 
         SUBCASE("basic") {}
 
@@ -158,7 +158,7 @@ TEST_SUITE("signed integer<T>")
     {
         using Integer = TestType;
 
-        // using type = typename Integer::integer_type;
+        // using type = typename Integer::value_type;
 
         SUBCASE("basic") {}
 
@@ -182,7 +182,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("compile only")
         {
@@ -201,7 +201,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("compile only")
         {
@@ -220,7 +220,7 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
+        using type = Integer::value_type;
 
         SUBCASE("compile only")
         {

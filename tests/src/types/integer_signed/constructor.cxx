@@ -123,11 +123,11 @@ TEST_SUITE("signed integer<T>")
             }
         }
 
-        SUBCASE("create() string")
+        SUBCASE("from_string_radix()")
         {
             SUBCASE("zero")
             {
-                const auto x = Integer::create("0");
+                const auto x = Integer::from_string_radix("0", 16);
 
                 REQUIRE(x.has_value());
                 CHECK(x.value() == Integer(0));
@@ -135,7 +135,41 @@ TEST_SUITE("signed integer<T>")
 
             SUBCASE("positive")
             {
-                const auto x = Integer::create("100");
+                const auto x = Integer::from_string_radix("f", 16);
+
+                REQUIRE(x.has_value());
+                CHECK(x.value() == Integer(15));
+            }
+
+            SUBCASE("negative")
+            {
+                const auto x = Integer::from_string_radix("-f", 16);
+
+                REQUIRE(x.has_value());
+                CHECK(x.value() == Integer(-15));
+            }
+
+            SUBCASE("error")
+            {
+                const auto x = Integer::from_string_radix("g", 16);
+
+                CHECK_FALSE(x.has_value());
+            }
+        }
+
+        SUBCASE("from_string()")
+        {
+            SUBCASE("zero")
+            {
+                const auto x = Integer::from_string("0");
+
+                REQUIRE(x.has_value());
+                CHECK(x.value() == Integer(0));
+            }
+
+            SUBCASE("positive")
+            {
+                const auto x = Integer::from_string("100");
 
                 REQUIRE(x.has_value());
                 CHECK(x.value() == Integer(100));
@@ -143,7 +177,7 @@ TEST_SUITE("signed integer<T>")
 
             SUBCASE("negative")
             {
-                const auto x = Integer::create("-100");
+                const auto x = Integer::from_string("-100");
 
                 REQUIRE(x.has_value());
                 CHECK(x.value() == Integer(-100));
@@ -151,9 +185,9 @@ TEST_SUITE("signed integer<T>")
 
             SUBCASE("error")
             {
-                const auto x = Integer::create("100z");
+                const auto x = Integer::from_string("100z");
 
-                CHECK(x == std::nullopt);
+                CHECK_FALSE(x.has_value());
             }
         }
     }

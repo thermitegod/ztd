@@ -21,15 +21,19 @@
 #include <bit>
 #include <compare>
 #include <concepts>
+#include <expected>
 #include <format>
 #include <functional>
 #include <limits>
 #include <numeric>
 #include <optional>
 #include <ranges>
+#include <string_view>
 #include <tuple>
 #include <type_traits>
 #include <utility>
+
+#include <cstddef>
 
 #include "../concepts.hxx"
 #include "../from_string.hxx"
@@ -89,23 +93,6 @@ template<integer_tag Tag> class integer final
     create(const T rhs) noexcept
     {
         return integer(rhs);
-    }
-
-    /**
-     * @brief create - Extract a numeric value from a string, the string must only
-     * be a numeric and can not be a mix of letters, numbers, or control characters.
-     * @param[in] str The string to extract a numeric value from
-     * @return The numeric value from str, or std::nullopt.
-     */
-    [[nodiscard]] static constexpr std::optional<integer>
-    create(std::string_view str) noexcept
-    {
-        auto e = ztd::from_string<value_type>(str);
-        if (!e)
-        {
-            return std::nullopt;
-        }
-        return unchecked_create(*e);
     }
 
     /**
@@ -182,6 +169,37 @@ template<integer_tag Tag> class integer final
     random(const integer min, const integer max) noexcept
     {
         return unchecked_create(ztd::random<value_type>(min.value_, max.value_));
+    }
+
+    /**
+     * @brief from_string_radix - parse an integer in the given radix.
+     * Accepts an optional leading '+' and '-', no whitespace or trailing characters.
+     *
+     * @param[in] str The string to extract a numeric value from
+     * @param[in] radix radix (2..36), will panic if radix is outside of range.
+     */
+    [[nodiscard]] static constexpr std::expected<integer, std::error_code>
+    from_string_radix(std::string_view str, const integer<detail::u32> radix) noexcept
+    {
+        auto e = ztd::from_string_radix<value_type>(str, radix.value_);
+        if (!e)
+        {
+            return std::unexpected(e.error());
+        }
+        return unchecked_create(*e);
+    }
+
+    /**
+     * @brief from_string - Extract a base 10 integer from a string,
+     * the string must only be a numeric and can not be a mix of letters,
+     * numbers, or control characters.
+     * @param[in] str The string to extract a numeric value from
+     * @return The numeric value from str, or an std::error_code
+     */
+    [[nodiscard]] static constexpr std::expected<integer, std::error_code>
+    from_string(const std::string_view str) noexcept
+    {
+        return from_string_radix(str, 10);
     }
 
     // conversions operators

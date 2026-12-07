@@ -60,7 +60,7 @@ consteval ztd::f64   operator""_f64(long double v) { return ztd::v2::f64{static_
 // clang-format off
 
 template<typename T>
-struct integer_traits
+struct numeric_traits
 {
     static constexpr bool is_arithmetic          = false;
     static constexpr bool is_integer             = false;
@@ -69,13 +69,13 @@ struct integer_traits
     static constexpr bool is_unsigned_integer    = false;
 };
 
-template<typename T> concept is_arithmetic       = integer_traits<T>::is_arithmetic;
-template<typename T> concept is_integer          = integer_traits<T>::is_integer;
-template<typename T> concept is_floating         = integer_traits<T>::is_floating;
-template<typename T> concept is_signed_integer   = integer_traits<T>::is_signed_integer;
-template<typename T> concept is_unsigned_integer = integer_traits<T>::is_unsigned_integer;
+template<typename T> concept is_arithmetic       = numeric_traits<T>::is_arithmetic;
+template<typename T> concept is_integer          = numeric_traits<T>::is_integer;
+template<typename T> concept is_floating         = numeric_traits<T>::is_floating;
+template<typename T> concept is_signed_integer   = numeric_traits<T>::is_signed_integer;
+template<typename T> concept is_unsigned_integer = numeric_traits<T>::is_unsigned_integer;
 
-template<integer_tag Tag> struct integer_traits<integer<Tag>>
+template<integer_tag Tag> struct numeric_traits<integer<Tag>>
 {
     static constexpr bool is_arithmetic = true;
     static constexpr bool is_integer = true;

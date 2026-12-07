@@ -17,11 +17,10 @@
 
 #pragma once
 
-// #include "types/floating.hxx"
 #include "types/integer.hxx"
 #include "types/integer_type.hxx"
 
-namespace ztd::v2::inline experimental
+namespace ztd::inline v2
 {
 using i8 = ztd::integer<detail::i8>;
 using i16 = ztd::integer<detail::i16>;
@@ -35,36 +34,31 @@ using u32 = ztd::integer<detail::u32>;
 using u64 = ztd::integer<detail::u64>;
 using usize = ztd::integer<detail::usize>;
 
-// using f32 = ztd::floating<std::float_t>;
-// using f64 = ztd::floating<std::double_t>;
 using f32 = std::float_t;
 using f64 = std::double_t;
-} // namespace ztd::v2::inline experimental
 
-namespace ztd::literals::inline v2::inline experimental::type_literals
+namespace literals::type_literals
 {
 // clang-format off
-consteval ztd::v2::i8    operator""_i8(unsigned long long v) { return ztd::v2::i8::strict_create(v); }
-consteval ztd::v2::i16   operator""_i16(unsigned long long v) { return ztd::v2::i16::strict_create(v); }
-consteval ztd::v2::i32   operator""_i32(unsigned long long v) { return ztd::v2::i32::strict_create(v); }
-consteval ztd::v2::i64   operator""_i64(unsigned long long v) { return ztd::v2::i64::strict_create(v); }
-consteval ztd::v2::isize operator""_isize(unsigned long long v) { return ztd::v2::isize::strict_create(v); }
+consteval i8    operator""_i8(unsigned long long v) { return ztd::i8::strict_create(v); }
+consteval i16   operator""_i16(unsigned long long v) { return ztd::i16::strict_create(v); }
+consteval i32   operator""_i32(unsigned long long v) { return ztd::i32::strict_create(v); }
+consteval i64   operator""_i64(unsigned long long v) { return ztd::i64::strict_create(v); }
+consteval isize operator""_isize(unsigned long long v) { return ztd::isize::strict_create(v); }
 
-consteval ztd::v2::u8    operator""_u8(unsigned long long v) { return ztd::v2::u8::strict_create(v); }
-consteval ztd::v2::u16   operator""_u16(unsigned long long v) { return ztd::v2::u16::strict_create(v); }
-consteval ztd::v2::u32   operator""_u32(unsigned long long v) { return ztd::v2::u32::strict_create(v); }
-consteval ztd::v2::u64   operator""_u64(unsigned long long v) { return ztd::v2::u64::strict_create(v); }
-consteval ztd::v2::usize operator""_usize(unsigned long long v) { return ztd::v2::usize::strict_create(v); }
+consteval u8    operator""_u8(unsigned long long v) { return ztd::u8::strict_create(v); }
+consteval u16   operator""_u16(unsigned long long v) { return ztd::u16::strict_create(v); }
+consteval u32   operator""_u32(unsigned long long v) { return ztd::u32::strict_create(v); }
+consteval u64   operator""_u64(unsigned long long v) { return ztd::u64::strict_create(v); }
+consteval usize operator""_usize(unsigned long long v) { return ztd::usize::strict_create(v); }
 
-consteval ztd::v2::f32   operator""_f32(long double v) { return ztd::v2::f32{static_cast<std::float_t>(v)}; }
-consteval ztd::v2::f64   operator""_f64(long double v) { return ztd::v2::f64{static_cast<std::double_t>(v)}; }
+consteval ztd::f32   operator""_f32(long double v) { return ztd::v2::f32{static_cast<std::float_t>(v)}; }
+consteval ztd::f64   operator""_f64(long double v) { return ztd::v2::f64{static_cast<std::double_t>(v)}; }
 // clang-format on
-} // namespace ztd::literals::inline v2::inline experimental::type_literals
+} // namespace literals::type_literals
 
 // clang-format off
 
-namespace ztd::inline experimental
-{
 template<typename T>
 struct integer_traits
 {
@@ -89,49 +83,7 @@ template<integer_tag Tag> struct integer_traits<integer<Tag>>
     static constexpr bool is_signed_integer = Tag::is_signed;
     static constexpr bool is_unsigned_integer = Tag::is_unsigned;
 };
-
-// template<>
-// struct integer_traits<ztd::v2::f32>
-// {
-//     static constexpr bool is_arithmetic       = true;
-//     static constexpr bool is_integer          = false;
-//     static constexpr bool is_floating         = true;
-//     static constexpr bool is_signed_integer   = false;
-//     static constexpr bool is_unsigned_integer = false;
-// };
-//
-// template<>
-// struct integer_traits<ztd::v2::f64>
-// {
-//     static constexpr bool is_arithmetic       = true;
-//     static constexpr bool is_integer          = false;
-//     static constexpr bool is_floating         = true;
-//     static constexpr bool is_signed_integer   = false;
-//     static constexpr bool is_unsigned_integer = false;
-// };
 }
-
-// clang-format on
-
-namespace ztd
-{
-using ztd::v2::i16;
-using ztd::v2::i32;
-using ztd::v2::i64;
-using ztd::v2::i8;
-using ztd::v2::isize;
-
-using ztd::v2::u16;
-using ztd::v2::u32;
-using ztd::v2::u64;
-using ztd::v2::u8;
-using ztd::v2::usize;
-
-using ztd::v2::f32;
-using ztd::v2::f64;
-} // namespace ztd
-
-// clang-format on
 
 #ifndef ZTD_DISABLE_GLOBAL_TYPES
 

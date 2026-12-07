@@ -3270,3 +3270,25 @@ template<ztd::integer_tag Tag> struct std::hash<ztd::integer<Tag>>
         return std::hash<typename Tag::value_type>{}(obj.data());
     }
 };
+
+template<ztd::integer_tag Tag>
+struct std::numeric_limits<ztd::integer<Tag>> : std::numeric_limits<typename Tag::value_type>
+{
+    static constexpr ztd::integer<Tag>
+    min() noexcept
+    {
+        return ztd::integer<Tag>::MIN();
+    }
+
+    static constexpr ztd::integer<Tag>
+    max() noexcept
+    {
+        return ztd::integer<Tag>::MAX();
+    }
+
+    static constexpr ztd::integer<Tag>
+    lowest() noexcept
+    {
+        return min();
+    }
+};

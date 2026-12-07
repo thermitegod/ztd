@@ -40,30 +40,29 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("zero")
         {
-            const auto x = Integer(type(0));
+            const auto x = Integer(0);
             const auto result = x.abs();
 
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
 
         SUBCASE("positive")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             const auto result = x.abs();
 
-            CHECK(result == Integer(type(100)));
+            CHECK(result == Integer(100));
         }
 
         SUBCASE("negative")
         {
-            const auto x = Integer(type(-100));
+            const auto x = Integer(-100);
             const auto result = x.abs();
 
-            CHECK(result == Integer(type(100)));
+            CHECK(result == Integer(100));
         }
     }
 
@@ -77,7 +76,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -92,10 +90,10 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(10));
+            const auto x = Integer(10);
             const auto result = x.add(x);
 
-            CHECK(result == Integer(type(20)));
+            CHECK(result == Integer(20));
         }
     }
 
@@ -109,13 +107,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
             for (const auto& [x, y, wanted] :
-                 test::signed_int::add_unsigned_data<Integer,
-                                                     decltype(Integer(type(1)).cast_unsigned())>)
+                 test::signed_int::add_unsigned_data<Integer, decltype(Integer(1).cast_unsigned())>)
             {
                 auto result = x.add_unsigned(y);
 
@@ -126,10 +122,10 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(10));
+            const auto x = Integer(10);
             const auto result = x.add_unsigned(x.cast_unsigned());
 
-            CHECK(result == Integer(type(20)));
+            CHECK(result == Integer(20));
         }
     }
 
@@ -143,7 +139,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -158,10 +153,10 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             const auto result = x.sub(x);
 
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
     }
 
@@ -175,13 +170,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
             for (const auto& [x, y, wanted] :
-                 test::signed_int::sub_unsigned_data<Integer,
-                                                     decltype(Integer(type(1)).cast_unsigned())>)
+                 test::signed_int::sub_unsigned_data<Integer, decltype(Integer(1).cast_unsigned())>)
             {
                 auto result = x.sub_unsigned(y);
 
@@ -192,10 +185,10 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             const auto result = x.sub_unsigned(x.cast_unsigned());
 
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
     }
 
@@ -209,7 +202,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -225,10 +217,10 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(5));
+            const auto x = Integer(5);
             const auto result = x.mul(x);
 
-            CHECK(result == Integer(type(25)));
+            CHECK(result == Integer(25));
         }
     }
 
@@ -314,12 +306,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("example")
         {
-            auto x = Integer(type(8));
-            auto y = Integer(type(3));
+            auto x = Integer(8);
+            auto y = Integer(3);
 
             CHECK(x.div_floor(y) == 2);
             CHECK(x.div_floor(-y) == -3);
@@ -351,12 +342,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("example")
         {
-            auto x = Integer(type(8));
-            auto y = Integer(type(3));
+            auto x = Integer(8);
+            auto y = Integer(3);
 
             CHECK(x.div_ceil(y) == 3);
             CHECK(x.div_ceil(-y) == -2);
@@ -387,12 +377,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("example")
         {
-            auto x = Integer(type(7));
-            auto y = Integer(type(4));
+            auto x = Integer(7);
+            auto y = Integer(4);
 
             CHECK(x.div_euclid(y) == 1);     // 7 >= 4 * 1
             CHECK(x.div_euclid(-y) == -1);   // 7 >= -4 * -1
@@ -424,7 +413,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -441,8 +429,8 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("rem")
         {
-            auto a = Integer::create(static_cast<type>(5));
-            auto b = Integer::create(static_cast<type>(3));
+            auto a = Integer::create(5);
+            auto b = Integer::create(3);
 
             auto result = a.div_exact(b);
 
@@ -538,30 +526,29 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("zero")
         {
-            const auto x = Integer(type(0));
+            const auto x = Integer(0);
             const auto result = x.neg();
 
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
 
         SUBCASE("positive")
         {
-            const auto x = Integer(type(10));
+            const auto x = Integer(10);
             const auto result = x.neg();
 
-            CHECK(result == Integer(type(-10)));
+            CHECK(result == Integer(-10));
         }
 
         SUBCASE("negative")
         {
-            const auto x = Integer(type(-10));
+            const auto x = Integer(-10);
             const auto result = x.neg();
 
-            CHECK(result == Integer(type(10)));
+            CHECK(result == Integer(10));
         }
     }
 

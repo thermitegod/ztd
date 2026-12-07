@@ -44,33 +44,32 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("zero")
         {
-            const auto x = Integer(type(0));
+            const auto x = Integer(0);
             const auto [result, overflow] = x.overflowing_abs();
 
             CHECK_FALSE(overflow);
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
 
         SUBCASE("positive")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             const auto [result, overflow] = x.overflowing_abs();
 
             CHECK_FALSE(overflow);
-            CHECK(result == Integer(type(100)));
+            CHECK(result == Integer(100));
         }
 
         SUBCASE("negative")
         {
-            const auto x = Integer(type(-100));
+            const auto x = Integer(-100);
             const auto [result, overflow] = x.overflowing_abs();
 
             CHECK_FALSE(overflow);
-            CHECK(result == Integer(type(100)));
+            CHECK(result == Integer(100));
         }
 
         SUBCASE("overflow")
@@ -93,7 +92,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -109,17 +107,17 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(10));
+            const auto x = Integer(10);
             const auto [result, overflow] = x.overflowing_add(x);
 
             CHECK_FALSE(overflow);
-            CHECK(result == Integer(type(20)));
+            CHECK(result == Integer(20));
         }
 
         SUBCASE("overflow")
         {
             const auto x = Integer::MAX();
-            const auto [result, overflow] = x.overflowing_add(Integer(type(1)));
+            const auto [result, overflow] = x.overflowing_add(Integer(1));
 
             CHECK(overflow);
             CHECK(result == Integer::MIN());
@@ -128,7 +126,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("underflow")
         {
             const auto x = Integer::MIN();
-            const auto [result, overflow] = x.overflowing_add(Integer(type(-1)));
+            const auto [result, overflow] = x.overflowing_add(Integer(-1));
 
             CHECK(overflow);
             CHECK(result == Integer::MAX());
@@ -145,13 +143,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
             for (const auto& [x, y, wanted] :
-                 test::signed_int::add_unsigned_data<Integer,
-                                                     decltype(Integer(type(1)).cast_unsigned())>)
+                 test::signed_int::add_unsigned_data<Integer, decltype(Integer(1).cast_unsigned())>)
             {
                 auto [result, overflow] = x.overflowing_add_unsigned(y);
 
@@ -163,18 +159,17 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(10));
+            const auto x = Integer(10);
             const auto [result, overflow] = x.overflowing_add_unsigned(x.cast_unsigned());
 
             CHECK_FALSE(overflow);
-            CHECK(result == Integer(type(20)));
+            CHECK(result == Integer(20));
         }
 
         SUBCASE("overflow")
         {
             const auto x = Integer::MAX();
-            const auto [result, overflow] =
-                x.overflowing_add_unsigned(Integer(type(1)).cast_unsigned());
+            const auto [result, overflow] = x.overflowing_add_unsigned(Integer(1).cast_unsigned());
 
             CHECK(overflow);
             CHECK(result == Integer::MIN());
@@ -191,7 +186,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -207,17 +201,17 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             const auto [result, overflow] = x.overflowing_sub(x);
 
             CHECK_FALSE(overflow);
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
 
         SUBCASE("underflow")
         {
             const auto x = Integer::MIN();
-            const auto [result, overflow] = x.overflowing_sub(Integer(type(1)));
+            const auto [result, overflow] = x.overflowing_sub(Integer(1));
 
             CHECK(overflow);
             CHECK(result == Integer::MAX());
@@ -234,13 +228,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
             for (const auto& [x, y, wanted] :
-                 test::signed_int::sub_unsigned_data<Integer,
-                                                     decltype(Integer(type(1)).cast_unsigned())>)
+                 test::signed_int::sub_unsigned_data<Integer, decltype(Integer(1).cast_unsigned())>)
             {
                 auto [result, overflow] = x.overflowing_sub_unsigned(y);
 
@@ -252,18 +244,17 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             const auto [result, overflow] = x.overflowing_sub_unsigned(x.cast_unsigned());
 
             CHECK_FALSE(overflow);
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
 
         SUBCASE("underflow")
         {
             const auto x = Integer::MIN();
-            const auto [result, overflow] =
-                x.overflowing_sub_unsigned(Integer(type(1)).cast_unsigned());
+            const auto [result, overflow] = x.overflowing_sub_unsigned(Integer(1).cast_unsigned());
 
             CHECK(overflow);
             CHECK(result == Integer::MAX());
@@ -280,7 +271,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -296,11 +286,11 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(5));
+            const auto x = Integer(5);
             const auto [result, overflow] = x.overflowing_mul(x);
 
             CHECK_FALSE(overflow);
-            CHECK(result == Integer(type(25)));
+            CHECK(result == Integer(25));
         }
 
         SUBCASE("overflow")
@@ -341,7 +331,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -359,7 +348,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto [result, overflow] = x.overflowing_div(Integer(type(-1)));
+            const auto [result, overflow] = x.overflowing_div(Integer(-1));
 
             CHECK(overflow);
             CHECK(result == Integer::MIN());
@@ -368,9 +357,9 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("division by zero")
         {
 #if 0
-            const auto x = Integer(type(1));
+            const auto x = Integer(1);
 
-            CHECK_THROWS_AS((void)x.overflowing_div(Integer(type(0))), std::runtime_error);
+            CHECK_THROWS_AS((void)x.overflowing_div(Integer(0)), std::runtime_error);
 #endif
         }
     }
@@ -385,7 +374,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -403,7 +391,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto [result, overflow] = x.overflowing_div_down(Integer(type(-1)));
+            const auto [result, overflow] = x.overflowing_div_down(Integer(-1));
 
             CHECK(overflow);
             CHECK(result == Integer::MIN());
@@ -420,7 +408,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -438,7 +425,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto [result, overflow] = x.overflowing_div_up(Integer(type(-1)));
+            const auto [result, overflow] = x.overflowing_div_up(Integer(-1));
 
             CHECK(overflow);
             CHECK(result == Integer::MIN());
@@ -455,7 +442,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -474,7 +460,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto [result, overflow] = x.overflowing_div_floor(Integer(type(-1)));
+            const auto [result, overflow] = x.overflowing_div_floor(Integer(-1));
 
             CHECK(overflow);
             CHECK(result == Integer::MIN());
@@ -491,7 +477,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -509,7 +494,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto [result, overflow] = x.overflowing_div_ceil(Integer(type(-1)));
+            const auto [result, overflow] = x.overflowing_div_ceil(Integer(-1));
 
             CHECK(overflow);
             CHECK(result == Integer::MIN());
@@ -526,7 +511,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -545,7 +529,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto [result, overflow] = x.overflowing_div_euclid(Integer(type(-1)));
+            const auto [result, overflow] = x.overflowing_div_euclid(Integer(-1));
 
             CHECK(overflow);
             CHECK(result == Integer::MIN());
@@ -554,9 +538,9 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("division by zero")
         {
 #if 0
-            const auto x = Integer(type(1));
+            const auto x = Integer(1);
 
-            CHECK_THROWS_AS((void)x.overflowing_div_euclid(Integer(type(0))), std::runtime_error);
+            CHECK_THROWS_AS((void)x.overflowing_div_euclid(Integer(0)), std::runtime_error);
 #endif
         }
     }
@@ -571,7 +555,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -588,10 +571,10 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto [result, overflow] = x.overflowing_rem(Integer(type(-1)));
+            const auto [result, overflow] = x.overflowing_rem(Integer(-1));
 
             CHECK(overflow);
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
     }
 
@@ -605,7 +588,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -622,10 +604,10 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto [result, overflow] = x.overflowing_rem_euclid(Integer(type(-1)));
+            const auto [result, overflow] = x.overflowing_rem_euclid(Integer(-1));
 
             CHECK(overflow);
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
     }
 
@@ -639,33 +621,32 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("zero")
         {
-            const auto x = Integer(type(0));
+            const auto x = Integer(0);
             const auto [result, overflow] = x.overflowing_neg();
 
             CHECK_FALSE(overflow);
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
 
         SUBCASE("positive")
         {
-            const auto x = Integer(type(10));
+            const auto x = Integer(10);
             const auto [result, overflow] = x.overflowing_neg();
 
             CHECK_FALSE(overflow);
-            CHECK(result == Integer(type(-10)));
+            CHECK(result == Integer(-10));
         }
 
         SUBCASE("negative")
         {
-            const auto x = Integer(type(-10));
+            const auto x = Integer(-10);
             const auto [result, overflow] = x.overflowing_neg();
 
             CHECK_FALSE(overflow);
-            CHECK(result == Integer(type(10)));
+            CHECK(result == Integer(10));
         }
 
         SUBCASE("overflow")
@@ -688,7 +669,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -704,7 +684,7 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("overflow")
         {
-            auto x = Integer(type(2));
+            auto x = Integer(2);
             [[maybe_unused]] auto [result, overflow] = x.overflowing_pow(100_u32);
             CHECK(overflow);
         }
@@ -720,7 +700,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -736,7 +715,7 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("overflow")
         {
-            auto x = Integer(type(2));
+            auto x = Integer(2);
             [[maybe_unused]] auto [result, overflow] = x.overflowing_shl(129_u32);
             CHECK(overflow);
         }
@@ -752,7 +731,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -768,7 +746,7 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("overflow")
         {
-            auto x = Integer(type(2));
+            auto x = Integer(2);
             [[maybe_unused]] auto [result, overflow] = x.overflowing_shr(129_u32);
             CHECK(overflow);
         }
@@ -784,7 +762,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -811,7 +788,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto [q, r, overflow] = x.overflowing_divmod(Integer(type(-1)));
+            const auto [q, r, overflow] = x.overflowing_divmod(Integer(-1));
             CHECK(overflow);
 
             CHECK(q == Integer::MIN());

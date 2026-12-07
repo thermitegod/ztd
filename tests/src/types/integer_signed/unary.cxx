@@ -31,24 +31,23 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("zero")
         {
-            auto value = Integer(type(0));
-            CHECK(+value == Integer(type(0)));
+            auto value = Integer(0);
+            CHECK(+value == Integer(0));
         }
 
         SUBCASE("positive")
         {
-            auto value = Integer(type(100));
-            CHECK(+value == Integer(type(100)));
+            auto value = Integer(100);
+            CHECK(+value == Integer(100));
         }
 
         SUBCASE("negative")
         {
-            auto value = Integer(type(-100));
-            CHECK(+value == Integer(type(-100)));
+            auto value = Integer(-100);
+            CHECK(+value == Integer(-100));
         }
     }
 
@@ -62,24 +61,23 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("zero")
         {
-            auto value = Integer(type(0));
-            CHECK(-value == Integer(type(0)));
+            auto value = Integer(0);
+            CHECK(-value == Integer(0));
         }
 
         SUBCASE("positive")
         {
-            auto value = Integer(type(100));
-            CHECK(-value == Integer(type(-100)));
+            auto value = Integer(100);
+            CHECK(-value == Integer(-100));
         }
 
         SUBCASE("negative")
         {
-            auto value = Integer(type(-100));
-            CHECK(-value == Integer(type(100)));
+            auto value = Integer(-100);
+            CHECK(-value == Integer(100));
         }
     }
 }

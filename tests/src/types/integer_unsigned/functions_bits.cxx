@@ -189,11 +189,10 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("compile only")
         {
-            auto x = Integer(type(0b10101));
+            auto x = Integer(0b10101);
 
             [[maybe_unused]] auto z = x.rotate_right(0_u32);
         }
@@ -209,11 +208,10 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("compile only")
         {
-            auto x = Integer(type(0b10101));
+            auto x = Integer(0b10101);
 
             [[maybe_unused]] auto z = x.rotate_left(0_u32);
         }
@@ -229,11 +227,10 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("compile only")
         {
-            auto x = Integer(type(0b10101));
+            auto x = Integer(0b10101);
 
             [[maybe_unused]] auto z = x.swap_bytes();
         }

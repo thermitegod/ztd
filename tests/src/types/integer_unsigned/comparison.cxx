@@ -31,7 +31,6 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -47,7 +46,7 @@ TEST_SUITE("unsigned integer<T>")
         {
             SUBCASE("positive")
             {
-                auto x = Integer(type(10));
+                auto x = Integer(10);
 
                 CHECK(x == 10);
                 CHECK(x == 10u);
@@ -78,7 +77,6 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -94,7 +92,7 @@ TEST_SUITE("unsigned integer<T>")
         {
             SUBCASE("positive")
             {
-                auto x = Integer(type(5));
+                auto x = Integer(5);
 
                 CHECK(x != 10);
                 CHECK(x != 10u);
@@ -115,7 +113,7 @@ TEST_SUITE("unsigned integer<T>")
 
             SUBCASE("negative")
             {
-                auto x = Integer(type(5));
+                auto x = Integer(5);
 
                 CHECK(x != -10);
                 CHECK(x != -10l);
@@ -140,7 +138,6 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -158,7 +155,7 @@ TEST_SUITE("unsigned integer<T>")
         {
             SUBCASE("positive")
             {
-                auto x = Integer(type(10));
+                auto x = Integer(10);
 
                 CHECK(x > 5);
                 CHECK(x > 5u);
@@ -179,7 +176,7 @@ TEST_SUITE("unsigned integer<T>")
 
             SUBCASE("negative")
             {
-                auto x = Integer(type(10));
+                auto x = Integer(10);
 
                 CHECK(x > -15);
                 CHECK(x > -15l);
@@ -199,7 +196,6 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -217,7 +213,7 @@ TEST_SUITE("unsigned integer<T>")
         {
             SUBCASE("positive")
             {
-                auto x = Integer(type(10));
+                auto x = Integer(10);
 
                 CHECK(x >= 10);
                 CHECK(x >= 10u);
@@ -254,7 +250,7 @@ TEST_SUITE("unsigned integer<T>")
 
             SUBCASE("negative")
             {
-                auto x = Integer(type(10));
+                auto x = Integer(10);
 
                 CHECK(x >= -10);
                 CHECK(x >= -10l);
@@ -279,7 +275,6 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -297,7 +292,7 @@ TEST_SUITE("unsigned integer<T>")
         {
             SUBCASE("positive")
             {
-                auto x = Integer(type(10));
+                auto x = Integer(10);
 
                 CHECK(x < 15);
                 CHECK(x < 15u);
@@ -328,7 +323,6 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -346,7 +340,7 @@ TEST_SUITE("unsigned integer<T>")
         {
             SUBCASE("positive")
             {
-                auto x = Integer(type(10));
+                auto x = Integer(10);
 
                 CHECK(x <= 10);
                 CHECK(x <= 10u);
@@ -383,7 +377,7 @@ TEST_SUITE("unsigned integer<T>")
 
             SUBCASE("negative")
             {
-                auto x = Integer(type(10));
+                auto x = Integer(10);
 
                 CHECK(x <= 10);
                 CHECK(x <= 10l);

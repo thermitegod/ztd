@@ -31,9 +31,8 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
-        auto x = Integer(type(100));
+        auto x = Integer(100);
 
         SUBCASE("u8")
         {
@@ -81,9 +80,8 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
-        auto x = Integer(type(100));
+        auto x = Integer(100);
 
         SUBCASE("u8")
         {

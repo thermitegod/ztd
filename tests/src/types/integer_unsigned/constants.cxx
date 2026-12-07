@@ -33,9 +33,9 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
+        using value_type = Integer::value_type;
 
-        CHECK(Integer::MAX() == std::numeric_limits<type>::max());
+        CHECK(Integer::MAX() == std::numeric_limits<value_type>::max());
     }
 
     TEST_CASE_TEMPLATE("MIN ",
@@ -48,9 +48,9 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
+        using value_type = Integer::value_type;
 
-        CHECK(Integer::MIN() == std::numeric_limits<type>::min());
+        CHECK(Integer::MIN() == std::numeric_limits<value_type>::min());
     }
 
     TEST_CASE("BITS ")

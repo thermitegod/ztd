@@ -42,33 +42,32 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("zero")
         {
-            const auto x = Integer(type(0));
+            const auto x = Integer(0);
             const auto result = x.checked_abs();
 
             REQUIRE(result.has_value());
-            CHECK(*result == Integer(type(0)));
+            CHECK(*result == Integer(0));
         }
 
         SUBCASE("positive")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             const auto result = x.checked_abs();
 
             REQUIRE(result.has_value());
-            CHECK(*result == Integer(type(100)));
+            CHECK(*result == Integer(100));
         }
 
         SUBCASE("negative")
         {
-            const auto x = Integer(type(-100));
+            const auto x = Integer(-100);
             const auto result = x.checked_abs();
 
             REQUIRE(result.has_value());
-            CHECK(*result == Integer(type(100)));
+            CHECK(*result == Integer(100));
         }
 
         SUBCASE("overflow")
@@ -91,7 +90,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -107,17 +105,17 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(10));
+            const auto x = Integer(10);
             const auto result = x.checked_add(x);
 
             REQUIRE(result.has_value());
-            CHECK(result == Integer(type(20)));
+            CHECK(result == Integer(20));
         }
 
         SUBCASE("overflow")
         {
             const auto x = Integer::MAX();
-            const auto result = x.checked_add(Integer(type(1)));
+            const auto result = x.checked_add(Integer(1));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -126,7 +124,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("underflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_add(Integer(type(-1)));
+            const auto result = x.checked_add(Integer(-1));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -143,13 +141,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
             for (const auto& [x, y, wanted] :
-                 test::signed_int::add_unsigned_data<Integer,
-                                                     decltype(Integer(type(1)).cast_unsigned())>)
+                 test::signed_int::add_unsigned_data<Integer, decltype(Integer(1).cast_unsigned())>)
             {
                 auto result = x.checked_add_unsigned(y);
 
@@ -161,17 +157,17 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(10));
+            const auto x = Integer(10);
             const auto result = x.checked_add_unsigned(x.cast_unsigned());
 
             REQUIRE(result.has_value());
-            CHECK(*result == Integer(type(20)));
+            CHECK(*result == Integer(20));
         }
 
         SUBCASE("overflow")
         {
             const auto x = Integer::MAX();
-            const auto result = x.checked_add_unsigned(Integer(type(1)).cast_unsigned());
+            const auto result = x.checked_add_unsigned(Integer(1).cast_unsigned());
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -188,7 +184,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -204,17 +199,17 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             const auto result = x.checked_sub(x);
 
             REQUIRE(result.has_value());
-            CHECK(*result == Integer(type(0)));
+            CHECK(*result == Integer(0));
         }
 
         SUBCASE("underflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_sub(Integer(type(1)));
+            const auto result = x.checked_sub(Integer(1));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -231,13 +226,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
             for (const auto& [x, y, wanted] :
-                 test::signed_int::sub_unsigned_data<Integer,
-                                                     decltype(Integer(type(1)).cast_unsigned())>)
+                 test::signed_int::sub_unsigned_data<Integer, decltype(Integer(1).cast_unsigned())>)
             {
                 auto result = x.checked_sub_unsigned(y);
 
@@ -249,17 +242,17 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             const auto result = x.checked_sub_unsigned(x.cast_unsigned());
 
             REQUIRE(result.has_value());
-            CHECK(*result == Integer(type(0)));
+            CHECK(*result == Integer(0));
         }
 
         SUBCASE("underflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_sub_unsigned(Integer(type(1)).cast_unsigned());
+            const auto result = x.checked_sub_unsigned(Integer(1).cast_unsigned());
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -276,7 +269,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -292,11 +284,11 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(5));
+            const auto x = Integer(5);
             const auto result = x.checked_mul(x);
 
             REQUIRE(result.has_value());
-            CHECK(*result == Integer(type(25)));
+            CHECK(*result == Integer(25));
         }
 
         SUBCASE("overflow")
@@ -325,7 +317,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -342,7 +333,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_div(Integer(type(-1)));
+            const auto result = x.checked_div(Integer(-1));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -350,8 +341,8 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("division by zero")
         {
-            const auto x = Integer(type(1));
-            const auto result = x.checked_div(Integer(type(0)));
+            const auto x = Integer(1);
+            const auto result = x.checked_div(Integer(0));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -368,7 +359,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -385,7 +375,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_div_down(Integer(type(-1)));
+            const auto result = x.checked_div_down(Integer(-1));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -393,8 +383,8 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("division by zero")
         {
-            const auto x = Integer(type(1));
-            const auto result = x.checked_div_down(Integer(type(0)));
+            const auto x = Integer(1);
+            const auto result = x.checked_div_down(Integer(0));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -411,7 +401,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -428,7 +417,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_div_up(Integer(type(-1)));
+            const auto result = x.checked_div_up(Integer(-1));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -436,8 +425,8 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("division by zero")
         {
-            const auto x = Integer(type(1));
-            const auto result = x.checked_div_up(Integer(type(0)));
+            const auto x = Integer(1);
+            const auto result = x.checked_div_up(Integer(0));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -454,12 +443,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("example")
         {
-            auto x = Integer(type(8));
-            auto y = Integer(type(3));
+            auto x = Integer(8);
+            auto y = Integer(3);
 
             CHECK(x.checked_div_floor(y) == 2);
             CHECK(x.checked_div_floor(-y) == -3);
@@ -483,7 +471,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_div_floor(Integer(type(-1)));
+            const auto result = x.checked_div_floor(Integer(-1));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -491,8 +479,8 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("division by zero")
         {
-            const auto x = Integer(type(1));
-            const auto result = x.checked_div_floor(Integer(type(0)));
+            const auto x = Integer(1);
+            const auto result = x.checked_div_floor(Integer(0));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -509,12 +497,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("example")
         {
-            auto x = Integer(type(8));
-            auto y = Integer(type(3));
+            auto x = Integer(8);
+            auto y = Integer(3);
 
             CHECK(x.checked_div_ceil(y) == 3);
             CHECK(x.checked_div_ceil(-y) == -2);
@@ -537,7 +524,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_div_ceil(Integer(type(-1)));
+            const auto result = x.checked_div_ceil(Integer(-1));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -545,8 +532,8 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("division by zero")
         {
-            const auto x = Integer(type(1));
-            const auto result = x.checked_div_ceil(Integer(type(0)));
+            const auto x = Integer(1);
+            const auto result = x.checked_div_ceil(Integer(0));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -563,12 +550,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("example")
         {
-            auto x = Integer(type(7));
-            auto y = Integer(type(4));
+            auto x = Integer(7);
+            auto y = Integer(4);
 
             CHECK(x.checked_div_euclid(y) == 1);     // 7 >= 4 * 1
             CHECK(x.checked_div_euclid(-y) == -1);   // 7 >= -4 * -1
@@ -592,7 +578,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_div_euclid(Integer(type(-1)));
+            const auto result = x.checked_div_euclid(Integer(-1));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -600,8 +586,8 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("division by zero")
         {
-            const auto x = Integer(type(1));
-            const auto result = x.checked_div_euclid(Integer(type(0)));
+            const auto x = Integer(1);
+            const auto result = x.checked_div_euclid(Integer(0));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -618,7 +604,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -634,7 +619,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_rem(Integer(type(-1)));
+            const auto result = x.checked_rem(Integer(-1));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -642,8 +627,8 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("division by zero")
         {
-            const auto x = Integer(type(5));
-            const auto result = x.checked_rem(Integer(type(0)));
+            const auto x = Integer(5);
+            const auto result = x.checked_rem(Integer(0));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -660,7 +645,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -676,7 +660,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_rem_euclid(Integer(type(-1)));
+            const auto result = x.checked_rem_euclid(Integer(-1));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -684,8 +668,8 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("division by zero")
         {
-            const auto x = Integer(type(5));
-            const auto result = x.checked_rem_euclid(Integer(type(0)));
+            const auto x = Integer(5);
+            const auto result = x.checked_rem_euclid(Integer(0));
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -702,33 +686,32 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("zero")
         {
-            const auto x = Integer(type(0));
+            const auto x = Integer(0);
             const auto result = x.checked_neg();
 
             REQUIRE(result.has_value());
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
 
         SUBCASE("positive")
         {
-            const auto x = Integer(type(10));
+            const auto x = Integer(10);
             const auto result = x.checked_neg();
 
             REQUIRE(result.has_value());
-            CHECK(result == Integer(type(-10)));
+            CHECK(result == Integer(-10));
         }
 
         SUBCASE("negative")
         {
-            const auto x = Integer(type(-10));
+            const auto x = Integer(-10);
             const auto result = x.checked_neg();
 
             REQUIRE(result.has_value());
-            CHECK(result == Integer(type(10)));
+            CHECK(result == Integer(10));
         }
 
         SUBCASE("overflow")
@@ -752,7 +735,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -768,7 +750,7 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("overflow")
         {
-            auto x = Integer(type(2));
+            auto x = Integer(2);
             CHECK(x.checked_pow(100_u32) == std::nullopt);
         }
     }
@@ -783,7 +765,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -799,7 +780,7 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("overflow")
         {
-            auto x = Integer(type(2));
+            auto x = Integer(2);
             CHECK(x.checked_shl(129_u32) == std::nullopt);
         }
     }
@@ -814,7 +795,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -830,7 +810,7 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("overflow")
         {
-            auto x = Integer(type(2));
+            auto x = Integer(2);
             CHECK(x.checked_shr(129_u32) == std::nullopt);
         }
     }
@@ -845,7 +825,6 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -871,15 +850,15 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_divmod(Integer(type(-1)));
+            const auto result = x.checked_divmod(Integer(-1));
 
             CHECK_FALSE(result.has_value());
         }
 
         SUBCASE("division by zero")
         {
-            const auto x = Integer(type(1));
-            const auto result = x.checked_divmod(Integer(type(0)));
+            const auto x = Integer(1);
+            const auto result = x.checked_divmod(Integer(0));
 
             CHECK_FALSE(result.has_value());
         }

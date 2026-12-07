@@ -42,17 +42,16 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             CHECK(std::format("{}", x) == "100");
         }
 
         SUBCASE("padded")
         {
-            const auto x = Integer(type(69));
+            const auto x = Integer(69);
 
             CHECK(std::format("{:06}", x) == "000069");
         }
@@ -68,27 +67,26 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("zero")
         {
-            const auto x = Integer(type(0));
+            const auto x = Integer(0);
             const auto result = x.abs();
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
 
         SUBCASE("positive")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             const auto result = x.abs();
-            CHECK(result == Integer(type(100)));
+            CHECK(result == Integer(100));
         }
 
         SUBCASE("negative")
         {
-            const auto x = Integer(type(-100));
+            const auto x = Integer(-100);
             const auto result = x.abs();
-            CHECK(result == Integer(type(100)));
+            CHECK(result == Integer(100));
         }
 
         SUBCASE("overflow")
@@ -211,25 +209,24 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
-            const auto a = Integer(type(5));
-            const auto b = Integer(type(10));
+            const auto a = Integer(5);
+            const auto b = Integer(10);
             CHECK(a.max(b) == b);
         }
 
         SUBCASE("self")
         {
-            const auto a = Integer(type(10));
+            const auto a = Integer(10);
             CHECK(a.max(a) == a);
         }
 
         SUBCASE("eq")
         {
-            const auto a = Integer(type(10));
-            const auto b = Integer(type(10));
+            const auto a = Integer(10);
+            const auto b = Integer(10);
 
             CHECK(a.max(b) == a);
             CHECK(a.max(b) == b);
@@ -249,25 +246,24 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
-            const auto a = Integer(type(5));
-            const auto b = Integer(type(10));
+            const auto a = Integer(5);
+            const auto b = Integer(10);
             CHECK(a.min(b) == a);
         }
 
         SUBCASE("self")
         {
-            const auto a = Integer(type(10));
+            const auto a = Integer(10);
             CHECK(a.min(a) == a);
         }
 
         SUBCASE("eq")
         {
-            const auto a = Integer(type(10));
-            const auto b = Integer(type(10));
+            const auto a = Integer(10);
+            const auto b = Integer(10);
 
             CHECK(a.min(b) == a);
             CHECK(a.min(b) == b);
@@ -287,24 +283,23 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("positive")
         {
-            auto x = Integer(type(100));
-            CHECK(x.signum() == Integer(type(1)));
+            auto x = Integer(100);
+            CHECK(x.signum() == Integer(1));
         }
 
         SUBCASE("zero")
         {
-            auto x = Integer(type(0));
-            CHECK(x.signum() == Integer(type(0)));
+            auto x = Integer(0);
+            CHECK(x.signum() == Integer(0));
         }
 
         SUBCASE("negative")
         {
-            auto x = Integer(type(-100));
-            CHECK(x.signum() == Integer(type(-1)));
+            auto x = Integer(-100);
+            CHECK(x.signum() == Integer(-1));
         }
     }
 
@@ -318,25 +313,24 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("positive")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
 
             CHECK(x.is_positive());
         }
 
         SUBCASE("negative")
         {
-            const auto x = Integer(type(-100));
+            const auto x = Integer(-100);
 
             CHECK_FALSE(x.is_positive());
         }
 
         SUBCASE("zero")
         {
-            const auto x = Integer(type(0));
+            const auto x = Integer(0);
 
             CHECK_FALSE(x.is_positive());
         }
@@ -352,25 +346,24 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("positive")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
 
             CHECK_FALSE(x.is_negative());
         }
 
         SUBCASE("negative")
         {
-            const auto x = Integer(type(-100));
+            const auto x = Integer(-100);
 
             CHECK(x.is_negative());
         }
 
         SUBCASE("zero")
         {
-            const auto x = Integer(type(0));
+            const auto x = Integer(0);
 
             CHECK_FALSE(x.is_negative());
         }
@@ -386,45 +379,44 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("even numbers")
         {
-            CHECK(Integer(type(0)).is_even());
-            CHECK(Integer(type(2)).is_even());
-            CHECK(Integer(type(4)).is_even());
-            CHECK(Integer(type(6)).is_even());
-            CHECK(Integer(type(8)).is_even());
-            CHECK(Integer(type(10)).is_even());
-            CHECK(Integer(type(12)).is_even());
-            CHECK(Integer(type(14)).is_even());
-            CHECK(Integer(type(16)).is_even());
-            CHECK(Integer(type(18)).is_even());
-            CHECK(Integer(type(20)).is_even());
-            CHECK(Integer(type(22)).is_even());
-            CHECK(Integer(type(24)).is_even());
-            CHECK(Integer(type(26)).is_even());
-            CHECK(Integer(type(28)).is_even());
-            CHECK(Integer(type(30)).is_even());
+            CHECK(Integer(0).is_even());
+            CHECK(Integer(2).is_even());
+            CHECK(Integer(4).is_even());
+            CHECK(Integer(6).is_even());
+            CHECK(Integer(8).is_even());
+            CHECK(Integer(10).is_even());
+            CHECK(Integer(12).is_even());
+            CHECK(Integer(14).is_even());
+            CHECK(Integer(16).is_even());
+            CHECK(Integer(18).is_even());
+            CHECK(Integer(20).is_even());
+            CHECK(Integer(22).is_even());
+            CHECK(Integer(24).is_even());
+            CHECK(Integer(26).is_even());
+            CHECK(Integer(28).is_even());
+            CHECK(Integer(30).is_even());
         }
 
         SUBCASE("odd numbers")
         {
-            CHECK_FALSE(Integer(type(1)).is_even());
-            CHECK_FALSE(Integer(type(3)).is_even());
-            CHECK_FALSE(Integer(type(5)).is_even());
-            CHECK_FALSE(Integer(type(7)).is_even());
-            CHECK_FALSE(Integer(type(9)).is_even());
-            CHECK_FALSE(Integer(type(11)).is_even());
-            CHECK_FALSE(Integer(type(13)).is_even());
-            CHECK_FALSE(Integer(type(15)).is_even());
-            CHECK_FALSE(Integer(type(17)).is_even());
-            CHECK_FALSE(Integer(type(19)).is_even());
-            CHECK_FALSE(Integer(type(21)).is_even());
-            CHECK_FALSE(Integer(type(23)).is_even());
-            CHECK_FALSE(Integer(type(25)).is_even());
-            CHECK_FALSE(Integer(type(27)).is_even());
-            CHECK_FALSE(Integer(type(29)).is_even());
+            CHECK_FALSE(Integer(1).is_even());
+            CHECK_FALSE(Integer(3).is_even());
+            CHECK_FALSE(Integer(5).is_even());
+            CHECK_FALSE(Integer(7).is_even());
+            CHECK_FALSE(Integer(9).is_even());
+            CHECK_FALSE(Integer(11).is_even());
+            CHECK_FALSE(Integer(13).is_even());
+            CHECK_FALSE(Integer(15).is_even());
+            CHECK_FALSE(Integer(17).is_even());
+            CHECK_FALSE(Integer(19).is_even());
+            CHECK_FALSE(Integer(21).is_even());
+            CHECK_FALSE(Integer(23).is_even());
+            CHECK_FALSE(Integer(25).is_even());
+            CHECK_FALSE(Integer(27).is_even());
+            CHECK_FALSE(Integer(29).is_even());
         }
     }
 
@@ -438,45 +430,44 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("even numbers")
         {
-            CHECK_FALSE(Integer(type(0)).is_odd());
-            CHECK_FALSE(Integer(type(2)).is_odd());
-            CHECK_FALSE(Integer(type(4)).is_odd());
-            CHECK_FALSE(Integer(type(6)).is_odd());
-            CHECK_FALSE(Integer(type(8)).is_odd());
-            CHECK_FALSE(Integer(type(10)).is_odd());
-            CHECK_FALSE(Integer(type(12)).is_odd());
-            CHECK_FALSE(Integer(type(14)).is_odd());
-            CHECK_FALSE(Integer(type(16)).is_odd());
-            CHECK_FALSE(Integer(type(18)).is_odd());
-            CHECK_FALSE(Integer(type(20)).is_odd());
-            CHECK_FALSE(Integer(type(22)).is_odd());
-            CHECK_FALSE(Integer(type(24)).is_odd());
-            CHECK_FALSE(Integer(type(26)).is_odd());
-            CHECK_FALSE(Integer(type(28)).is_odd());
-            CHECK_FALSE(Integer(type(30)).is_odd());
+            CHECK_FALSE(Integer(0).is_odd());
+            CHECK_FALSE(Integer(2).is_odd());
+            CHECK_FALSE(Integer(4).is_odd());
+            CHECK_FALSE(Integer(6).is_odd());
+            CHECK_FALSE(Integer(8).is_odd());
+            CHECK_FALSE(Integer(10).is_odd());
+            CHECK_FALSE(Integer(12).is_odd());
+            CHECK_FALSE(Integer(14).is_odd());
+            CHECK_FALSE(Integer(16).is_odd());
+            CHECK_FALSE(Integer(18).is_odd());
+            CHECK_FALSE(Integer(20).is_odd());
+            CHECK_FALSE(Integer(22).is_odd());
+            CHECK_FALSE(Integer(24).is_odd());
+            CHECK_FALSE(Integer(26).is_odd());
+            CHECK_FALSE(Integer(28).is_odd());
+            CHECK_FALSE(Integer(30).is_odd());
         }
 
         SUBCASE("odd numbers")
         {
-            CHECK(Integer(type(1)).is_odd());
-            CHECK(Integer(type(3)).is_odd());
-            CHECK(Integer(type(5)).is_odd());
-            CHECK(Integer(type(7)).is_odd());
-            CHECK(Integer(type(9)).is_odd());
-            CHECK(Integer(type(11)).is_odd());
-            CHECK(Integer(type(13)).is_odd());
-            CHECK(Integer(type(15)).is_odd());
-            CHECK(Integer(type(17)).is_odd());
-            CHECK(Integer(type(19)).is_odd());
-            CHECK(Integer(type(21)).is_odd());
-            CHECK(Integer(type(23)).is_odd());
-            CHECK(Integer(type(25)).is_odd());
-            CHECK(Integer(type(27)).is_odd());
-            CHECK(Integer(type(29)).is_odd());
+            CHECK(Integer(1).is_odd());
+            CHECK(Integer(3).is_odd());
+            CHECK(Integer(5).is_odd());
+            CHECK(Integer(7).is_odd());
+            CHECK(Integer(9).is_odd());
+            CHECK(Integer(11).is_odd());
+            CHECK(Integer(13).is_odd());
+            CHECK(Integer(15).is_odd());
+            CHECK(Integer(17).is_odd());
+            CHECK(Integer(19).is_odd());
+            CHECK(Integer(21).is_odd());
+            CHECK(Integer(23).is_odd());
+            CHECK(Integer(25).is_odd());
+            CHECK(Integer(27).is_odd());
+            CHECK(Integer(29).is_odd());
         }
     }
 
@@ -490,13 +481,12 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("base")
         {
             for (auto v : std::views::iota(2, 100))
             {
-                CHECK(Integer(type(v)).ilog(Integer(type(v))) == 1_u32);
+                CHECK(Integer(v).ilog(Integer(v)) == 1_u32);
             }
         }
     }
@@ -511,134 +501,133 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
-        CHECK(Integer(type(2)).ilog2() == 1_u32);
-        CHECK(Integer(type(3)).ilog2() == 1_u32);
-        CHECK(Integer(type(4)).ilog2() == 2_u32);
-        CHECK(Integer(type(5)).ilog2() == 2_u32);
-        CHECK(Integer(type(6)).ilog2() == 2_u32);
-        CHECK(Integer(type(7)).ilog2() == 2_u32);
-        CHECK(Integer(type(8)).ilog2() == 3_u32);
-        CHECK(Integer(type(9)).ilog2() == 3_u32);
-        CHECK(Integer(type(10)).ilog2() == 3_u32);
-        CHECK(Integer(type(11)).ilog2() == 3_u32);
-        CHECK(Integer(type(12)).ilog2() == 3_u32);
-        CHECK(Integer(type(13)).ilog2() == 3_u32);
-        CHECK(Integer(type(14)).ilog2() == 3_u32);
-        CHECK(Integer(type(15)).ilog2() == 3_u32);
-        CHECK(Integer(type(16)).ilog2() == 4_u32);
-        CHECK(Integer(type(17)).ilog2() == 4_u32);
-        CHECK(Integer(type(18)).ilog2() == 4_u32);
-        CHECK(Integer(type(19)).ilog2() == 4_u32);
-        CHECK(Integer(type(20)).ilog2() == 4_u32);
-        CHECK(Integer(type(21)).ilog2() == 4_u32);
-        CHECK(Integer(type(22)).ilog2() == 4_u32);
-        CHECK(Integer(type(23)).ilog2() == 4_u32);
-        CHECK(Integer(type(24)).ilog2() == 4_u32);
-        CHECK(Integer(type(25)).ilog2() == 4_u32);
-        CHECK(Integer(type(26)).ilog2() == 4_u32);
-        CHECK(Integer(type(27)).ilog2() == 4_u32);
-        CHECK(Integer(type(28)).ilog2() == 4_u32);
-        CHECK(Integer(type(29)).ilog2() == 4_u32);
-        CHECK(Integer(type(30)).ilog2() == 4_u32);
-        CHECK(Integer(type(31)).ilog2() == 4_u32);
-        CHECK(Integer(type(32)).ilog2() == 5_u32);
-        CHECK(Integer(type(33)).ilog2() == 5_u32);
-        CHECK(Integer(type(34)).ilog2() == 5_u32);
-        CHECK(Integer(type(35)).ilog2() == 5_u32);
-        CHECK(Integer(type(36)).ilog2() == 5_u32);
-        CHECK(Integer(type(37)).ilog2() == 5_u32);
-        CHECK(Integer(type(38)).ilog2() == 5_u32);
-        CHECK(Integer(type(39)).ilog2() == 5_u32);
-        CHECK(Integer(type(40)).ilog2() == 5_u32);
-        CHECK(Integer(type(41)).ilog2() == 5_u32);
-        CHECK(Integer(type(42)).ilog2() == 5_u32);
-        CHECK(Integer(type(43)).ilog2() == 5_u32);
-        CHECK(Integer(type(44)).ilog2() == 5_u32);
-        CHECK(Integer(type(45)).ilog2() == 5_u32);
-        CHECK(Integer(type(46)).ilog2() == 5_u32);
-        CHECK(Integer(type(47)).ilog2() == 5_u32);
-        CHECK(Integer(type(48)).ilog2() == 5_u32);
-        CHECK(Integer(type(49)).ilog2() == 5_u32);
-        CHECK(Integer(type(50)).ilog2() == 5_u32);
-        CHECK(Integer(type(51)).ilog2() == 5_u32);
-        CHECK(Integer(type(52)).ilog2() == 5_u32);
-        CHECK(Integer(type(53)).ilog2() == 5_u32);
-        CHECK(Integer(type(54)).ilog2() == 5_u32);
-        CHECK(Integer(type(55)).ilog2() == 5_u32);
-        CHECK(Integer(type(56)).ilog2() == 5_u32);
-        CHECK(Integer(type(57)).ilog2() == 5_u32);
-        CHECK(Integer(type(58)).ilog2() == 5_u32);
-        CHECK(Integer(type(59)).ilog2() == 5_u32);
-        CHECK(Integer(type(60)).ilog2() == 5_u32);
-        CHECK(Integer(type(61)).ilog2() == 5_u32);
-        CHECK(Integer(type(62)).ilog2() == 5_u32);
-        CHECK(Integer(type(63)).ilog2() == 5_u32);
-        CHECK(Integer(type(64)).ilog2() == 6_u32);
-        CHECK(Integer(type(65)).ilog2() == 6_u32);
-        CHECK(Integer(type(66)).ilog2() == 6_u32);
-        CHECK(Integer(type(67)).ilog2() == 6_u32);
-        CHECK(Integer(type(68)).ilog2() == 6_u32);
-        CHECK(Integer(type(69)).ilog2() == 6_u32);
-        CHECK(Integer(type(70)).ilog2() == 6_u32);
-        CHECK(Integer(type(71)).ilog2() == 6_u32);
-        CHECK(Integer(type(72)).ilog2() == 6_u32);
-        CHECK(Integer(type(73)).ilog2() == 6_u32);
-        CHECK(Integer(type(74)).ilog2() == 6_u32);
-        CHECK(Integer(type(75)).ilog2() == 6_u32);
-        CHECK(Integer(type(76)).ilog2() == 6_u32);
-        CHECK(Integer(type(77)).ilog2() == 6_u32);
-        CHECK(Integer(type(78)).ilog2() == 6_u32);
-        CHECK(Integer(type(79)).ilog2() == 6_u32);
-        CHECK(Integer(type(80)).ilog2() == 6_u32);
-        CHECK(Integer(type(81)).ilog2() == 6_u32);
-        CHECK(Integer(type(82)).ilog2() == 6_u32);
-        CHECK(Integer(type(83)).ilog2() == 6_u32);
-        CHECK(Integer(type(84)).ilog2() == 6_u32);
-        CHECK(Integer(type(85)).ilog2() == 6_u32);
-        CHECK(Integer(type(86)).ilog2() == 6_u32);
-        CHECK(Integer(type(87)).ilog2() == 6_u32);
-        CHECK(Integer(type(88)).ilog2() == 6_u32);
-        CHECK(Integer(type(89)).ilog2() == 6_u32);
-        CHECK(Integer(type(90)).ilog2() == 6_u32);
-        CHECK(Integer(type(91)).ilog2() == 6_u32);
-        CHECK(Integer(type(92)).ilog2() == 6_u32);
-        CHECK(Integer(type(93)).ilog2() == 6_u32);
-        CHECK(Integer(type(94)).ilog2() == 6_u32);
-        CHECK(Integer(type(95)).ilog2() == 6_u32);
-        CHECK(Integer(type(96)).ilog2() == 6_u32);
-        CHECK(Integer(type(97)).ilog2() == 6_u32);
-        CHECK(Integer(type(98)).ilog2() == 6_u32);
-        CHECK(Integer(type(99)).ilog2() == 6_u32);
-        CHECK(Integer(type(100)).ilog2() == 6_u32);
-        CHECK(Integer(type(101)).ilog2() == 6_u32);
-        CHECK(Integer(type(102)).ilog2() == 6_u32);
-        CHECK(Integer(type(103)).ilog2() == 6_u32);
-        CHECK(Integer(type(104)).ilog2() == 6_u32);
-        CHECK(Integer(type(105)).ilog2() == 6_u32);
-        CHECK(Integer(type(106)).ilog2() == 6_u32);
-        CHECK(Integer(type(107)).ilog2() == 6_u32);
-        CHECK(Integer(type(108)).ilog2() == 6_u32);
-        CHECK(Integer(type(109)).ilog2() == 6_u32);
-        CHECK(Integer(type(110)).ilog2() == 6_u32);
-        CHECK(Integer(type(111)).ilog2() == 6_u32);
-        CHECK(Integer(type(112)).ilog2() == 6_u32);
-        CHECK(Integer(type(113)).ilog2() == 6_u32);
-        CHECK(Integer(type(114)).ilog2() == 6_u32);
-        CHECK(Integer(type(115)).ilog2() == 6_u32);
-        CHECK(Integer(type(116)).ilog2() == 6_u32);
-        CHECK(Integer(type(117)).ilog2() == 6_u32);
-        CHECK(Integer(type(118)).ilog2() == 6_u32);
-        CHECK(Integer(type(119)).ilog2() == 6_u32);
-        CHECK(Integer(type(120)).ilog2() == 6_u32);
-        CHECK(Integer(type(121)).ilog2() == 6_u32);
-        CHECK(Integer(type(122)).ilog2() == 6_u32);
-        CHECK(Integer(type(123)).ilog2() == 6_u32);
-        CHECK(Integer(type(124)).ilog2() == 6_u32);
-        CHECK(Integer(type(125)).ilog2() == 6_u32);
-        CHECK(Integer(type(126)).ilog2() == 6_u32);
-        CHECK(Integer(type(127)).ilog2() == 6_u32);
+        CHECK(Integer(2).ilog2() == 1_u32);
+        CHECK(Integer(3).ilog2() == 1_u32);
+        CHECK(Integer(4).ilog2() == 2_u32);
+        CHECK(Integer(5).ilog2() == 2_u32);
+        CHECK(Integer(6).ilog2() == 2_u32);
+        CHECK(Integer(7).ilog2() == 2_u32);
+        CHECK(Integer(8).ilog2() == 3_u32);
+        CHECK(Integer(9).ilog2() == 3_u32);
+        CHECK(Integer(10).ilog2() == 3_u32);
+        CHECK(Integer(11).ilog2() == 3_u32);
+        CHECK(Integer(12).ilog2() == 3_u32);
+        CHECK(Integer(13).ilog2() == 3_u32);
+        CHECK(Integer(14).ilog2() == 3_u32);
+        CHECK(Integer(15).ilog2() == 3_u32);
+        CHECK(Integer(16).ilog2() == 4_u32);
+        CHECK(Integer(17).ilog2() == 4_u32);
+        CHECK(Integer(18).ilog2() == 4_u32);
+        CHECK(Integer(19).ilog2() == 4_u32);
+        CHECK(Integer(20).ilog2() == 4_u32);
+        CHECK(Integer(21).ilog2() == 4_u32);
+        CHECK(Integer(22).ilog2() == 4_u32);
+        CHECK(Integer(23).ilog2() == 4_u32);
+        CHECK(Integer(24).ilog2() == 4_u32);
+        CHECK(Integer(25).ilog2() == 4_u32);
+        CHECK(Integer(26).ilog2() == 4_u32);
+        CHECK(Integer(27).ilog2() == 4_u32);
+        CHECK(Integer(28).ilog2() == 4_u32);
+        CHECK(Integer(29).ilog2() == 4_u32);
+        CHECK(Integer(30).ilog2() == 4_u32);
+        CHECK(Integer(31).ilog2() == 4_u32);
+        CHECK(Integer(32).ilog2() == 5_u32);
+        CHECK(Integer(33).ilog2() == 5_u32);
+        CHECK(Integer(34).ilog2() == 5_u32);
+        CHECK(Integer(35).ilog2() == 5_u32);
+        CHECK(Integer(36).ilog2() == 5_u32);
+        CHECK(Integer(37).ilog2() == 5_u32);
+        CHECK(Integer(38).ilog2() == 5_u32);
+        CHECK(Integer(39).ilog2() == 5_u32);
+        CHECK(Integer(40).ilog2() == 5_u32);
+        CHECK(Integer(41).ilog2() == 5_u32);
+        CHECK(Integer(42).ilog2() == 5_u32);
+        CHECK(Integer(43).ilog2() == 5_u32);
+        CHECK(Integer(44).ilog2() == 5_u32);
+        CHECK(Integer(45).ilog2() == 5_u32);
+        CHECK(Integer(46).ilog2() == 5_u32);
+        CHECK(Integer(47).ilog2() == 5_u32);
+        CHECK(Integer(48).ilog2() == 5_u32);
+        CHECK(Integer(49).ilog2() == 5_u32);
+        CHECK(Integer(50).ilog2() == 5_u32);
+        CHECK(Integer(51).ilog2() == 5_u32);
+        CHECK(Integer(52).ilog2() == 5_u32);
+        CHECK(Integer(53).ilog2() == 5_u32);
+        CHECK(Integer(54).ilog2() == 5_u32);
+        CHECK(Integer(55).ilog2() == 5_u32);
+        CHECK(Integer(56).ilog2() == 5_u32);
+        CHECK(Integer(57).ilog2() == 5_u32);
+        CHECK(Integer(58).ilog2() == 5_u32);
+        CHECK(Integer(59).ilog2() == 5_u32);
+        CHECK(Integer(60).ilog2() == 5_u32);
+        CHECK(Integer(61).ilog2() == 5_u32);
+        CHECK(Integer(62).ilog2() == 5_u32);
+        CHECK(Integer(63).ilog2() == 5_u32);
+        CHECK(Integer(64).ilog2() == 6_u32);
+        CHECK(Integer(65).ilog2() == 6_u32);
+        CHECK(Integer(66).ilog2() == 6_u32);
+        CHECK(Integer(67).ilog2() == 6_u32);
+        CHECK(Integer(68).ilog2() == 6_u32);
+        CHECK(Integer(69).ilog2() == 6_u32);
+        CHECK(Integer(70).ilog2() == 6_u32);
+        CHECK(Integer(71).ilog2() == 6_u32);
+        CHECK(Integer(72).ilog2() == 6_u32);
+        CHECK(Integer(73).ilog2() == 6_u32);
+        CHECK(Integer(74).ilog2() == 6_u32);
+        CHECK(Integer(75).ilog2() == 6_u32);
+        CHECK(Integer(76).ilog2() == 6_u32);
+        CHECK(Integer(77).ilog2() == 6_u32);
+        CHECK(Integer(78).ilog2() == 6_u32);
+        CHECK(Integer(79).ilog2() == 6_u32);
+        CHECK(Integer(80).ilog2() == 6_u32);
+        CHECK(Integer(81).ilog2() == 6_u32);
+        CHECK(Integer(82).ilog2() == 6_u32);
+        CHECK(Integer(83).ilog2() == 6_u32);
+        CHECK(Integer(84).ilog2() == 6_u32);
+        CHECK(Integer(85).ilog2() == 6_u32);
+        CHECK(Integer(86).ilog2() == 6_u32);
+        CHECK(Integer(87).ilog2() == 6_u32);
+        CHECK(Integer(88).ilog2() == 6_u32);
+        CHECK(Integer(89).ilog2() == 6_u32);
+        CHECK(Integer(90).ilog2() == 6_u32);
+        CHECK(Integer(91).ilog2() == 6_u32);
+        CHECK(Integer(92).ilog2() == 6_u32);
+        CHECK(Integer(93).ilog2() == 6_u32);
+        CHECK(Integer(94).ilog2() == 6_u32);
+        CHECK(Integer(95).ilog2() == 6_u32);
+        CHECK(Integer(96).ilog2() == 6_u32);
+        CHECK(Integer(97).ilog2() == 6_u32);
+        CHECK(Integer(98).ilog2() == 6_u32);
+        CHECK(Integer(99).ilog2() == 6_u32);
+        CHECK(Integer(100).ilog2() == 6_u32);
+        CHECK(Integer(101).ilog2() == 6_u32);
+        CHECK(Integer(102).ilog2() == 6_u32);
+        CHECK(Integer(103).ilog2() == 6_u32);
+        CHECK(Integer(104).ilog2() == 6_u32);
+        CHECK(Integer(105).ilog2() == 6_u32);
+        CHECK(Integer(106).ilog2() == 6_u32);
+        CHECK(Integer(107).ilog2() == 6_u32);
+        CHECK(Integer(108).ilog2() == 6_u32);
+        CHECK(Integer(109).ilog2() == 6_u32);
+        CHECK(Integer(110).ilog2() == 6_u32);
+        CHECK(Integer(111).ilog2() == 6_u32);
+        CHECK(Integer(112).ilog2() == 6_u32);
+        CHECK(Integer(113).ilog2() == 6_u32);
+        CHECK(Integer(114).ilog2() == 6_u32);
+        CHECK(Integer(115).ilog2() == 6_u32);
+        CHECK(Integer(116).ilog2() == 6_u32);
+        CHECK(Integer(117).ilog2() == 6_u32);
+        CHECK(Integer(118).ilog2() == 6_u32);
+        CHECK(Integer(119).ilog2() == 6_u32);
+        CHECK(Integer(120).ilog2() == 6_u32);
+        CHECK(Integer(121).ilog2() == 6_u32);
+        CHECK(Integer(122).ilog2() == 6_u32);
+        CHECK(Integer(123).ilog2() == 6_u32);
+        CHECK(Integer(124).ilog2() == 6_u32);
+        CHECK(Integer(125).ilog2() == 6_u32);
+        CHECK(Integer(126).ilog2() == 6_u32);
+        CHECK(Integer(127).ilog2() == 6_u32);
     }
 
     TEST_CASE_TEMPLATE("ilog10 ",
@@ -651,134 +640,133 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
-        CHECK(Integer(type(2)).ilog10() == 0_u32);
-        CHECK(Integer(type(3)).ilog10() == 0_u32);
-        CHECK(Integer(type(4)).ilog10() == 0_u32);
-        CHECK(Integer(type(5)).ilog10() == 0_u32);
-        CHECK(Integer(type(6)).ilog10() == 0_u32);
-        CHECK(Integer(type(7)).ilog10() == 0_u32);
-        CHECK(Integer(type(8)).ilog10() == 0_u32);
-        CHECK(Integer(type(9)).ilog10() == 0_u32);
-        CHECK(Integer(type(10)).ilog10() == 1_u32);
-        CHECK(Integer(type(11)).ilog10() == 1_u32);
-        CHECK(Integer(type(12)).ilog10() == 1_u32);
-        CHECK(Integer(type(13)).ilog10() == 1_u32);
-        CHECK(Integer(type(14)).ilog10() == 1_u32);
-        CHECK(Integer(type(15)).ilog10() == 1_u32);
-        CHECK(Integer(type(16)).ilog10() == 1_u32);
-        CHECK(Integer(type(17)).ilog10() == 1_u32);
-        CHECK(Integer(type(18)).ilog10() == 1_u32);
-        CHECK(Integer(type(19)).ilog10() == 1_u32);
-        CHECK(Integer(type(20)).ilog10() == 1_u32);
-        CHECK(Integer(type(21)).ilog10() == 1_u32);
-        CHECK(Integer(type(22)).ilog10() == 1_u32);
-        CHECK(Integer(type(23)).ilog10() == 1_u32);
-        CHECK(Integer(type(24)).ilog10() == 1_u32);
-        CHECK(Integer(type(25)).ilog10() == 1_u32);
-        CHECK(Integer(type(26)).ilog10() == 1_u32);
-        CHECK(Integer(type(27)).ilog10() == 1_u32);
-        CHECK(Integer(type(28)).ilog10() == 1_u32);
-        CHECK(Integer(type(29)).ilog10() == 1_u32);
-        CHECK(Integer(type(30)).ilog10() == 1_u32);
-        CHECK(Integer(type(31)).ilog10() == 1_u32);
-        CHECK(Integer(type(32)).ilog10() == 1_u32);
-        CHECK(Integer(type(33)).ilog10() == 1_u32);
-        CHECK(Integer(type(34)).ilog10() == 1_u32);
-        CHECK(Integer(type(35)).ilog10() == 1_u32);
-        CHECK(Integer(type(36)).ilog10() == 1_u32);
-        CHECK(Integer(type(37)).ilog10() == 1_u32);
-        CHECK(Integer(type(38)).ilog10() == 1_u32);
-        CHECK(Integer(type(39)).ilog10() == 1_u32);
-        CHECK(Integer(type(40)).ilog10() == 1_u32);
-        CHECK(Integer(type(41)).ilog10() == 1_u32);
-        CHECK(Integer(type(42)).ilog10() == 1_u32);
-        CHECK(Integer(type(43)).ilog10() == 1_u32);
-        CHECK(Integer(type(44)).ilog10() == 1_u32);
-        CHECK(Integer(type(45)).ilog10() == 1_u32);
-        CHECK(Integer(type(46)).ilog10() == 1_u32);
-        CHECK(Integer(type(47)).ilog10() == 1_u32);
-        CHECK(Integer(type(48)).ilog10() == 1_u32);
-        CHECK(Integer(type(49)).ilog10() == 1_u32);
-        CHECK(Integer(type(50)).ilog10() == 1_u32);
-        CHECK(Integer(type(51)).ilog10() == 1_u32);
-        CHECK(Integer(type(52)).ilog10() == 1_u32);
-        CHECK(Integer(type(53)).ilog10() == 1_u32);
-        CHECK(Integer(type(54)).ilog10() == 1_u32);
-        CHECK(Integer(type(55)).ilog10() == 1_u32);
-        CHECK(Integer(type(56)).ilog10() == 1_u32);
-        CHECK(Integer(type(57)).ilog10() == 1_u32);
-        CHECK(Integer(type(58)).ilog10() == 1_u32);
-        CHECK(Integer(type(59)).ilog10() == 1_u32);
-        CHECK(Integer(type(60)).ilog10() == 1_u32);
-        CHECK(Integer(type(61)).ilog10() == 1_u32);
-        CHECK(Integer(type(62)).ilog10() == 1_u32);
-        CHECK(Integer(type(63)).ilog10() == 1_u32);
-        CHECK(Integer(type(64)).ilog10() == 1_u32);
-        CHECK(Integer(type(65)).ilog10() == 1_u32);
-        CHECK(Integer(type(66)).ilog10() == 1_u32);
-        CHECK(Integer(type(67)).ilog10() == 1_u32);
-        CHECK(Integer(type(68)).ilog10() == 1_u32);
-        CHECK(Integer(type(69)).ilog10() == 1_u32);
-        CHECK(Integer(type(70)).ilog10() == 1_u32);
-        CHECK(Integer(type(71)).ilog10() == 1_u32);
-        CHECK(Integer(type(72)).ilog10() == 1_u32);
-        CHECK(Integer(type(73)).ilog10() == 1_u32);
-        CHECK(Integer(type(74)).ilog10() == 1_u32);
-        CHECK(Integer(type(75)).ilog10() == 1_u32);
-        CHECK(Integer(type(76)).ilog10() == 1_u32);
-        CHECK(Integer(type(77)).ilog10() == 1_u32);
-        CHECK(Integer(type(78)).ilog10() == 1_u32);
-        CHECK(Integer(type(79)).ilog10() == 1_u32);
-        CHECK(Integer(type(80)).ilog10() == 1_u32);
-        CHECK(Integer(type(81)).ilog10() == 1_u32);
-        CHECK(Integer(type(82)).ilog10() == 1_u32);
-        CHECK(Integer(type(83)).ilog10() == 1_u32);
-        CHECK(Integer(type(84)).ilog10() == 1_u32);
-        CHECK(Integer(type(85)).ilog10() == 1_u32);
-        CHECK(Integer(type(86)).ilog10() == 1_u32);
-        CHECK(Integer(type(87)).ilog10() == 1_u32);
-        CHECK(Integer(type(88)).ilog10() == 1_u32);
-        CHECK(Integer(type(89)).ilog10() == 1_u32);
-        CHECK(Integer(type(90)).ilog10() == 1_u32);
-        CHECK(Integer(type(91)).ilog10() == 1_u32);
-        CHECK(Integer(type(92)).ilog10() == 1_u32);
-        CHECK(Integer(type(93)).ilog10() == 1_u32);
-        CHECK(Integer(type(94)).ilog10() == 1_u32);
-        CHECK(Integer(type(95)).ilog10() == 1_u32);
-        CHECK(Integer(type(96)).ilog10() == 1_u32);
-        CHECK(Integer(type(97)).ilog10() == 1_u32);
-        CHECK(Integer(type(98)).ilog10() == 1_u32);
-        CHECK(Integer(type(99)).ilog10() == 1_u32);
-        CHECK(Integer(type(100)).ilog10() == 2_u32);
-        CHECK(Integer(type(101)).ilog10() == 2_u32);
-        CHECK(Integer(type(102)).ilog10() == 2_u32);
-        CHECK(Integer(type(103)).ilog10() == 2_u32);
-        CHECK(Integer(type(104)).ilog10() == 2_u32);
-        CHECK(Integer(type(105)).ilog10() == 2_u32);
-        CHECK(Integer(type(106)).ilog10() == 2_u32);
-        CHECK(Integer(type(107)).ilog10() == 2_u32);
-        CHECK(Integer(type(108)).ilog10() == 2_u32);
-        CHECK(Integer(type(109)).ilog10() == 2_u32);
-        CHECK(Integer(type(110)).ilog10() == 2_u32);
-        CHECK(Integer(type(111)).ilog10() == 2_u32);
-        CHECK(Integer(type(112)).ilog10() == 2_u32);
-        CHECK(Integer(type(113)).ilog10() == 2_u32);
-        CHECK(Integer(type(114)).ilog10() == 2_u32);
-        CHECK(Integer(type(115)).ilog10() == 2_u32);
-        CHECK(Integer(type(116)).ilog10() == 2_u32);
-        CHECK(Integer(type(117)).ilog10() == 2_u32);
-        CHECK(Integer(type(118)).ilog10() == 2_u32);
-        CHECK(Integer(type(119)).ilog10() == 2_u32);
-        CHECK(Integer(type(120)).ilog10() == 2_u32);
-        CHECK(Integer(type(121)).ilog10() == 2_u32);
-        CHECK(Integer(type(122)).ilog10() == 2_u32);
-        CHECK(Integer(type(123)).ilog10() == 2_u32);
-        CHECK(Integer(type(124)).ilog10() == 2_u32);
-        CHECK(Integer(type(125)).ilog10() == 2_u32);
-        CHECK(Integer(type(126)).ilog10() == 2_u32);
-        CHECK(Integer(type(127)).ilog10() == 2_u32);
+        CHECK(Integer(2).ilog10() == 0_u32);
+        CHECK(Integer(3).ilog10() == 0_u32);
+        CHECK(Integer(4).ilog10() == 0_u32);
+        CHECK(Integer(5).ilog10() == 0_u32);
+        CHECK(Integer(6).ilog10() == 0_u32);
+        CHECK(Integer(7).ilog10() == 0_u32);
+        CHECK(Integer(8).ilog10() == 0_u32);
+        CHECK(Integer(9).ilog10() == 0_u32);
+        CHECK(Integer(10).ilog10() == 1_u32);
+        CHECK(Integer(11).ilog10() == 1_u32);
+        CHECK(Integer(12).ilog10() == 1_u32);
+        CHECK(Integer(13).ilog10() == 1_u32);
+        CHECK(Integer(14).ilog10() == 1_u32);
+        CHECK(Integer(15).ilog10() == 1_u32);
+        CHECK(Integer(16).ilog10() == 1_u32);
+        CHECK(Integer(17).ilog10() == 1_u32);
+        CHECK(Integer(18).ilog10() == 1_u32);
+        CHECK(Integer(19).ilog10() == 1_u32);
+        CHECK(Integer(20).ilog10() == 1_u32);
+        CHECK(Integer(21).ilog10() == 1_u32);
+        CHECK(Integer(22).ilog10() == 1_u32);
+        CHECK(Integer(23).ilog10() == 1_u32);
+        CHECK(Integer(24).ilog10() == 1_u32);
+        CHECK(Integer(25).ilog10() == 1_u32);
+        CHECK(Integer(26).ilog10() == 1_u32);
+        CHECK(Integer(27).ilog10() == 1_u32);
+        CHECK(Integer(28).ilog10() == 1_u32);
+        CHECK(Integer(29).ilog10() == 1_u32);
+        CHECK(Integer(30).ilog10() == 1_u32);
+        CHECK(Integer(31).ilog10() == 1_u32);
+        CHECK(Integer(32).ilog10() == 1_u32);
+        CHECK(Integer(33).ilog10() == 1_u32);
+        CHECK(Integer(34).ilog10() == 1_u32);
+        CHECK(Integer(35).ilog10() == 1_u32);
+        CHECK(Integer(36).ilog10() == 1_u32);
+        CHECK(Integer(37).ilog10() == 1_u32);
+        CHECK(Integer(38).ilog10() == 1_u32);
+        CHECK(Integer(39).ilog10() == 1_u32);
+        CHECK(Integer(40).ilog10() == 1_u32);
+        CHECK(Integer(41).ilog10() == 1_u32);
+        CHECK(Integer(42).ilog10() == 1_u32);
+        CHECK(Integer(43).ilog10() == 1_u32);
+        CHECK(Integer(44).ilog10() == 1_u32);
+        CHECK(Integer(45).ilog10() == 1_u32);
+        CHECK(Integer(46).ilog10() == 1_u32);
+        CHECK(Integer(47).ilog10() == 1_u32);
+        CHECK(Integer(48).ilog10() == 1_u32);
+        CHECK(Integer(49).ilog10() == 1_u32);
+        CHECK(Integer(50).ilog10() == 1_u32);
+        CHECK(Integer(51).ilog10() == 1_u32);
+        CHECK(Integer(52).ilog10() == 1_u32);
+        CHECK(Integer(53).ilog10() == 1_u32);
+        CHECK(Integer(54).ilog10() == 1_u32);
+        CHECK(Integer(55).ilog10() == 1_u32);
+        CHECK(Integer(56).ilog10() == 1_u32);
+        CHECK(Integer(57).ilog10() == 1_u32);
+        CHECK(Integer(58).ilog10() == 1_u32);
+        CHECK(Integer(59).ilog10() == 1_u32);
+        CHECK(Integer(60).ilog10() == 1_u32);
+        CHECK(Integer(61).ilog10() == 1_u32);
+        CHECK(Integer(62).ilog10() == 1_u32);
+        CHECK(Integer(63).ilog10() == 1_u32);
+        CHECK(Integer(64).ilog10() == 1_u32);
+        CHECK(Integer(65).ilog10() == 1_u32);
+        CHECK(Integer(66).ilog10() == 1_u32);
+        CHECK(Integer(67).ilog10() == 1_u32);
+        CHECK(Integer(68).ilog10() == 1_u32);
+        CHECK(Integer(69).ilog10() == 1_u32);
+        CHECK(Integer(70).ilog10() == 1_u32);
+        CHECK(Integer(71).ilog10() == 1_u32);
+        CHECK(Integer(72).ilog10() == 1_u32);
+        CHECK(Integer(73).ilog10() == 1_u32);
+        CHECK(Integer(74).ilog10() == 1_u32);
+        CHECK(Integer(75).ilog10() == 1_u32);
+        CHECK(Integer(76).ilog10() == 1_u32);
+        CHECK(Integer(77).ilog10() == 1_u32);
+        CHECK(Integer(78).ilog10() == 1_u32);
+        CHECK(Integer(79).ilog10() == 1_u32);
+        CHECK(Integer(80).ilog10() == 1_u32);
+        CHECK(Integer(81).ilog10() == 1_u32);
+        CHECK(Integer(82).ilog10() == 1_u32);
+        CHECK(Integer(83).ilog10() == 1_u32);
+        CHECK(Integer(84).ilog10() == 1_u32);
+        CHECK(Integer(85).ilog10() == 1_u32);
+        CHECK(Integer(86).ilog10() == 1_u32);
+        CHECK(Integer(87).ilog10() == 1_u32);
+        CHECK(Integer(88).ilog10() == 1_u32);
+        CHECK(Integer(89).ilog10() == 1_u32);
+        CHECK(Integer(90).ilog10() == 1_u32);
+        CHECK(Integer(91).ilog10() == 1_u32);
+        CHECK(Integer(92).ilog10() == 1_u32);
+        CHECK(Integer(93).ilog10() == 1_u32);
+        CHECK(Integer(94).ilog10() == 1_u32);
+        CHECK(Integer(95).ilog10() == 1_u32);
+        CHECK(Integer(96).ilog10() == 1_u32);
+        CHECK(Integer(97).ilog10() == 1_u32);
+        CHECK(Integer(98).ilog10() == 1_u32);
+        CHECK(Integer(99).ilog10() == 1_u32);
+        CHECK(Integer(100).ilog10() == 2_u32);
+        CHECK(Integer(101).ilog10() == 2_u32);
+        CHECK(Integer(102).ilog10() == 2_u32);
+        CHECK(Integer(103).ilog10() == 2_u32);
+        CHECK(Integer(104).ilog10() == 2_u32);
+        CHECK(Integer(105).ilog10() == 2_u32);
+        CHECK(Integer(106).ilog10() == 2_u32);
+        CHECK(Integer(107).ilog10() == 2_u32);
+        CHECK(Integer(108).ilog10() == 2_u32);
+        CHECK(Integer(109).ilog10() == 2_u32);
+        CHECK(Integer(110).ilog10() == 2_u32);
+        CHECK(Integer(111).ilog10() == 2_u32);
+        CHECK(Integer(112).ilog10() == 2_u32);
+        CHECK(Integer(113).ilog10() == 2_u32);
+        CHECK(Integer(114).ilog10() == 2_u32);
+        CHECK(Integer(115).ilog10() == 2_u32);
+        CHECK(Integer(116).ilog10() == 2_u32);
+        CHECK(Integer(117).ilog10() == 2_u32);
+        CHECK(Integer(118).ilog10() == 2_u32);
+        CHECK(Integer(119).ilog10() == 2_u32);
+        CHECK(Integer(120).ilog10() == 2_u32);
+        CHECK(Integer(121).ilog10() == 2_u32);
+        CHECK(Integer(122).ilog10() == 2_u32);
+        CHECK(Integer(123).ilog10() == 2_u32);
+        CHECK(Integer(124).ilog10() == 2_u32);
+        CHECK(Integer(125).ilog10() == 2_u32);
+        CHECK(Integer(126).ilog10() == 2_u32);
+        CHECK(Integer(127).ilog10() == 2_u32);
     }
 
     TEST_CASE_TEMPLATE("checked_ilog ",
@@ -791,20 +779,19 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("base")
         {
             for (auto v : std::views::iota(2, 100))
             {
-                CHECK(Integer(type(v)).checked_ilog(Integer(type(v))) == 1_u32);
+                CHECK(Integer(v).checked_ilog(Integer(v)) == 1_u32);
             }
         }
 
         SUBCASE("negative")
         {
-            CHECK(Integer(type(-2)).checked_ilog(Integer(type(2))) == std::nullopt);
-            CHECK(Integer(type(2)).checked_ilog(Integer(type(-2))) == std::nullopt);
+            CHECK(Integer(-2).checked_ilog(Integer(2)) == std::nullopt);
+            CHECK(Integer(2).checked_ilog(Integer(-2)) == std::nullopt);
         }
     }
 
@@ -818,11 +805,10 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("negative")
         {
-            CHECK(Integer(type(-2)).checked_ilog2() == std::nullopt);
+            CHECK(Integer(-2).checked_ilog2() == std::nullopt);
         }
     }
 
@@ -836,11 +822,10 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("negative")
         {
-            CHECK(Integer(type(-2)).checked_ilog10() == std::nullopt);
+            CHECK(Integer(-2).checked_ilog10() == std::nullopt);
         }
     }
 
@@ -854,136 +839,135 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
-        CHECK(Integer(type(0)).isqrt() == Integer(type(0)));
-        CHECK(Integer(type(1)).isqrt() == Integer(type(1)));
-        CHECK(Integer(type(2)).isqrt() == Integer(type(1)));
-        CHECK(Integer(type(3)).isqrt() == Integer(type(1)));
-        CHECK(Integer(type(4)).isqrt() == Integer(type(2)));
-        CHECK(Integer(type(5)).isqrt() == Integer(type(2)));
-        CHECK(Integer(type(6)).isqrt() == Integer(type(2)));
-        CHECK(Integer(type(7)).isqrt() == Integer(type(2)));
-        CHECK(Integer(type(8)).isqrt() == Integer(type(2)));
-        CHECK(Integer(type(9)).isqrt() == Integer(type(3)));
-        CHECK(Integer(type(10)).isqrt() == Integer(type(3)));
-        CHECK(Integer(type(11)).isqrt() == Integer(type(3)));
-        CHECK(Integer(type(12)).isqrt() == Integer(type(3)));
-        CHECK(Integer(type(13)).isqrt() == Integer(type(3)));
-        CHECK(Integer(type(14)).isqrt() == Integer(type(3)));
-        CHECK(Integer(type(15)).isqrt() == Integer(type(3)));
-        CHECK(Integer(type(16)).isqrt() == Integer(type(4)));
-        CHECK(Integer(type(17)).isqrt() == Integer(type(4)));
-        CHECK(Integer(type(18)).isqrt() == Integer(type(4)));
-        CHECK(Integer(type(19)).isqrt() == Integer(type(4)));
-        CHECK(Integer(type(20)).isqrt() == Integer(type(4)));
-        CHECK(Integer(type(21)).isqrt() == Integer(type(4)));
-        CHECK(Integer(type(22)).isqrt() == Integer(type(4)));
-        CHECK(Integer(type(23)).isqrt() == Integer(type(4)));
-        CHECK(Integer(type(24)).isqrt() == Integer(type(4)));
-        CHECK(Integer(type(25)).isqrt() == Integer(type(5)));
-        CHECK(Integer(type(26)).isqrt() == Integer(type(5)));
-        CHECK(Integer(type(27)).isqrt() == Integer(type(5)));
-        CHECK(Integer(type(28)).isqrt() == Integer(type(5)));
-        CHECK(Integer(type(29)).isqrt() == Integer(type(5)));
-        CHECK(Integer(type(30)).isqrt() == Integer(type(5)));
-        CHECK(Integer(type(31)).isqrt() == Integer(type(5)));
-        CHECK(Integer(type(32)).isqrt() == Integer(type(5)));
-        CHECK(Integer(type(33)).isqrt() == Integer(type(5)));
-        CHECK(Integer(type(34)).isqrt() == Integer(type(5)));
-        CHECK(Integer(type(35)).isqrt() == Integer(type(5)));
-        CHECK(Integer(type(36)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(37)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(38)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(39)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(40)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(41)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(42)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(43)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(44)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(45)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(46)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(47)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(48)).isqrt() == Integer(type(6)));
-        CHECK(Integer(type(49)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(50)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(51)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(52)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(53)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(54)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(55)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(56)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(57)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(58)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(59)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(60)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(61)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(62)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(63)).isqrt() == Integer(type(7)));
-        CHECK(Integer(type(64)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(65)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(66)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(67)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(68)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(69)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(70)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(71)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(72)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(73)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(74)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(75)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(76)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(77)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(78)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(79)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(80)).isqrt() == Integer(type(8)));
-        CHECK(Integer(type(81)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(82)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(83)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(84)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(85)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(86)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(87)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(88)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(89)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(90)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(91)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(92)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(93)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(94)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(95)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(96)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(97)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(98)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(99)).isqrt() == Integer(type(9)));
-        CHECK(Integer(type(100)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(101)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(102)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(103)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(104)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(105)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(106)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(107)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(108)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(109)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(110)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(111)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(112)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(113)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(114)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(115)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(116)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(117)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(118)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(119)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(120)).isqrt() == Integer(type(10)));
-        CHECK(Integer(type(121)).isqrt() == Integer(type(11)));
-        CHECK(Integer(type(122)).isqrt() == Integer(type(11)));
-        CHECK(Integer(type(123)).isqrt() == Integer(type(11)));
-        CHECK(Integer(type(124)).isqrt() == Integer(type(11)));
-        CHECK(Integer(type(125)).isqrt() == Integer(type(11)));
-        CHECK(Integer(type(126)).isqrt() == Integer(type(11)));
-        CHECK(Integer(type(127)).isqrt() == Integer(type(11)));
+        CHECK(Integer(0).isqrt() == Integer(0));
+        CHECK(Integer(1).isqrt() == Integer(1));
+        CHECK(Integer(2).isqrt() == Integer(1));
+        CHECK(Integer(3).isqrt() == Integer(1));
+        CHECK(Integer(4).isqrt() == Integer(2));
+        CHECK(Integer(5).isqrt() == Integer(2));
+        CHECK(Integer(6).isqrt() == Integer(2));
+        CHECK(Integer(7).isqrt() == Integer(2));
+        CHECK(Integer(8).isqrt() == Integer(2));
+        CHECK(Integer(9).isqrt() == Integer(3));
+        CHECK(Integer(10).isqrt() == Integer(3));
+        CHECK(Integer(11).isqrt() == Integer(3));
+        CHECK(Integer(12).isqrt() == Integer(3));
+        CHECK(Integer(13).isqrt() == Integer(3));
+        CHECK(Integer(14).isqrt() == Integer(3));
+        CHECK(Integer(15).isqrt() == Integer(3));
+        CHECK(Integer(16).isqrt() == Integer(4));
+        CHECK(Integer(17).isqrt() == Integer(4));
+        CHECK(Integer(18).isqrt() == Integer(4));
+        CHECK(Integer(19).isqrt() == Integer(4));
+        CHECK(Integer(20).isqrt() == Integer(4));
+        CHECK(Integer(21).isqrt() == Integer(4));
+        CHECK(Integer(22).isqrt() == Integer(4));
+        CHECK(Integer(23).isqrt() == Integer(4));
+        CHECK(Integer(24).isqrt() == Integer(4));
+        CHECK(Integer(25).isqrt() == Integer(5));
+        CHECK(Integer(26).isqrt() == Integer(5));
+        CHECK(Integer(27).isqrt() == Integer(5));
+        CHECK(Integer(28).isqrt() == Integer(5));
+        CHECK(Integer(29).isqrt() == Integer(5));
+        CHECK(Integer(30).isqrt() == Integer(5));
+        CHECK(Integer(31).isqrt() == Integer(5));
+        CHECK(Integer(32).isqrt() == Integer(5));
+        CHECK(Integer(33).isqrt() == Integer(5));
+        CHECK(Integer(34).isqrt() == Integer(5));
+        CHECK(Integer(35).isqrt() == Integer(5));
+        CHECK(Integer(36).isqrt() == Integer(6));
+        CHECK(Integer(37).isqrt() == Integer(6));
+        CHECK(Integer(38).isqrt() == Integer(6));
+        CHECK(Integer(39).isqrt() == Integer(6));
+        CHECK(Integer(40).isqrt() == Integer(6));
+        CHECK(Integer(41).isqrt() == Integer(6));
+        CHECK(Integer(42).isqrt() == Integer(6));
+        CHECK(Integer(43).isqrt() == Integer(6));
+        CHECK(Integer(44).isqrt() == Integer(6));
+        CHECK(Integer(45).isqrt() == Integer(6));
+        CHECK(Integer(46).isqrt() == Integer(6));
+        CHECK(Integer(47).isqrt() == Integer(6));
+        CHECK(Integer(48).isqrt() == Integer(6));
+        CHECK(Integer(49).isqrt() == Integer(7));
+        CHECK(Integer(50).isqrt() == Integer(7));
+        CHECK(Integer(51).isqrt() == Integer(7));
+        CHECK(Integer(52).isqrt() == Integer(7));
+        CHECK(Integer(53).isqrt() == Integer(7));
+        CHECK(Integer(54).isqrt() == Integer(7));
+        CHECK(Integer(55).isqrt() == Integer(7));
+        CHECK(Integer(56).isqrt() == Integer(7));
+        CHECK(Integer(57).isqrt() == Integer(7));
+        CHECK(Integer(58).isqrt() == Integer(7));
+        CHECK(Integer(59).isqrt() == Integer(7));
+        CHECK(Integer(60).isqrt() == Integer(7));
+        CHECK(Integer(61).isqrt() == Integer(7));
+        CHECK(Integer(62).isqrt() == Integer(7));
+        CHECK(Integer(63).isqrt() == Integer(7));
+        CHECK(Integer(64).isqrt() == Integer(8));
+        CHECK(Integer(65).isqrt() == Integer(8));
+        CHECK(Integer(66).isqrt() == Integer(8));
+        CHECK(Integer(67).isqrt() == Integer(8));
+        CHECK(Integer(68).isqrt() == Integer(8));
+        CHECK(Integer(69).isqrt() == Integer(8));
+        CHECK(Integer(70).isqrt() == Integer(8));
+        CHECK(Integer(71).isqrt() == Integer(8));
+        CHECK(Integer(72).isqrt() == Integer(8));
+        CHECK(Integer(73).isqrt() == Integer(8));
+        CHECK(Integer(74).isqrt() == Integer(8));
+        CHECK(Integer(75).isqrt() == Integer(8));
+        CHECK(Integer(76).isqrt() == Integer(8));
+        CHECK(Integer(77).isqrt() == Integer(8));
+        CHECK(Integer(78).isqrt() == Integer(8));
+        CHECK(Integer(79).isqrt() == Integer(8));
+        CHECK(Integer(80).isqrt() == Integer(8));
+        CHECK(Integer(81).isqrt() == Integer(9));
+        CHECK(Integer(82).isqrt() == Integer(9));
+        CHECK(Integer(83).isqrt() == Integer(9));
+        CHECK(Integer(84).isqrt() == Integer(9));
+        CHECK(Integer(85).isqrt() == Integer(9));
+        CHECK(Integer(86).isqrt() == Integer(9));
+        CHECK(Integer(87).isqrt() == Integer(9));
+        CHECK(Integer(88).isqrt() == Integer(9));
+        CHECK(Integer(89).isqrt() == Integer(9));
+        CHECK(Integer(90).isqrt() == Integer(9));
+        CHECK(Integer(91).isqrt() == Integer(9));
+        CHECK(Integer(92).isqrt() == Integer(9));
+        CHECK(Integer(93).isqrt() == Integer(9));
+        CHECK(Integer(94).isqrt() == Integer(9));
+        CHECK(Integer(95).isqrt() == Integer(9));
+        CHECK(Integer(96).isqrt() == Integer(9));
+        CHECK(Integer(97).isqrt() == Integer(9));
+        CHECK(Integer(98).isqrt() == Integer(9));
+        CHECK(Integer(99).isqrt() == Integer(9));
+        CHECK(Integer(100).isqrt() == Integer(10));
+        CHECK(Integer(101).isqrt() == Integer(10));
+        CHECK(Integer(102).isqrt() == Integer(10));
+        CHECK(Integer(103).isqrt() == Integer(10));
+        CHECK(Integer(104).isqrt() == Integer(10));
+        CHECK(Integer(105).isqrt() == Integer(10));
+        CHECK(Integer(106).isqrt() == Integer(10));
+        CHECK(Integer(107).isqrt() == Integer(10));
+        CHECK(Integer(108).isqrt() == Integer(10));
+        CHECK(Integer(109).isqrt() == Integer(10));
+        CHECK(Integer(110).isqrt() == Integer(10));
+        CHECK(Integer(111).isqrt() == Integer(10));
+        CHECK(Integer(112).isqrt() == Integer(10));
+        CHECK(Integer(113).isqrt() == Integer(10));
+        CHECK(Integer(114).isqrt() == Integer(10));
+        CHECK(Integer(115).isqrt() == Integer(10));
+        CHECK(Integer(116).isqrt() == Integer(10));
+        CHECK(Integer(117).isqrt() == Integer(10));
+        CHECK(Integer(118).isqrt() == Integer(10));
+        CHECK(Integer(119).isqrt() == Integer(10));
+        CHECK(Integer(120).isqrt() == Integer(10));
+        CHECK(Integer(121).isqrt() == Integer(11));
+        CHECK(Integer(122).isqrt() == Integer(11));
+        CHECK(Integer(123).isqrt() == Integer(11));
+        CHECK(Integer(124).isqrt() == Integer(11));
+        CHECK(Integer(125).isqrt() == Integer(11));
+        CHECK(Integer(126).isqrt() == Integer(11));
+        CHECK(Integer(127).isqrt() == Integer(11));
     }
 
     TEST_CASE_TEMPLATE("checked_isqrt ",
@@ -996,148 +980,147 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         CHECK(Integer::MIN().checked_isqrt() == std::nullopt);
-        CHECK(Integer(type(-10)).checked_isqrt() == std::nullopt);
-        CHECK(Integer(type(-9)).checked_isqrt() == std::nullopt);
-        CHECK(Integer(type(-8)).checked_isqrt() == std::nullopt);
-        CHECK(Integer(type(-7)).checked_isqrt() == std::nullopt);
-        CHECK(Integer(type(-6)).checked_isqrt() == std::nullopt);
-        CHECK(Integer(type(-5)).checked_isqrt() == std::nullopt);
-        CHECK(Integer(type(-4)).checked_isqrt() == std::nullopt);
-        CHECK(Integer(type(-3)).checked_isqrt() == std::nullopt);
-        CHECK(Integer(type(-2)).checked_isqrt() == std::nullopt);
-        CHECK(Integer(type(-1)).checked_isqrt() == std::nullopt);
+        CHECK(Integer(-10).checked_isqrt() == std::nullopt);
+        CHECK(Integer(-9).checked_isqrt() == std::nullopt);
+        CHECK(Integer(-8).checked_isqrt() == std::nullopt);
+        CHECK(Integer(-7).checked_isqrt() == std::nullopt);
+        CHECK(Integer(-6).checked_isqrt() == std::nullopt);
+        CHECK(Integer(-5).checked_isqrt() == std::nullopt);
+        CHECK(Integer(-4).checked_isqrt() == std::nullopt);
+        CHECK(Integer(-3).checked_isqrt() == std::nullopt);
+        CHECK(Integer(-2).checked_isqrt() == std::nullopt);
+        CHECK(Integer(-1).checked_isqrt() == std::nullopt);
 
-        CHECK(Integer(type(0)).checked_isqrt() == Integer(type(0)));
-        CHECK(Integer(type(1)).checked_isqrt() == Integer(type(1)));
-        CHECK(Integer(type(2)).checked_isqrt() == Integer(type(1)));
-        CHECK(Integer(type(3)).checked_isqrt() == Integer(type(1)));
-        CHECK(Integer(type(4)).checked_isqrt() == Integer(type(2)));
-        CHECK(Integer(type(5)).checked_isqrt() == Integer(type(2)));
-        CHECK(Integer(type(6)).checked_isqrt() == Integer(type(2)));
-        CHECK(Integer(type(7)).checked_isqrt() == Integer(type(2)));
-        CHECK(Integer(type(8)).checked_isqrt() == Integer(type(2)));
-        CHECK(Integer(type(9)).checked_isqrt() == Integer(type(3)));
-        CHECK(Integer(type(10)).checked_isqrt() == Integer(type(3)));
-        CHECK(Integer(type(11)).checked_isqrt() == Integer(type(3)));
-        CHECK(Integer(type(12)).checked_isqrt() == Integer(type(3)));
-        CHECK(Integer(type(13)).checked_isqrt() == Integer(type(3)));
-        CHECK(Integer(type(14)).checked_isqrt() == Integer(type(3)));
-        CHECK(Integer(type(15)).checked_isqrt() == Integer(type(3)));
-        CHECK(Integer(type(16)).checked_isqrt() == Integer(type(4)));
-        CHECK(Integer(type(17)).checked_isqrt() == Integer(type(4)));
-        CHECK(Integer(type(18)).checked_isqrt() == Integer(type(4)));
-        CHECK(Integer(type(19)).checked_isqrt() == Integer(type(4)));
-        CHECK(Integer(type(20)).checked_isqrt() == Integer(type(4)));
-        CHECK(Integer(type(21)).checked_isqrt() == Integer(type(4)));
-        CHECK(Integer(type(22)).checked_isqrt() == Integer(type(4)));
-        CHECK(Integer(type(23)).checked_isqrt() == Integer(type(4)));
-        CHECK(Integer(type(24)).checked_isqrt() == Integer(type(4)));
-        CHECK(Integer(type(25)).checked_isqrt() == Integer(type(5)));
-        CHECK(Integer(type(26)).checked_isqrt() == Integer(type(5)));
-        CHECK(Integer(type(27)).checked_isqrt() == Integer(type(5)));
-        CHECK(Integer(type(28)).checked_isqrt() == Integer(type(5)));
-        CHECK(Integer(type(29)).checked_isqrt() == Integer(type(5)));
-        CHECK(Integer(type(30)).checked_isqrt() == Integer(type(5)));
-        CHECK(Integer(type(31)).checked_isqrt() == Integer(type(5)));
-        CHECK(Integer(type(32)).checked_isqrt() == Integer(type(5)));
-        CHECK(Integer(type(33)).checked_isqrt() == Integer(type(5)));
-        CHECK(Integer(type(34)).checked_isqrt() == Integer(type(5)));
-        CHECK(Integer(type(35)).checked_isqrt() == Integer(type(5)));
-        CHECK(Integer(type(36)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(37)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(38)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(39)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(40)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(41)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(42)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(43)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(44)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(45)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(46)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(47)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(48)).checked_isqrt() == Integer(type(6)));
-        CHECK(Integer(type(49)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(50)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(51)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(52)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(53)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(54)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(55)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(56)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(57)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(58)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(59)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(60)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(61)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(62)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(63)).checked_isqrt() == Integer(type(7)));
-        CHECK(Integer(type(64)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(65)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(66)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(67)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(68)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(69)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(70)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(71)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(72)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(73)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(74)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(75)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(76)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(77)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(78)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(79)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(80)).checked_isqrt() == Integer(type(8)));
-        CHECK(Integer(type(81)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(82)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(83)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(84)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(85)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(86)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(87)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(88)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(89)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(90)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(91)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(92)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(93)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(94)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(95)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(96)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(97)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(98)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(99)).checked_isqrt() == Integer(type(9)));
-        CHECK(Integer(type(100)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(101)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(102)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(103)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(104)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(105)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(106)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(107)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(108)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(109)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(110)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(111)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(112)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(113)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(114)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(115)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(116)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(117)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(118)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(119)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(120)).checked_isqrt() == Integer(type(10)));
-        CHECK(Integer(type(121)).checked_isqrt() == Integer(type(11)));
-        CHECK(Integer(type(122)).checked_isqrt() == Integer(type(11)));
-        CHECK(Integer(type(123)).checked_isqrt() == Integer(type(11)));
-        CHECK(Integer(type(124)).checked_isqrt() == Integer(type(11)));
-        CHECK(Integer(type(125)).checked_isqrt() == Integer(type(11)));
-        CHECK(Integer(type(126)).checked_isqrt() == Integer(type(11)));
-        CHECK(Integer(type(127)).checked_isqrt() == Integer(type(11)));
+        CHECK(Integer(0).checked_isqrt() == Integer(0));
+        CHECK(Integer(1).checked_isqrt() == Integer(1));
+        CHECK(Integer(2).checked_isqrt() == Integer(1));
+        CHECK(Integer(3).checked_isqrt() == Integer(1));
+        CHECK(Integer(4).checked_isqrt() == Integer(2));
+        CHECK(Integer(5).checked_isqrt() == Integer(2));
+        CHECK(Integer(6).checked_isqrt() == Integer(2));
+        CHECK(Integer(7).checked_isqrt() == Integer(2));
+        CHECK(Integer(8).checked_isqrt() == Integer(2));
+        CHECK(Integer(9).checked_isqrt() == Integer(3));
+        CHECK(Integer(10).checked_isqrt() == Integer(3));
+        CHECK(Integer(11).checked_isqrt() == Integer(3));
+        CHECK(Integer(12).checked_isqrt() == Integer(3));
+        CHECK(Integer(13).checked_isqrt() == Integer(3));
+        CHECK(Integer(14).checked_isqrt() == Integer(3));
+        CHECK(Integer(15).checked_isqrt() == Integer(3));
+        CHECK(Integer(16).checked_isqrt() == Integer(4));
+        CHECK(Integer(17).checked_isqrt() == Integer(4));
+        CHECK(Integer(18).checked_isqrt() == Integer(4));
+        CHECK(Integer(19).checked_isqrt() == Integer(4));
+        CHECK(Integer(20).checked_isqrt() == Integer(4));
+        CHECK(Integer(21).checked_isqrt() == Integer(4));
+        CHECK(Integer(22).checked_isqrt() == Integer(4));
+        CHECK(Integer(23).checked_isqrt() == Integer(4));
+        CHECK(Integer(24).checked_isqrt() == Integer(4));
+        CHECK(Integer(25).checked_isqrt() == Integer(5));
+        CHECK(Integer(26).checked_isqrt() == Integer(5));
+        CHECK(Integer(27).checked_isqrt() == Integer(5));
+        CHECK(Integer(28).checked_isqrt() == Integer(5));
+        CHECK(Integer(29).checked_isqrt() == Integer(5));
+        CHECK(Integer(30).checked_isqrt() == Integer(5));
+        CHECK(Integer(31).checked_isqrt() == Integer(5));
+        CHECK(Integer(32).checked_isqrt() == Integer(5));
+        CHECK(Integer(33).checked_isqrt() == Integer(5));
+        CHECK(Integer(34).checked_isqrt() == Integer(5));
+        CHECK(Integer(35).checked_isqrt() == Integer(5));
+        CHECK(Integer(36).checked_isqrt() == Integer(6));
+        CHECK(Integer(37).checked_isqrt() == Integer(6));
+        CHECK(Integer(38).checked_isqrt() == Integer(6));
+        CHECK(Integer(39).checked_isqrt() == Integer(6));
+        CHECK(Integer(40).checked_isqrt() == Integer(6));
+        CHECK(Integer(41).checked_isqrt() == Integer(6));
+        CHECK(Integer(42).checked_isqrt() == Integer(6));
+        CHECK(Integer(43).checked_isqrt() == Integer(6));
+        CHECK(Integer(44).checked_isqrt() == Integer(6));
+        CHECK(Integer(45).checked_isqrt() == Integer(6));
+        CHECK(Integer(46).checked_isqrt() == Integer(6));
+        CHECK(Integer(47).checked_isqrt() == Integer(6));
+        CHECK(Integer(48).checked_isqrt() == Integer(6));
+        CHECK(Integer(49).checked_isqrt() == Integer(7));
+        CHECK(Integer(50).checked_isqrt() == Integer(7));
+        CHECK(Integer(51).checked_isqrt() == Integer(7));
+        CHECK(Integer(52).checked_isqrt() == Integer(7));
+        CHECK(Integer(53).checked_isqrt() == Integer(7));
+        CHECK(Integer(54).checked_isqrt() == Integer(7));
+        CHECK(Integer(55).checked_isqrt() == Integer(7));
+        CHECK(Integer(56).checked_isqrt() == Integer(7));
+        CHECK(Integer(57).checked_isqrt() == Integer(7));
+        CHECK(Integer(58).checked_isqrt() == Integer(7));
+        CHECK(Integer(59).checked_isqrt() == Integer(7));
+        CHECK(Integer(60).checked_isqrt() == Integer(7));
+        CHECK(Integer(61).checked_isqrt() == Integer(7));
+        CHECK(Integer(62).checked_isqrt() == Integer(7));
+        CHECK(Integer(63).checked_isqrt() == Integer(7));
+        CHECK(Integer(64).checked_isqrt() == Integer(8));
+        CHECK(Integer(65).checked_isqrt() == Integer(8));
+        CHECK(Integer(66).checked_isqrt() == Integer(8));
+        CHECK(Integer(67).checked_isqrt() == Integer(8));
+        CHECK(Integer(68).checked_isqrt() == Integer(8));
+        CHECK(Integer(69).checked_isqrt() == Integer(8));
+        CHECK(Integer(70).checked_isqrt() == Integer(8));
+        CHECK(Integer(71).checked_isqrt() == Integer(8));
+        CHECK(Integer(72).checked_isqrt() == Integer(8));
+        CHECK(Integer(73).checked_isqrt() == Integer(8));
+        CHECK(Integer(74).checked_isqrt() == Integer(8));
+        CHECK(Integer(75).checked_isqrt() == Integer(8));
+        CHECK(Integer(76).checked_isqrt() == Integer(8));
+        CHECK(Integer(77).checked_isqrt() == Integer(8));
+        CHECK(Integer(78).checked_isqrt() == Integer(8));
+        CHECK(Integer(79).checked_isqrt() == Integer(8));
+        CHECK(Integer(80).checked_isqrt() == Integer(8));
+        CHECK(Integer(81).checked_isqrt() == Integer(9));
+        CHECK(Integer(82).checked_isqrt() == Integer(9));
+        CHECK(Integer(83).checked_isqrt() == Integer(9));
+        CHECK(Integer(84).checked_isqrt() == Integer(9));
+        CHECK(Integer(85).checked_isqrt() == Integer(9));
+        CHECK(Integer(86).checked_isqrt() == Integer(9));
+        CHECK(Integer(87).checked_isqrt() == Integer(9));
+        CHECK(Integer(88).checked_isqrt() == Integer(9));
+        CHECK(Integer(89).checked_isqrt() == Integer(9));
+        CHECK(Integer(90).checked_isqrt() == Integer(9));
+        CHECK(Integer(91).checked_isqrt() == Integer(9));
+        CHECK(Integer(92).checked_isqrt() == Integer(9));
+        CHECK(Integer(93).checked_isqrt() == Integer(9));
+        CHECK(Integer(94).checked_isqrt() == Integer(9));
+        CHECK(Integer(95).checked_isqrt() == Integer(9));
+        CHECK(Integer(96).checked_isqrt() == Integer(9));
+        CHECK(Integer(97).checked_isqrt() == Integer(9));
+        CHECK(Integer(98).checked_isqrt() == Integer(9));
+        CHECK(Integer(99).checked_isqrt() == Integer(9));
+        CHECK(Integer(100).checked_isqrt() == Integer(10));
+        CHECK(Integer(101).checked_isqrt() == Integer(10));
+        CHECK(Integer(102).checked_isqrt() == Integer(10));
+        CHECK(Integer(103).checked_isqrt() == Integer(10));
+        CHECK(Integer(104).checked_isqrt() == Integer(10));
+        CHECK(Integer(105).checked_isqrt() == Integer(10));
+        CHECK(Integer(106).checked_isqrt() == Integer(10));
+        CHECK(Integer(107).checked_isqrt() == Integer(10));
+        CHECK(Integer(108).checked_isqrt() == Integer(10));
+        CHECK(Integer(109).checked_isqrt() == Integer(10));
+        CHECK(Integer(110).checked_isqrt() == Integer(10));
+        CHECK(Integer(111).checked_isqrt() == Integer(10));
+        CHECK(Integer(112).checked_isqrt() == Integer(10));
+        CHECK(Integer(113).checked_isqrt() == Integer(10));
+        CHECK(Integer(114).checked_isqrt() == Integer(10));
+        CHECK(Integer(115).checked_isqrt() == Integer(10));
+        CHECK(Integer(116).checked_isqrt() == Integer(10));
+        CHECK(Integer(117).checked_isqrt() == Integer(10));
+        CHECK(Integer(118).checked_isqrt() == Integer(10));
+        CHECK(Integer(119).checked_isqrt() == Integer(10));
+        CHECK(Integer(120).checked_isqrt() == Integer(10));
+        CHECK(Integer(121).checked_isqrt() == Integer(11));
+        CHECK(Integer(122).checked_isqrt() == Integer(11));
+        CHECK(Integer(123).checked_isqrt() == Integer(11));
+        CHECK(Integer(124).checked_isqrt() == Integer(11));
+        CHECK(Integer(125).checked_isqrt() == Integer(11));
+        CHECK(Integer(126).checked_isqrt() == Integer(11));
+        CHECK(Integer(127).checked_isqrt() == Integer(11));
     }
 
     TEST_CASE_TEMPLATE("random ",
@@ -1150,12 +1133,11 @@ TEST_SUITE("signed integer<T>")
                        ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("small range")
         {
-            const auto min = Integer(type(1));
-            const auto max = Integer(type(100));
+            const auto min = Integer(1);
+            const auto max = Integer(100);
 
             for (auto _ : std::views::iota(0, 100))
             {
@@ -1180,8 +1162,8 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("zero range")
         {
-            const auto min = Integer(type(69));
-            const auto max = Integer(type(69));
+            const auto min = Integer(69);
+            const auto max = Integer(69);
 
             for (auto _ : std::views::iota(0, 10))
             {

@@ -42,7 +42,6 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -57,16 +56,16 @@ TEST_SUITE("unsigned integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(10));
+            const auto x = Integer(10);
             const auto result = x.wrapping_add(x);
 
-            CHECK(result == Integer(type(20)));
+            CHECK(result == Integer(20));
         }
 
         SUBCASE("overflow")
         {
             const auto x = Integer::MAX();
-            const auto result = x.wrapping_add(Integer(type(1)));
+            const auto result = x.wrapping_add(Integer(1));
 
             CHECK(result == Integer::MIN());
         }
@@ -82,13 +81,11 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
             for (const auto& [x, y, wanted] :
-                 test::unsigned_int::add_signed_data<Integer,
-                                                     decltype(Integer(type(1)).cast_signed())>)
+                 test::unsigned_int::add_signed_data<Integer, decltype(Integer(1).cast_signed())>)
             {
                 auto result = x.wrapping_add_signed(y);
 
@@ -99,16 +96,16 @@ TEST_SUITE("unsigned integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(10));
+            const auto x = Integer(10);
             const auto result = x.wrapping_add_signed(x.cast_signed());
 
-            CHECK(result == Integer(type(20)));
+            CHECK(result == Integer(20));
         }
 
         SUBCASE("overflow")
         {
             const auto x = Integer::MAX();
-            const auto result = x.wrapping_add_signed(Integer(type(1)).cast_signed());
+            const auto result = x.wrapping_add_signed(Integer(1).cast_signed());
 
             CHECK(result == Integer::MIN());
         }
@@ -124,7 +121,6 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -139,16 +135,16 @@ TEST_SUITE("unsigned integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             const auto result = x.wrapping_sub(x);
 
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
 
         SUBCASE("underflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.wrapping_sub(Integer(type(1)));
+            const auto result = x.wrapping_sub(Integer(1));
 
             CHECK(result == Integer::MAX());
         }
@@ -164,13 +160,11 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
             for (const auto& [x, y, wanted] :
-                 test::unsigned_int::sub_signed_data<Integer,
-                                                     decltype(Integer(type(1)).cast_signed())>)
+                 test::unsigned_int::sub_signed_data<Integer, decltype(Integer(1).cast_signed())>)
             {
                 auto result = x.wrapping_sub_signed(y);
 
@@ -181,16 +175,16 @@ TEST_SUITE("unsigned integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(100));
+            const auto x = Integer(100);
             const auto result = x.wrapping_sub_signed(x.cast_signed());
 
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
 
         SUBCASE("underflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.wrapping_sub_signed(Integer(type(1)).cast_signed());
+            const auto result = x.wrapping_sub_signed(Integer(1).cast_signed());
 
             CHECK(result == Integer::MAX());
         }
@@ -206,7 +200,6 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
@@ -221,10 +214,10 @@ TEST_SUITE("unsigned integer<T>")
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(5));
+            const auto x = Integer(5);
             const auto result = x.wrapping_mul(x);
 
-            CHECK(result == Integer(type(25)));
+            CHECK(result == Integer(25));
         }
     }
 
@@ -254,9 +247,9 @@ TEST_SUITE("unsigned integer<T>")
         SUBCASE("division by zero")
         {
 #if 0
-            const auto x = Integer(type(1));
+            const auto x = Integer(1);
 
-            CHECK_THROWS_AS((void)x.wrapping_div(Integer(type(0))), std::runtime_error);
+            CHECK_THROWS_AS((void)x.wrapping_div(Integer(0)), std::runtime_error);
 #endif
         }
     }
@@ -319,12 +312,11 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("example")
         {
-            auto x = Integer(type(8));
-            auto y = Integer(type(3));
+            auto x = Integer(8);
+            auto y = Integer(3);
 
             CHECK(x.wrapping_div_floor(y) == 2);
         }
@@ -353,12 +345,11 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("example")
         {
-            auto x = Integer(type(8));
-            auto y = Integer(type(3));
+            auto x = Integer(8);
+            auto y = Integer(3);
 
             CHECK(x.wrapping_div_ceil(y) == 3);
         }
@@ -387,12 +378,11 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("example")
         {
-            auto x = Integer(type(7));
-            auto y = Integer(type(4));
+            auto x = Integer(7);
+            auto y = Integer(4);
 
             CHECK(x.wrapping_div_euclid(y) == 1); // 7 >= 4 * 1
         }
@@ -413,9 +403,9 @@ TEST_SUITE("unsigned integer<T>")
         SUBCASE("division by zero")
         {
 #if 0
-            const auto x = Integer(type(1));
+            const auto x = Integer(1);
 
-            CHECK_THROWS_AS((void)x.wrapping_div_euclid(Integer(type(0))), std::runtime_error);
+            CHECK_THROWS_AS((void)x.wrapping_div_euclid(Integer(0)), std::runtime_error);
 #endif
         }
     }
@@ -476,14 +466,13 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("zero")
         {
-            const auto x = Integer(type(0));
+            const auto x = Integer(0);
             const auto result = x.wrapping_neg();
 
-            CHECK(result == Integer(type(0)));
+            CHECK(result == Integer(0));
         }
 
         SUBCASE("overflow")

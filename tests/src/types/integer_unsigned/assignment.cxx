@@ -31,19 +31,18 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
-            const auto a1 = Integer(type(100));
-            const auto b1 = Integer(type(100));
-            const auto c1 = Integer(type(100));
-            const auto d1 = Integer(type(100));
+            const auto a1 = Integer(100);
+            const auto b1 = Integer(100);
+            const auto c1 = Integer(100);
+            const auto d1 = Integer(100);
 
-            auto a2 = Integer(type(0));
-            auto b2 = Integer(type(0));
-            auto c2 = Integer(type(0));
-            auto d2 = Integer(type(0));
+            auto a2 = Integer(0);
+            auto b2 = Integer(0);
+            auto c2 = Integer(0);
+            auto d2 = Integer(0);
 
             a2 = a1;
             b2 = b1;

@@ -35,37 +35,35 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
-            auto a = Integer(type(1));
-            auto b = Integer(type(2));
+            auto a = Integer(1);
+            auto b = Integer(2);
 
-            CHECK(a + a == Integer(type(2)));
-            CHECK(a + b == Integer(type(3)));
-            CHECK(b + a == Integer(type(3)));
-            CHECK(b + b == Integer(type(4)));
+            CHECK(a + a == Integer(2));
+            CHECK(a + b == Integer(3));
+            CHECK(b + a == Integer(3));
+            CHECK(b + b == Integer(4));
 
-            CHECK((Integer::MAX() - Integer(type(2))) + Integer(type(1)) ==
-                  Integer::MAX() - Integer(type(1)));
+            CHECK((Integer::MAX() - Integer(2)) + Integer(1) == Integer::MAX() - Integer(1));
         }
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(10));
-            CHECK(x + x == Integer(type(20)));
-            CHECK(Integer(type(10)) + Integer(type(10)) == Integer(type(20)));
+            const auto x = Integer(10);
+            CHECK(x + x == Integer(20));
+            CHECK(Integer(10) + Integer(10) == Integer(20));
         }
 
         SUBCASE("positive + positive")
         {
-            CHECK(Integer(type(5)) + Integer(type(10)) == Integer(type(15)));
+            CHECK(Integer(5) + Integer(10) == Integer(15));
         }
 
         SUBCASE("overflow")
         {
-            // CHECK_THROWS_AS(Integer::MAX() + Integer(type(1)), std::runtime_error);
+            // CHECK_THROWS_AS(Integer::MAX() + Integer(1), std::runtime_error);
         }
     }
 
@@ -79,41 +77,40 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
-            auto a = Integer(type(1));
-            auto b = Integer(type(2));
+            auto a = Integer(1);
+            auto b = Integer(2);
 
-            CHECK((a += a) == Integer(type(2)));
-            CHECK((a += b) == Integer(type(4)));
-            CHECK((b += a) == Integer(type(6)));
-            CHECK((b += b) == Integer(type(12)));
+            CHECK((a += a) == Integer(2));
+            CHECK((a += b) == Integer(4));
+            CHECK((b += a) == Integer(6));
+            CHECK((b += b) == Integer(12));
         }
 
         SUBCASE("error")
         {
             // auto max = Integer::MAX();
-            // CHECK_THROWS_AS(max += Integer(type(1)), std::runtime_error);
+            // CHECK_THROWS_AS(max += Integer(1), std::runtime_error);
         }
 
         SUBCASE("self")
         {
-            auto x = Integer(type(10));
-            CHECK((x += x) == Integer(type(20)));
+            auto x = Integer(10);
+            CHECK((x += x) == Integer(20));
         }
 
         SUBCASE("positive += positive")
         {
-            auto x = Integer(type(5));
-            CHECK((x += Integer(type(10))) == Integer(type(15)));
+            auto x = Integer(5);
+            CHECK((x += Integer(10)) == Integer(15));
         }
 
         SUBCASE("overflow")
         {
             // auto x = Integer::MAX();
-            // CHECK_THROWS_AS(x += Integer(type(1)), std::runtime_error);
+            // CHECK_THROWS_AS(x += Integer(1), std::runtime_error);
         }
     }
 
@@ -127,40 +124,39 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
             auto big = Integer::MAX();
-            auto small = Integer(type(1));
+            auto small = Integer(1);
 
-            CHECK(small - small == Integer(type(0)));
-            CHECK(big - small == Integer::MAX() - Integer(type(1)));
-            CHECK(big - big == Integer(type(0)));
+            CHECK(small - small == Integer(0));
+            CHECK(big - small == Integer::MAX() - Integer(1));
+            CHECK(big - big == Integer(0));
 
-            CHECK(Integer(type(1)) - Integer(type(1)) == Integer(type(0)));
+            CHECK(Integer(1) - Integer(1) == Integer(0));
         }
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(10));
-            CHECK(x - x == Integer(type(0)));
-            CHECK(Integer(type(100)) - Integer(type(100)) == Integer(type(0)));
+            const auto x = Integer(10);
+            CHECK(x - x == Integer(0));
+            CHECK(Integer(100) - Integer(100) == Integer(0));
         }
 
         SUBCASE("positive - positive - ok")
         {
-            CHECK(Integer(type(10)) - Integer(type(5)) == Integer(type(5)));
+            CHECK(Integer(10) - Integer(5) == Integer(5));
         }
 
         SUBCASE("positive - positive - underflow")
         {
-            // CHECK_THROWS_AS(Integer(type(5)) - Integer(type(10)), std::runtime_error);
+            // CHECK_THROWS_AS(Integer(5) - Integer(10), std::runtime_error);
         }
 
         SUBCASE("underflow")
         {
-            // CHECK_THROWS_AS(Integer::MIN() - Integer(type(1)), std::runtime_error);
+            // CHECK_THROWS_AS(Integer::MIN() - Integer(1), std::runtime_error);
         }
     }
 
@@ -174,37 +170,36 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
-            auto big = Integer(type(100));
-            auto small = Integer(type(10));
+            auto big = Integer(100);
+            auto small = Integer(10);
 
-            CHECK((big -= small) == Integer(type(90)));
+            CHECK((big -= small) == Integer(90));
         }
 
         SUBCASE("self")
         {
-            auto x = Integer(type(10));
-            CHECK((x -= x) == Integer(type(0)));
+            auto x = Integer(10);
+            CHECK((x -= x) == Integer(0));
         }
 
         SUBCASE("positive -= positive - ok")
         {
-            auto x = Integer(type(10));
-            CHECK((x -= Integer(type(5))) == Integer(type(5)));
+            auto x = Integer(10);
+            CHECK((x -= Integer(5)) == Integer(5));
         }
 
         SUBCASE("positive -= positive - underflow")
         {
-            // auto x = Integer(type(5));
-            // CHECK_THROWS_AS(x -= Integer(type(10)), std::runtime_error);
+            // auto x = Integer(5);
+            // CHECK_THROWS_AS(x -= Integer(10), std::runtime_error);
         }
         SUBCASE("underflow")
         {
             // auto x = Integer::MIN();
-            // CHECK_THROWS_AS(x -= Integer(type(1)), std::runtime_error);
+            // CHECK_THROWS_AS(x -= Integer(1), std::runtime_error);
         }
     }
 
@@ -218,50 +213,49 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
-            const auto val = Integer(type(10));
+            const auto val = Integer(10);
 
-            CHECK(val * val == Integer(type(100)));
+            CHECK(val * val == Integer(100));
 
-            const auto zero = Integer(type(0));
+            const auto zero = Integer(0);
             CHECK(val * zero == zero);
             CHECK(zero * val == zero);
 
-            const auto one = Integer(type(1));
+            const auto one = Integer(1);
             CHECK(val * one == val);
             CHECK(one * val == val);
 
-            CHECK(Integer(type(5)) * Integer(type(1)) == Integer(type(5)));
+            CHECK(Integer(5) * Integer(1) == Integer(5));
         }
 
         SUBCASE("self")
         {
-            const auto x = Integer(type(5));
-            CHECK(x * x == Integer(type(25)));
-            CHECK(Integer(type(5)) * Integer(type(5)) == Integer(type(25)));
+            const auto x = Integer(5);
+            CHECK(x * x == Integer(25));
+            CHECK(Integer(5) * Integer(5) == Integer(25));
         }
 
         SUBCASE("positive * positive - overflow")
         {
-            // CHECK_THROWS_AS(Integer::MAX() * Integer(type(2)), std::runtime_error);
+            // CHECK_THROWS_AS(Integer::MAX() * Integer(2), std::runtime_error);
         }
 
         SUBCASE("positive * positive - ok")
         {
-            CHECK(Integer(type(5)) * Integer(type(2)) == Integer(type(10)));
+            CHECK(Integer(5) * Integer(2) == Integer(10));
         }
 
         SUBCASE("zero * positive")
         {
-            CHECK(Integer(type(0)) * Integer::MAX() == Integer(type(0)));
+            CHECK(Integer(0) * Integer::MAX() == Integer(0));
         }
 
         SUBCASE("positive * zero")
         {
-            CHECK(Integer::MAX() * Integer(type(0)) == Integer(type(0)));
+            CHECK(Integer::MAX() * Integer(0) == Integer(0));
         }
     }
 
@@ -275,49 +269,48 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
-            const auto val = Integer(type(10));
+            const auto val = Integer(10);
 
-            CHECK(val * val == Integer(type(100)));
+            CHECK(val * val == Integer(100));
 
-            auto zero = Integer(type(0));
+            auto zero = Integer(0);
             CHECK((zero *= val) == zero);
 
-            auto one = Integer(type(1));
+            auto one = Integer(1);
             CHECK((one *= val) == val);
         }
 
         SUBCASE("self")
         {
-            auto x = Integer(type(5));
-            CHECK((x *= x) == Integer(type(25)));
+            auto x = Integer(5);
+            CHECK((x *= x) == Integer(25));
         }
 
         SUBCASE("positive *= positive - overflow")
         {
             // auto x = Integer::MAX();
-            // CHECK_THROWS_AS(x *= Integer(type(2)), std::runtime_error);
+            // CHECK_THROWS_AS(x *= Integer(2), std::runtime_error);
         }
 
         SUBCASE("positive *= positive - ok")
         {
-            auto x = Integer(type(5));
-            CHECK((x *= Integer(type(2))) == Integer(type(10)));
+            auto x = Integer(5);
+            CHECK((x *= Integer(2)) == Integer(10));
         }
 
         SUBCASE("zero *= positive")
         {
-            auto x = Integer(type(0));
-            CHECK((x *= Integer::MAX()) == Integer(type(0)));
+            auto x = Integer(0);
+            CHECK((x *= Integer::MAX()) == Integer(0));
         }
 
         SUBCASE("positive *= zero")
         {
             auto x = Integer::MAX();
-            CHECK((x *= Integer(type(0))) == Integer(type(0)));
+            CHECK((x *= Integer(0)) == Integer(0));
         }
     }
 
@@ -331,30 +324,29 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
-            const auto x = Integer(type(100));
-            const auto y = Integer(type(10));
+            const auto x = Integer(100);
+            const auto y = Integer(10);
 
-            CHECK(y / y == Integer(type(1)));
-            CHECK(y / x == Integer(type(0)));
+            CHECK(y / y == Integer(1));
+            CHECK(y / x == Integer(0));
 
-            CHECK(x / x == Integer(type(1)));
+            CHECK(x / x == Integer(1));
 
-            CHECK(Integer(type(64)) / Integer(type(2)) == Integer(type(32)));
+            CHECK(Integer(64) / Integer(2) == Integer(32));
         }
 
         SUBCASE("positive / positive")
         {
-            CHECK(Integer(type(100)) / Integer(type(5)) == Integer(type(20)));
+            CHECK(Integer(100) / Integer(5) == Integer(20));
         }
 
         SUBCASE("division by zero")
         {
 #if 0
-            CHECK_THROWS_AS(Integer(type(1)) / Integer(type(0)), std::runtime_error);
+            CHECK_THROWS_AS(Integer(1) / Integer(0), std::runtime_error);
 #endif
         }
     }
@@ -369,30 +361,29 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic")
         {
-            auto x = Integer(type(100));
-            auto y = Integer(type(10));
+            auto x = Integer(100);
+            auto y = Integer(10);
 
-            CHECK((y /= y) == Integer(type(1)));
-            CHECK((y /= x) == Integer(type(0)));
+            CHECK((y /= y) == Integer(1));
+            CHECK((y /= x) == Integer(0));
 
-            CHECK((x /= x) == Integer(type(1)));
+            CHECK((x /= x) == Integer(1));
         }
 
         SUBCASE("positive /= positive")
         {
-            auto x = Integer(type(100));
-            CHECK((x /= Integer(type(5))) == Integer(type(20)));
+            auto x = Integer(100);
+            CHECK((x /= Integer(5)) == Integer(20));
         }
 
         SUBCASE("division by zero")
         {
 #if 0
-            auto x = Integer(type(1));
-            CHECK_THROWS_AS(x /= Integer(type(0)), std::runtime_error);
+            auto x = Integer(1);
+            CHECK_THROWS_AS(x /= Integer(0), std::runtime_error);
 #endif
         }
     }
@@ -407,27 +398,26 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic remainder")
         {
-            CHECK(Integer(type(10)) % Integer(type(3)) == Integer(type(1)));
+            CHECK(Integer(10) % Integer(3) == Integer(1));
         }
 
         SUBCASE("basic no remainder")
         {
-            CHECK(Integer(type(9)) % Integer(type(3)) == Integer(type(0)));
+            CHECK(Integer(9) % Integer(3) == Integer(0));
         }
 
         SUBCASE("positive % positive")
         {
-            CHECK(Integer(type(10)) % Integer(type(3)) == Integer(type(1)));
+            CHECK(Integer(10) % Integer(3) == Integer(1));
         }
 
         SUBCASE("division by zero")
         {
 #if 0
-            CHECK_THROWS_AS(Integer(type(1)) % Integer(type(0)), std::runtime_error);
+            CHECK_THROWS_AS(Integer(1) % Integer(0), std::runtime_error);
 #endif
         }
     }
@@ -442,31 +432,30 @@ TEST_SUITE("unsigned integer<T>")
                        ztd::usize)
     {
         using Integer = TestType;
-        using type = Integer::value_type;
 
         SUBCASE("basic remainder")
         {
-            auto x = Integer(type(10));
-            CHECK((x %= Integer(type(3))) == Integer(type(1)));
+            auto x = Integer(10);
+            CHECK((x %= Integer(3)) == Integer(1));
         }
 
         SUBCASE("basic no remainder")
         {
-            auto x = Integer(type(9));
-            CHECK((x %= Integer(type(3))) == Integer(type(0)));
+            auto x = Integer(9);
+            CHECK((x %= Integer(3)) == Integer(0));
         }
 
         SUBCASE("positive %= positive")
         {
-            auto x = Integer(type(10));
-            CHECK((x %= Integer(type(3))) == Integer(type(1)));
+            auto x = Integer(10);
+            CHECK((x %= Integer(3)) == Integer(1));
         }
 
         SUBCASE("division by zero")
         {
 #if 0
-            auto x = Integer(type(1));
-            CHECK_THROWS_AS(x %= Integer(type(0)), std::runtime_error);
+            auto x = Integer(1);
+            CHECK_THROWS_AS(x %= Integer(0), std::runtime_error);
 #endif
         }
     }

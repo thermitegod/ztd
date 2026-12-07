@@ -2542,12 +2542,34 @@ template<integer_tag Tag> class integer final
      * @brief isqrt
      * @return the square root of the number, rounded down.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     isqrt() const noexcept
     {
         ztd::panic_if(*this < 0, "argument of integer square root cannot be negative");
 
-        return unchecked_create(static_cast<integer_type>(std::sqrt<integer_type>(value_)));
+        using U = std::make_unsigned_t<value_type>;
+        U r = 0;
+        U n = static_cast<std::make_unsigned_t<value_type>>(value_);
+        U bit = static_cast<U>(U{1} << (std::numeric_limits<U>::digits - 2));
+
+        while (bit > n)
+        {
+            bit = static_cast<U>(bit >> 2);
+        }
+        while (bit != 0)
+        {
+            if (n >= static_cast<U>(r + bit))
+            {
+                n = static_cast<U>(n - (r + bit));
+                r = static_cast<U>((r >> 1) + bit);
+            }
+            else
+            {
+                r = static_cast<U>(r >> 1);
+            }
+            bit = static_cast<U>(bit >> 2);
+        }
+        return unchecked_create(r);
     }
 
     /**

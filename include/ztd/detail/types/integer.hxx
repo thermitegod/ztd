@@ -59,6 +59,8 @@ template<integer_tag Tag> class integer final
     using tag = Tag;
     using value_type = tag::value_type;
 
+    using difference_type = std::ptrdiff_t;
+
     using signed_t = integer<typename tag::signed_tag>;
     using unsigned_t = integer<typename tag::unsigned_tag>;
 
@@ -251,10 +253,33 @@ template<integer_tag Tag> class integer final
 
     // increment/decrement operators
 
-    constexpr integer& operator++() = delete ("help: use '+= 1' instead");
-    constexpr integer operator++(int) = delete ("help: use '+= 1' instead");
-    constexpr integer& operator--() = delete ("help: use '-= 1' instead");
-    constexpr integer operator--(int) = delete ("help: use '-= 1' instead");
+    constexpr integer&
+    operator++() noexcept
+    {
+        return *this = add(unchecked_create(1));
+    }
+
+    constexpr integer
+    operator++(int) noexcept
+    {
+        const integer old = *this;
+        ++*this;
+        return old;
+    }
+
+    constexpr integer&
+    operator--() noexcept
+    {
+        return *this = sub(unchecked_create(1));
+    }
+
+    constexpr integer
+    operator--(int) noexcept
+    {
+        const integer old = *this;
+        --*this;
+        return old;
+    }
 
     // arithmetic operators
 

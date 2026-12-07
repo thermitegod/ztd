@@ -174,6 +174,7 @@ sources = files(
   'src/utils.cxx',
 
   # BASE
+  'src/base/from_string.cxx',
   'src/base/fuse.cxx',
   'src/base/random.cxx',
   'src/base/smart_cache.cxx',

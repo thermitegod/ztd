@@ -18,6 +18,7 @@
 #pragma once
 
 #include "./detail/byte_size.hxx"
+#include "./detail/from_string.hxx"
 #include "./detail/fuse.hxx"
 #include "./detail/panic.hxx"
 #include "./detail/random.hxx"

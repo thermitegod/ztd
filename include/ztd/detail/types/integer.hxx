@@ -32,9 +32,9 @@
 #include <utility>
 
 #include "../concepts.hxx"
+#include "../from_string.hxx"
 #include "../panic.hxx"
 #include "../random.hxx"
-#include "../utils.hxx"
 #include "integer_type.hxx"
 
 #if defined(MIN)

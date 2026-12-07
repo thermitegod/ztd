@@ -153,7 +153,7 @@ template<integer_tag Tag> class integer final
     unchecked_create(const T v) noexcept
         requires(detail::is_integer<T>)
     {
-        return integer<Tag>(static_cast<integer_type>(v));
+        return integer(static_cast<integer_type>(v));
     }
 
     /**
@@ -173,7 +173,7 @@ template<integer_tag Tag> class integer final
     /**
      * @brief random - get a random value between type MIN, MAX
      */
-    [[nodiscard]] static integer<Tag>
+    [[nodiscard]] static integer
     random() noexcept
     {
         return unchecked_create(ztd::random<value_type>());
@@ -184,8 +184,8 @@ template<integer_tag Tag> class integer final
      * @param[in] min min random value
      * @param[in] max max random value
      */
-    [[nodiscard]] static integer<Tag>
-    random(const integer<Tag> min, const integer<Tag> max) noexcept
+    [[nodiscard]] static integer
+    random(const integer min, const integer max) noexcept
     {
         return unchecked_create(ztd::random<value_type>(min.value_, max.value_));
     }
@@ -201,17 +201,17 @@ template<integer_tag Tag> class integer final
     // assignment operators
 
     template<typename T>
-    constexpr integer<Tag>& operator=(const T)
+    constexpr integer& operator=(const T)
         requires(detail::is_char<T>)
     = delete ("help: cannot assign a char to an integer");
 
     template<typename T>
-    constexpr integer<Tag>& operator=(const T)
+    constexpr integer& operator=(const T)
         requires(detail::is_bool<T>)
     = delete ("help: cannot assign a bool to an integer");
 
     template<typename T>
-    constexpr integer<Tag>&
+    constexpr integer&
     operator=(const T rhs) noexcept
         requires(detail::is_integer<T>)
     {
@@ -221,22 +221,22 @@ template<integer_tag Tag> class integer final
 
     // unary operators
 
-    constexpr integer<Tag> operator+() const noexcept
+    constexpr integer operator+() const noexcept
         requires(tag::is_unsigned)
     = delete ("help: cannot use a unary plus on an unsigned integer");
 
-    constexpr integer<Tag>
+    constexpr integer
     operator+() const noexcept
         requires(tag::is_signed)
     {
         return *this;
     }
 
-    constexpr integer<Tag> operator-() const noexcept
+    constexpr integer operator-() const noexcept
         requires(tag::is_unsigned)
     = delete ("help: cannot use a unary minus on an unsigned integer");
 
-    constexpr integer<Tag>
+    constexpr integer
     operator-() const noexcept
         requires(tag::is_signed)
     {
@@ -245,10 +245,10 @@ template<integer_tag Tag> class integer final
 
     // increment/decrement operators
 
-    constexpr integer<Tag>& operator++() = delete ("help: use '+= 1' instead");
-    constexpr integer<Tag> operator++(int) = delete ("help: use '+= 1' instead");
-    constexpr integer<Tag>& operator--() = delete ("help: use '-= 1' instead");
-    constexpr integer<Tag> operator--(int) = delete ("help: use '-= 1' instead");
+    constexpr integer& operator++() = delete ("help: use '+= 1' instead");
+    constexpr integer operator++(int) = delete ("help: use '+= 1' instead");
+    constexpr integer& operator--() = delete ("help: use '-= 1' instead");
+    constexpr integer operator--(int) = delete ("help: use '-= 1' instead");
 
     // arithmetic operators
 
@@ -363,7 +363,7 @@ template<integer_tag Tag> class integer final
 
     // bit NOT
 
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     operator~() const noexcept
     {
         return unchecked_create(~value_);
@@ -471,7 +471,7 @@ template<integer_tag Tag> class integer final
      * @brief abs - absolute value
      * @return self.abs(), side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     abs() const noexcept
         requires(tag::is_signed)
     {
@@ -489,8 +489,8 @@ template<integer_tag Tag> class integer final
      * @brief add - integer addition
      * @return self + rhs, side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    add(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    add(const integer rhs) const noexcept
     {
         if constexpr (is_strict_math)
         {
@@ -542,8 +542,8 @@ template<integer_tag Tag> class integer final
      * @brief sub - integer subtraction
      * @return self - rhs, side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    sub(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    sub(const integer rhs) const noexcept
     {
         if constexpr (is_strict_math)
         {
@@ -595,8 +595,8 @@ template<integer_tag Tag> class integer final
      * @brief mul - integer multiplication
      * @return self * rhs, side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    mul(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    mul(const integer rhs) const noexcept
     {
         if constexpr (is_strict_math)
         {
@@ -612,8 +612,8 @@ template<integer_tag Tag> class integer final
      * @brief div - integer division
      * @return self / rhs, side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    div(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    div(const integer rhs) const noexcept
     {
         if constexpr (is_strict_math)
         {
@@ -631,8 +631,8 @@ template<integer_tag Tag> class integer final
      * set the rounding mode.
      * @return self / rhs, rounded towards zero. side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    div_down(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    div_down(const integer rhs) const noexcept
     {
         if constexpr (is_strict_math)
         {
@@ -648,8 +648,8 @@ template<integer_tag Tag> class integer final
      * @brief div_up - integer division
      * @return self / rhs, rounded away from zero. side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    div_up(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    div_up(const integer rhs) const noexcept
     {
         if constexpr (is_strict_math)
         {
@@ -665,8 +665,8 @@ template<integer_tag Tag> class integer final
      * @brief div_floor - integer division
      * @return self / rhs, rounded towards negative infinity. side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    div_floor(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    div_floor(const integer rhs) const noexcept
     {
         if constexpr (is_strict_math)
         {
@@ -682,8 +682,8 @@ template<integer_tag Tag> class integer final
      * @brief div_ceil - integer division
      * @return self / rhs, rounded towards positive infinity. side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    div_ceil(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    div_ceil(const integer rhs) const noexcept
     {
         if constexpr (is_strict_math)
         {
@@ -701,8 +701,8 @@ template<integer_tag Tag> class integer final
      * when rhs > 0 and toward positive infinity when rhs < 0.
      * side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    div_euclid(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    div_euclid(const integer rhs) const noexcept
     {
         if constexpr (is_strict_math)
         {
@@ -718,8 +718,8 @@ template<integer_tag Tag> class integer final
      * @brief div_exact - integer division without remainder
      * @return self / rhs, return std::nullopt if self % rhs != 0
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    div_exact(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    div_exact(const integer rhs) const noexcept
     {
         auto result = checked_divmod(rhs);
         if (!result)
@@ -739,8 +739,8 @@ template<integer_tag Tag> class integer final
      * @brief rem - integer remainder
      * @return self % rhs, side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    rem(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    rem(const integer rhs) const noexcept
     {
         if constexpr (is_strict_math)
         {
@@ -756,8 +756,8 @@ template<integer_tag Tag> class integer final
      * @brief rem_euclid - euclidean remainder
      * @return self % rhs, side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    rem_euclid(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    rem_euclid(const integer rhs) const noexcept
     {
         if constexpr (is_strict_math)
         {
@@ -773,7 +773,7 @@ template<integer_tag Tag> class integer final
      * @brief neg - integer negation
      * @return -self, side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     neg() const noexcept
     {
         if constexpr (is_strict_math)
@@ -790,7 +790,7 @@ template<integer_tag Tag> class integer final
      * @brief pow - integer exponentiation.
      * @return self.pow(exp), side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     pow(const integer<detail::u32> exp) const noexcept
     {
         if constexpr (is_strict_math)
@@ -807,7 +807,7 @@ template<integer_tag Tag> class integer final
      * @brief shl - integer shift left.
      * @return self << rhs, side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     shl(const integer<detail::u32> rhs) const noexcept
     {
         if constexpr (is_strict_math)
@@ -824,7 +824,7 @@ template<integer_tag Tag> class integer final
      * @brief shr - integer shift right.
      * @return self >> rhs, side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     shr(const integer<detail::u32> rhs) const noexcept
     {
         if constexpr (is_strict_math)
@@ -1086,7 +1086,7 @@ template<integer_tag Tag> class integer final
      * @brief saturating_abs - Saturating absolute value
      * @return self.abs(), instead of overflowing will return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     saturating_abs() const noexcept
         requires(tag::is_signed)
     {
@@ -1102,8 +1102,8 @@ template<integer_tag Tag> class integer final
      * @brief saturating_add - Saturating integer addition
      * @return self + rhs, instead of overflowing will return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    saturating_add(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    saturating_add(const integer rhs) const noexcept
     {
         return unchecked_create(std::saturating_add(value_, rhs.value_));
     }
@@ -1141,8 +1141,8 @@ template<integer_tag Tag> class integer final
      * @brief saturating_sub - Saturating integer subtraction
      * @return self - rhs, instead of overflowing will return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    saturating_sub(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    saturating_sub(const integer rhs) const noexcept
     {
         return unchecked_create(std::saturating_sub(value_, rhs.value_));
     }
@@ -1180,8 +1180,8 @@ template<integer_tag Tag> class integer final
      * @brief saturating_mul - Saturating integer multiplication
      * @return self * rhs, instead of overflowing will return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    saturating_mul(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    saturating_mul(const integer rhs) const noexcept
     {
         return unchecked_create(std::saturating_mul(value_, rhs.value_));
     }
@@ -1190,8 +1190,8 @@ template<integer_tag Tag> class integer final
      * @brief saturating_div - Saturating integer division
      * @return self / rhs, instead of overflowing will return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    saturating_div(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    saturating_div(const integer rhs) const noexcept
     {
         panic_if(rhs == 0, panic_type::div_zero);
 
@@ -1205,8 +1205,8 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded towards zero, instead of overflowing will return
      * a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    saturating_div_down(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    saturating_div_down(const integer rhs) const noexcept
     {
         auto [result, overflow] = overflowing_div_down(rhs);
         if (overflow)
@@ -1221,8 +1221,8 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded away from zero, instead of overflowing will
      * return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    saturating_div_up(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    saturating_div_up(const integer rhs) const noexcept
     {
         auto [result, overflow] = overflowing_div_up(rhs);
         if (overflow)
@@ -1237,8 +1237,8 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded towards negative infinity, instead of overflowing
      * will return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    saturating_div_floor(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    saturating_div_floor(const integer rhs) const noexcept
     {
         auto [result, overflow] = overflowing_div_floor(rhs);
         if (overflow)
@@ -1253,8 +1253,8 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded towards positive infinity, instead of overflowing
      * will return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    saturating_div_ceil(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    saturating_div_ceil(const integer rhs) const noexcept
     {
         auto [result, overflow] = overflowing_div_ceil(rhs);
         if (overflow)
@@ -1270,8 +1270,8 @@ template<integer_tag Tag> class integer final
      * when rhs > 0 and toward positive infinity when rhs < 0, instead
      * of overflowing will return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    saturating_div_euclid(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    saturating_div_euclid(const integer rhs) const noexcept
     {
         auto [result, overflow] = overflowing_div_euclid(rhs);
         if (overflow)
@@ -1285,7 +1285,7 @@ template<integer_tag Tag> class integer final
      * @brief saturating_neg - Saturating integer negation
      * @return -self, instead of overflowing will return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     saturating_neg() const noexcept
         requires(tag::is_signed)
     {
@@ -1296,7 +1296,7 @@ template<integer_tag Tag> class integer final
      * @brief saturating_pow - Saturating integer exponentiation.
      * @return self.pow(exp), instead of overflowing will return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     saturating_pow(const integer<detail::u32> exp) const noexcept
     {
         if (auto x = checked_pow(exp))
@@ -1542,7 +1542,7 @@ template<integer_tag Tag> class integer final
      * @return self + rhs, If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_add(const integer<Tag> rhs) const noexcept
+    overflowing_add(const integer rhs) const noexcept
     {
         value_type result{};
         const bool overflow = __builtin_add_overflow(value_, rhs.value_, &result);
@@ -1580,7 +1580,7 @@ template<integer_tag Tag> class integer final
      * @return self - rhs, If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_sub(const integer<Tag> rhs) const noexcept
+    overflowing_sub(const integer rhs) const noexcept
     {
         value_type result{};
         const bool overflow = __builtin_sub_overflow(value_, rhs.value_, &result);
@@ -1618,7 +1618,7 @@ template<integer_tag Tag> class integer final
      * @return self * rhs, If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_mul(const integer<Tag> rhs) const noexcept
+    overflowing_mul(const integer rhs) const noexcept
     {
         value_type result{};
         const bool overflow = __builtin_mul_overflow(value_, rhs.value_, &result);
@@ -1630,7 +1630,7 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, If an overflow would occur then MIN is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_div(const integer<Tag> rhs) const noexcept
+    overflowing_div(const integer rhs) const noexcept
     {
         return overflowing_div_impl<rounding::trunc>(rhs);
     }
@@ -1643,7 +1643,7 @@ template<integer_tag Tag> class integer final
      * MIN is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_div_down(const integer<Tag> rhs) const noexcept
+    overflowing_div_down(const integer rhs) const noexcept
     {
         return overflowing_div(rhs);
     }
@@ -1654,7 +1654,7 @@ template<integer_tag Tag> class integer final
      * MIN is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_div_up(const integer<Tag> rhs) const noexcept
+    overflowing_div_up(const integer rhs) const noexcept
     {
         return overflowing_div_impl<rounding::away>(rhs);
     }
@@ -1665,7 +1665,7 @@ template<integer_tag Tag> class integer final
      * occur then MIN is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_div_floor(const integer<Tag> rhs) const noexcept
+    overflowing_div_floor(const integer rhs) const noexcept
     {
         return overflowing_div_impl<rounding::floor>(rhs);
     }
@@ -1676,7 +1676,7 @@ template<integer_tag Tag> class integer final
      * occur then MIN is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_div_ceil(const integer<Tag> rhs) const noexcept
+    overflowing_div_ceil(const integer rhs) const noexcept
     {
         return overflowing_div_impl<rounding::ceil>(rhs);
     }
@@ -1688,7 +1688,7 @@ template<integer_tag Tag> class integer final
      * overflow would occur then MIN is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_div_euclid(const integer<Tag> rhs) const noexcept
+    overflowing_div_euclid(const integer rhs) const noexcept
     {
         if constexpr (tag::is_signed)
         {
@@ -1712,7 +1712,7 @@ template<integer_tag Tag> class integer final
      * @return self % rhs, If an overflow would occur then 0 is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_rem(const integer<Tag> rhs) const noexcept
+    overflowing_rem(const integer rhs) const noexcept
     {
         panic_if(rhs == 0, panic_type::rem_zero);
 
@@ -1731,7 +1731,7 @@ template<integer_tag Tag> class integer final
      * @return self % rhs, If an overflow would occur then 0 is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_rem_euclid(const integer<Tag> rhs) const noexcept
+    overflowing_rem_euclid(const integer rhs) const noexcept
     {
         panic_if(rhs == 0, panic_type::rem_zero);
 
@@ -2149,7 +2149,7 @@ template<integer_tag Tag> class integer final
      * @return the bits shifted to the right by a specified amount, n, wrapping
      * the truncated bits to the end of the resulting integer.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     rotate_right(const integer<detail::u32> n) const noexcept
     {
         using U = std::make_unsigned_t<value_type>;
@@ -2162,7 +2162,7 @@ template<integer_tag Tag> class integer final
      * @return the bits shifted to the left by a specified amount, n, wrapping
      * the truncated bits to the end of the resulting integer.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     rotate_left(const integer<detail::u32> n) const noexcept
     {
         using U = std::make_unsigned_t<value_type>;
@@ -2174,7 +2174,7 @@ template<integer_tag Tag> class integer final
      * @brief swap_bytes
      * @return reverses the byte order of the integer.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     swap_bytes() const noexcept
     { // TODO - tests
         return unchecked_create(std::byteswap(value_));
@@ -2195,7 +2195,7 @@ template<integer_tag Tag> class integer final
      * @brief next_power_of_two
      * @return the smallest power of two greater than or equal to self.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     next_power_of_two() const noexcept
         requires(tag::is_unsigned)
     {
@@ -2220,7 +2220,7 @@ template<integer_tag Tag> class integer final
      * If the next power of two is greater than the type's maximum value,
      * std::nullopt is returned.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
+    [[nodiscard]] constexpr std::optional<integer>
     checked_next_power_of_two() const noexcept
         requires(tag::is_unsigned)
     {
@@ -2239,7 +2239,7 @@ template<integer_tag Tag> class integer final
      * the next power of two is greater than the type’s maximum value, the
      * return value is wrapped to 0.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     wrapping_next_power_of_two() const noexcept
         requires(tag::is_unsigned)
     {
@@ -2307,8 +2307,8 @@ template<integer_tag Tag> class integer final
      * @brief max
      * @return the largest value between self and rhs
      */
-    [[nodiscard]] constexpr integer<Tag>
-    max(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    max(const integer rhs) const noexcept
     {
         return unchecked_create(std::max(value_, rhs.value_));
     }
@@ -2317,8 +2317,8 @@ template<integer_tag Tag> class integer final
      * @brief min
      * @return the smallest value between self and rhs
      */
-    [[nodiscard]] constexpr integer<Tag>
-    min(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    min(const integer rhs) const noexcept
     {
         return unchecked_create(std::min(value_, rhs.value_));
     }
@@ -2330,7 +2330,7 @@ template<integer_tag Tag> class integer final
      * 0 if the number is zero
      * 1 if the number is positive
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     signum() const noexcept
         requires(tag::is_signed)
     {
@@ -2394,8 +2394,8 @@ template<integer_tag Tag> class integer final
      * @param[in] rhs The denominator
      * @return The quotient and remainder of a division
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, integer<Tag>>
-    divmod(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::tuple<integer, integer>
+    divmod(const integer rhs) const noexcept
     {
         return {*this / rhs, *this % rhs};
     }
@@ -2406,8 +2406,8 @@ template<integer_tag Tag> class integer final
      * @return The quotient and remainder of a division, or std::nullopt
      * if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<std::tuple<integer<Tag>, integer<Tag>>>
-    checked_divmod(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<std::tuple<integer, integer>>
+    checked_divmod(const integer rhs) const noexcept
     {
         if (rhs == 0)
         {
@@ -2428,8 +2428,8 @@ template<integer_tag Tag> class integer final
      * @return The quotient and remainder of a division, will panic on any overflow,
      * underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, integer<Tag>>
-    strict_divmod(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::tuple<integer, integer>
+    strict_divmod(const integer rhs) const noexcept
     {
         panic_if(rhs == 0, panic_type::div_zero);
         auto [q, r, overflow] = overflowing_divmod(rhs);
@@ -2443,8 +2443,8 @@ template<integer_tag Tag> class integer final
      * @return The quotient and remainder of a division, If an overflow would occurred the
      * wrapped values is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, integer<Tag>>
-    wrapping_divmod(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::tuple<integer, integer>
+    wrapping_divmod(const integer rhs) const noexcept
     {
         auto [q, r, _] = overflowing_divmod(rhs);
         return std::make_tuple(q, r);
@@ -2456,8 +2456,8 @@ template<integer_tag Tag> class integer final
      * @return The quotient and remainder of a division, If an overflow would occurred the
      * wrapped values is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer<Tag>, integer<Tag>, bool>
-    overflowing_divmod(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::tuple<integer, integer, bool>
+    overflowing_divmod(const integer rhs) const noexcept
     {
         auto [q, q_overflow] = overflowing_div(rhs);
         auto [r, r_overflow] = overflowing_rem(rhs);
@@ -2515,7 +2515,7 @@ template<integer_tag Tag> class integer final
      * @return the logarithm of the number with respect to an arbitrary base, rounded down.
      */
     [[nodiscard]] constexpr std::optional<integer<detail::u32>>
-    checked_ilog(const integer<Tag> base) const noexcept
+    checked_ilog(const integer base) const noexcept
     {
         if (*this <= 0 || base < 2)
         {
@@ -2590,7 +2590,7 @@ template<integer_tag Tag> class integer final
      * @brief checked_isqrt
      * @return the square root of the number, rounded down, or std::nullopt if self is negative.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
+    [[nodiscard]] constexpr std::optional<integer>
     checked_isqrt() const noexcept
         requires(tag::is_signed)
     {
@@ -2606,7 +2606,7 @@ template<integer_tag Tag> class integer final
      * @return true if self is an integer multiple of rhs, and false otherwise.
      */
     [[nodiscard]] constexpr bool
-    is_multiple_of(const integer<Tag> rhs) const noexcept
+    is_multiple_of(const integer rhs) const noexcept
         requires(tag::is_unsigned)
     {
         if (rhs == 0)
@@ -2656,8 +2656,8 @@ template<integer_tag Tag> class integer final
      * @return the smallest value greater than or equal to self that is
      * a multiple of rhs.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    next_multiple_of(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    next_multiple_of(const integer rhs) const noexcept
     {
         const auto result = overflowing_next_multiple_of(rhs);
         if constexpr (is_strict_math)
@@ -2676,8 +2676,8 @@ template<integer_tag Tag> class integer final
      * a multiple of rhs. Returns std::nullopt if rhs is zero or the operation
      * would result in overflow.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    checked_next_multiple_of(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_next_multiple_of(const integer rhs) const noexcept
     {
         if (rhs == 0)
         {
@@ -2743,14 +2743,14 @@ template<integer_tag Tag> class integer final
 #if defined(ZTD_TEST_SUITE)
     // needed for doctest to show values
     friend std::ostream&
-    operator<<(std::ostream& os, const integer<Tag> obj)
+    operator<<(std::ostream& os, const integer obj)
     {
         os << std::format("{}", obj);
         return os;
     }
 
     friend std::ostream&
-    operator<<(std::ostream& os, const std::optional<integer<Tag>> obj)
+    operator<<(std::ostream& os, const std::optional<integer> obj)
     {
         if (obj.has_value())
         {

@@ -29,6 +29,7 @@ TEST_SUITE("glz::meta ztd::integer<T> ")
 {
     TEST_CASE_TEMPLATE("operator& ",
                        TestType,
+                       //
                        // Signed
                        ztd::i8,
                        ztd::i16,

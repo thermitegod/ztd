@@ -40,11 +40,11 @@ TEST_SUITE("unsigned integer<T>")
     TEST_CASE_TEMPLATE("operator&",
                        TestType,
                        //
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 
@@ -92,11 +92,11 @@ TEST_SUITE("unsigned integer<T>")
     TEST_CASE_TEMPLATE("operator|",
                        TestType,
                        //
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 
@@ -140,11 +140,11 @@ TEST_SUITE("unsigned integer<T>")
     TEST_CASE_TEMPLATE("operator^",
                        TestType,
                        //
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 
@@ -191,11 +191,11 @@ TEST_SUITE("unsigned integer<T>")
     TEST_CASE_TEMPLATE("operator~",
                        TestType,
                        //
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 
@@ -211,11 +211,11 @@ TEST_SUITE("unsigned integer<T>")
     TEST_CASE_TEMPLATE("operator<<",
                        TestType,
                        //
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 
@@ -257,11 +257,11 @@ TEST_SUITE("unsigned integer<T>")
     TEST_CASE_TEMPLATE("operator>>",
                        TestType,
                        //
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 
@@ -305,11 +305,11 @@ TEST_SUITE("unsigned integer<T>")
     TEST_CASE_TEMPLATE("bitwise algebra",
                        TestType,
                        //
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 

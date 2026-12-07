@@ -25,11 +25,12 @@ TEST_SUITE("unsigned integer<T>")
 
     TEST_CASE_TEMPLATE("count_ones ",
                        TestType,
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 
@@ -50,11 +51,12 @@ TEST_SUITE("unsigned integer<T>")
 
     TEST_CASE_TEMPLATE("count_zeros ",
                        TestType,
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 
@@ -75,11 +77,12 @@ TEST_SUITE("unsigned integer<T>")
 
     TEST_CASE_TEMPLATE("leading_ones ",
                        TestType,
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 
@@ -100,11 +103,12 @@ TEST_SUITE("unsigned integer<T>")
 
     TEST_CASE_TEMPLATE("leading_zeros ",
                        TestType,
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 
@@ -125,11 +129,12 @@ TEST_SUITE("unsigned integer<T>")
 
     TEST_CASE_TEMPLATE("trailing_ones ",
                        TestType,
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 
@@ -150,11 +155,12 @@ TEST_SUITE("unsigned integer<T>")
 
     TEST_CASE_TEMPLATE("trailing_zeros ",
                        TestType,
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
 
@@ -175,11 +181,12 @@ TEST_SUITE("unsigned integer<T>")
 
     TEST_CASE_TEMPLATE("rotate_right ",
                        TestType,
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -194,11 +201,12 @@ TEST_SUITE("unsigned integer<T>")
 
     TEST_CASE_TEMPLATE("rotate_left ",
                        TestType,
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -213,11 +221,12 @@ TEST_SUITE("unsigned integer<T>")
 
     TEST_CASE_TEMPLATE("swap_bytes ",
                        TestType,
-                       ztd::v2::u8,
-                       ztd::v2::u16,
-                       ztd::v2::u32,
-                       ztd::v2::u64,
-                       ztd::v2::usize)
+                       //
+                       ztd::u8,
+                       ztd::u16,
+                       ztd::u32,
+                       ztd::u64,
+                       ztd::usize)
     {
         using Integer = TestType;
         using type = Integer::value_type;

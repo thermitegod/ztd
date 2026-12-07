@@ -23,11 +23,12 @@ TEST_SUITE("signed integer<T>")
 {
     TEST_CASE_TEMPLATE("constructor ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;

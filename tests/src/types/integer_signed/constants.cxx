@@ -25,11 +25,12 @@ TEST_SUITE("signed integer<T>")
 {
     TEST_CASE_TEMPLATE("MAX ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -39,11 +40,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("MIN ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -83,27 +85,27 @@ TEST_SUITE("signed integer<T>")
     {
         SUBCASE("i8")
         {
-            CHECK(sizeof(ztd::v2::i8) == sizeof(ztd::v2::i8::value_type));
+            CHECK(sizeof(ztd::i8) == sizeof(ztd::i8::value_type));
         }
 
         SUBCASE("i16")
         {
-            CHECK(sizeof(ztd::v2::i16) == sizeof(ztd::v2::i16::value_type));
+            CHECK(sizeof(ztd::i16) == sizeof(ztd::i16::value_type));
         }
 
         SUBCASE("i32")
         {
-            CHECK(sizeof(ztd::v2::i32) == sizeof(ztd::v2::i32::value_type));
+            CHECK(sizeof(ztd::i32) == sizeof(ztd::i32::value_type));
         }
 
         SUBCASE("i64")
         {
-            CHECK(sizeof(ztd::v2::i64) == sizeof(ztd::v2::i64::value_type));
+            CHECK(sizeof(ztd::i64) == sizeof(ztd::i64::value_type));
         }
 
         SUBCASE("isize")
         {
-            CHECK(sizeof(ztd::v2::isize) == sizeof(ztd::v2::isize::value_type));
+            CHECK(sizeof(ztd::isize) == sizeof(ztd::isize::value_type));
         }
     }
 }

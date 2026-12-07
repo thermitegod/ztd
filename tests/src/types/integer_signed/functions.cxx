@@ -34,11 +34,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("std::formatter ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -59,11 +60,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("abs ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -98,11 +100,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("abs_diff ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
 
@@ -151,11 +154,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("unsigned_abs ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
 
@@ -199,11 +203,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("max ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -236,11 +241,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("min ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -273,11 +279,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("signum ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -303,11 +310,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("is_positive ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -336,11 +344,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("is_negative ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -369,11 +378,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("is_even ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -420,11 +430,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("is_odd ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -471,11 +482,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("ilog ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -491,11 +503,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("ilog2 ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -630,11 +643,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("ilog10 ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -769,11 +783,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("checked_ilog ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -795,11 +810,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("checked_ilog2 ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -812,11 +828,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("checked_ilog10 ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -829,11 +846,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("isqrt ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -970,11 +988,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("checked_isqrt ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -1123,11 +1142,12 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("random ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -1173,6 +1193,7 @@ TEST_SUITE("signed integer<T>")
 
     TEST_CASE_TEMPLATE("next_multiple_of",
                        TestType,
+                       //
                        ztd::i8,
                        ztd::i16,
                        ztd::i32,

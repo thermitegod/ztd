@@ -23,11 +23,12 @@ TEST_SUITE("signed integer<T>")
 {
     TEST_CASE_TEMPLATE("as ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -36,47 +37,48 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("u8")
         {
-            auto y = x.template as<ztd::v2::u8>();
-            REQUIRE(std::same_as<ztd::v2::u8::value_type, decltype(y.data())>);
+            auto y = x.template as<ztd::u8>();
+            REQUIRE(std::same_as<ztd::u8::value_type, decltype(y.data())>);
             CHECK(y == 100_u8);
         }
 
         SUBCASE("u16")
         {
-            auto y = x.template as<ztd::v2::u16>();
-            REQUIRE(std::same_as<ztd::v2::u16::value_type, decltype(y.data())>);
+            auto y = x.template as<ztd::u16>();
+            REQUIRE(std::same_as<ztd::u16::value_type, decltype(y.data())>);
             CHECK(y == 100_u16);
         }
 
         SUBCASE("u32")
         {
-            auto y = x.template as<ztd::v2::u32>();
-            REQUIRE(std::same_as<ztd::v2::u32::value_type, decltype(y.data())>);
+            auto y = x.template as<ztd::u32>();
+            REQUIRE(std::same_as<ztd::u32::value_type, decltype(y.data())>);
             CHECK(y == 100_u32);
         }
 
         SUBCASE("u64")
         {
-            auto y = x.template as<ztd::v2::u64>();
-            REQUIRE(std::same_as<ztd::v2::u64::value_type, decltype(y.data())>);
+            auto y = x.template as<ztd::u64>();
+            REQUIRE(std::same_as<ztd::u64::value_type, decltype(y.data())>);
             CHECK(y == 100_u64);
         }
 
         SUBCASE("usize")
         {
-            auto y = x.template as<ztd::v2::usize>();
-            REQUIRE(std::same_as<ztd::v2::usize::value_type, decltype(y.data())>);
+            auto y = x.template as<ztd::usize>();
+            REQUIRE(std::same_as<ztd::usize::value_type, decltype(y.data())>);
             CHECK(y == 100_usize);
         }
     }
 
     TEST_CASE_TEMPLATE("as_saturate ",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       //
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
         using type = Integer::value_type;
@@ -85,40 +87,40 @@ TEST_SUITE("signed integer<T>")
 
         SUBCASE("u8")
         {
-            auto y = x.template as_saturate<ztd::v2::u8>();
-            REQUIRE(std::same_as<ztd::v2::u8::value_type, decltype(y.data())>);
+            auto y = x.template as_saturate<ztd::u8>();
+            REQUIRE(std::same_as<ztd::u8::value_type, decltype(y.data())>);
             REQUIRE(std::same_as<decltype(y), decltype(100_u8)>);
             CHECK(y == 100_u8);
         }
 
         SUBCASE("u16")
         {
-            auto y = x.template as_saturate<ztd::v2::u16>();
-            REQUIRE(std::same_as<ztd::v2::u16::value_type, decltype(y.data())>);
+            auto y = x.template as_saturate<ztd::u16>();
+            REQUIRE(std::same_as<ztd::u16::value_type, decltype(y.data())>);
             REQUIRE(std::same_as<decltype(y), decltype(100_u16)>);
             CHECK(y == 100_u16);
         }
 
         SUBCASE("u32")
         {
-            auto y = x.template as_saturate<ztd::v2::u32>();
-            REQUIRE(std::same_as<ztd::v2::u32::value_type, decltype(y.data())>);
+            auto y = x.template as_saturate<ztd::u32>();
+            REQUIRE(std::same_as<ztd::u32::value_type, decltype(y.data())>);
             REQUIRE(std::same_as<decltype(y), decltype(100_u32)>);
             CHECK(y == 100_u32);
         }
 
         SUBCASE("u64")
         {
-            auto y = x.template as_saturate<ztd::v2::u64>();
-            REQUIRE(std::same_as<ztd::v2::u64::value_type, decltype(y.data())>);
+            auto y = x.template as_saturate<ztd::u64>();
+            REQUIRE(std::same_as<ztd::u64::value_type, decltype(y.data())>);
             REQUIRE(std::same_as<decltype(y), decltype(100_u64)>);
             CHECK(y == 100_u64);
         }
 
         SUBCASE("usize")
         {
-            auto y = x.template as_saturate<ztd::v2::usize>();
-            REQUIRE(std::same_as<ztd::v2::usize::value_type, decltype(y.data())>);
+            auto y = x.template as_saturate<ztd::usize>();
+            REQUIRE(std::same_as<ztd::usize::value_type, decltype(y.data())>);
             REQUIRE(std::same_as<decltype(y), decltype(100_usize)>);
             CHECK(y == 100_usize);
         }
@@ -128,51 +130,51 @@ TEST_SUITE("signed integer<T>")
     {
         SUBCASE("i8")
         {
-            ztd::v2::i8 x = 100_i8;
+            ztd::i8 x = 100_i8;
 
             auto y = x.cast_unsigned();
 
-            REQUIRE(std::same_as<ztd::v2::u8::value_type, decltype(y.data())>);
+            REQUIRE(std::same_as<ztd::u8::value_type, decltype(y.data())>);
             CHECK(y == 100_u8);
         }
 
         SUBCASE("i16")
         {
-            ztd::v2::i16 x = 100_i16;
+            ztd::i16 x = 100_i16;
 
             auto y = x.cast_unsigned();
 
-            REQUIRE(std::same_as<ztd::v2::u16::value_type, decltype(y.data())>);
+            REQUIRE(std::same_as<ztd::u16::value_type, decltype(y.data())>);
             CHECK(y == 100_u16);
         }
 
         SUBCASE("i32")
         {
-            ztd::v2::i32 x = 100_i32;
+            ztd::i32 x = 100_i32;
 
             auto y = x.cast_unsigned();
 
-            REQUIRE(std::same_as<ztd::v2::u32::value_type, decltype(y.data())>);
+            REQUIRE(std::same_as<ztd::u32::value_type, decltype(y.data())>);
             CHECK(y == 100_u32);
         }
 
         SUBCASE("i64")
         {
-            ztd::v2::i64 x = 100_i64;
+            ztd::i64 x = 100_i64;
 
             auto y = x.cast_unsigned();
 
-            REQUIRE(std::same_as<ztd::v2::u64::value_type, decltype(y.data())>);
+            REQUIRE(std::same_as<ztd::u64::value_type, decltype(y.data())>);
             CHECK(y == 100_u64);
         }
 
         SUBCASE("isize")
         {
-            ztd::v2::isize x = 100_isize;
+            ztd::isize x = 100_isize;
 
             auto y = x.cast_unsigned();
 
-            REQUIRE(std::same_as<ztd::v2::usize::value_type, decltype(y.data())>);
+            REQUIRE(std::same_as<ztd::usize::value_type, decltype(y.data())>);
             CHECK(y == 100_usize);
         }
     }

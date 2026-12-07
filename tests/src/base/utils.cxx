@@ -145,6 +145,7 @@ TEST_SUITE("ztd:: utils")
 
     TEST_CASE_TEMPLATE("divmod signed ",
                        TestType,
+                       //
                        std::int8_t,
                        std::int16_t,
                        std::int32_t,
@@ -211,6 +212,7 @@ TEST_SUITE("ztd:: utils")
 
     TEST_CASE_TEMPLATE("divmod unsigned ",
                        TestType,
+                       //
                        std::uint8_t,
                        std::uint16_t,
                        std::uint32_t,

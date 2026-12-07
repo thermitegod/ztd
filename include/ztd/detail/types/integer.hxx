@@ -1638,16 +1638,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_div(const integer<Tag> rhs) const noexcept
     {
-        panic_if(rhs == 0, panic_type::div_zero);
-
-        if constexpr (tag::is_signed)
-        {
-            if (rhs == -1 && *this == MIN())
-            {
-                return {MIN(), true};
-            }
-        }
-        return {unchecked_create(value_ / rhs.value_), false};
+        return overflowing_div_impl<rounding::trunc>(rhs);
     }
 
     /**
@@ -1671,22 +1662,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_div_up(const integer<Tag> rhs) const noexcept
     {
-        panic_if(rhs == 0, panic_type::div_zero);
-
-        if constexpr (tag::is_signed)
-        {
-            if (rhs == -1 && *this == MIN())
-            {
-                return {MIN(), true};
-            }
-        }
-
-        auto [q, r, _] = overflowing_divmod(rhs);
-
-        auto quotient_sign = signum() * rhs.signum();
-        auto result = q + (static_cast<integer_type>(r != 0) * quotient_sign);
-
-        return {result, false};
+        return overflowing_div_impl<rounding::away>(rhs);
     }
 
     /**
@@ -1697,22 +1673,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_div_floor(const integer<Tag> rhs) const noexcept
     {
-        panic_if(rhs == 0, panic_type::div_zero);
-
-        if constexpr (tag::is_signed)
-        {
-            if (rhs == -1 && *this == MIN())
-            {
-                return {MIN(), true};
-            }
-        }
-
-        auto [q, r, _] = overflowing_divmod(rhs);
-
-        auto quotient_negative = (*this < 0) != (rhs < 0);
-        auto result = q - static_cast<integer_type>(r != 0 && quotient_negative);
-
-        return {result, false};
+        return overflowing_div_impl<rounding::floor>(rhs);
     }
 
     /**
@@ -1723,22 +1684,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_div_ceil(const integer<Tag> rhs) const noexcept
     {
-        panic_if(rhs == 0, panic_type::div_zero);
-
-        if constexpr (tag::is_signed)
-        {
-            if (rhs == -1 && *this == MIN())
-            {
-                return {MIN(), true};
-            }
-        }
-
-        auto [q, r, _] = overflowing_divmod(rhs);
-
-        auto quotient_positive = (*this < 0) == (rhs < 0);
-        auto result = q + static_cast<integer_type>(r != 0 && quotient_positive);
-
-        return {result, false};
+        return overflowing_div_impl<rounding::ceil>(rhs);
     }
 
     /**
@@ -1750,20 +1696,20 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_div_euclid(const integer<Tag> rhs) const noexcept
     {
-        panic_if(rhs == 0, panic_type::div_zero);
-
         if constexpr (tag::is_signed)
         {
-            if (rhs == -1 && *this == MIN())
+            if (rhs < 0)
             {
-                return {MIN(), true};
+                return overflowing_div_impl<rounding::ceil>(rhs);
             }
-
-            return rhs < 0 ? overflowing_div_ceil(rhs) : overflowing_div_floor(rhs);
+            else
+            {
+                return overflowing_div_impl<rounding::floor>(rhs);
+            }
         }
         else
         {
-            return overflowing_div_floor(rhs);
+            return overflowing_div_impl<rounding::floor>(rhs);
         }
     }
 
@@ -1802,26 +1748,16 @@ template<integer_tag Tag> class integer final
                 return {unchecked_create(0), true};
             }
 
-            auto r = rem(rhs);
+            auto r = static_cast<value_type>(value_ % rhs.value_);
             if (r < 0)
             {
-                if (rhs < 0)
-                {
-                    return {unchecked_create(r.value_ - rhs.value_), false};
-                }
-                else
-                {
-                    return {unchecked_create(r.value_ + rhs.value_), false};
-                }
+                r = static_cast<value_type>(rhs < 0 ? r - rhs.value_ : r + rhs.value_);
             }
-            else
-            {
-                return {r, false};
-            }
+            return {unchecked_create(r), false};
         }
         else
         {
-            return {rem(rhs), false};
+            return {unchecked_create(value_ % rhs.value_), false};
         }
     }
 
@@ -2929,6 +2865,63 @@ template<integer_tag Tag> class integer final
         {
             return integer<detail::u32>::unchecked_create(static_cast<std::uint32_t>(n));
         }
+    }
+
+    enum class rounding : std::uint8_t
+    {
+        trunc,
+        away,
+        floor,
+        ceil,
+    };
+
+    template<rounding R>
+    [[nodiscard]] constexpr overflow_result<integer>
+    overflowing_div_impl(const integer rhs) const noexcept
+    {
+        panic_if(rhs == 0, panic_type::div_zero);
+
+        if constexpr (tag::is_signed)
+        {
+            if (rhs == -1 && *this == MIN())
+            {
+                return {MIN(), true};
+            }
+        }
+
+        auto q = static_cast<value_type>(value_ / rhs.value_);
+
+        if constexpr (R != rounding::trunc)
+        {
+            if (value_ % rhs.value_ != 0)
+            {
+                bool quotient_negative = false;
+                if constexpr (tag::is_signed)
+                {
+                    quotient_negative = (value_ < 0) != (rhs < 0);
+                }
+
+                if constexpr (R == rounding::away)
+                {
+                    q = static_cast<value_type>(quotient_negative ? q - 1 : q + 1);
+                }
+                else if constexpr (R == rounding::floor)
+                {
+                    if (quotient_negative)
+                    {
+                        q = static_cast<value_type>(q - 1);
+                    }
+                }
+                else if constexpr (R == rounding::ceil)
+                {
+                    if (!quotient_negative)
+                    {
+                        q = static_cast<value_type>(q + 1);
+                    }
+                }
+            }
+        }
+        return {unchecked_create(q), false};
     }
 
     value_type value_{0};

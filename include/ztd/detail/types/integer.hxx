@@ -1530,11 +1530,7 @@ template<integer_tag Tag> class integer final
     overflowing_abs() const noexcept
         requires(tag::is_signed)
     {
-        if (*this == MIN())
-        {
-            return {MIN(), true};
-        }
-        return {*this >= unchecked_create(0) ? *this : -*this, false};
+        return {unsigned_abs().cast_signed(), *this == MIN()};
     }
 
     /**

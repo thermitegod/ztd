@@ -148,7 +148,7 @@ TEST_SUITE("signed integer<T>")
                  test::signed_int::add_unsigned_data<Integer,
                                                      decltype(Integer(type(1)).cast_unsigned())>)
             {
-                auto result = x.checked_add(y);
+                auto result = x.checked_add_unsigned(y);
 
                 REQUIRE(result.has_value());
                 CHECK_MESSAGE(result == wanted,
@@ -159,7 +159,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("self")
         {
             const auto x = Integer(type(10));
-            const auto result = x.checked_add(x.cast_unsigned());
+            const auto result = x.checked_add_unsigned(x.cast_unsigned());
 
             REQUIRE(result.has_value());
             CHECK(*result == Integer(type(20)));
@@ -168,7 +168,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MAX();
-            const auto result = x.checked_add(Integer(type(1)).cast_unsigned());
+            const auto result = x.checked_add_unsigned(Integer(type(1)).cast_unsigned());
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);
@@ -234,7 +234,7 @@ TEST_SUITE("signed integer<T>")
                  test::signed_int::sub_unsigned_data<Integer,
                                                      decltype(Integer(type(1)).cast_unsigned())>)
             {
-                auto result = x.checked_sub(y);
+                auto result = x.checked_sub_unsigned(y);
 
                 REQUIRE(result.has_value());
                 CHECK_MESSAGE(result == wanted,
@@ -245,7 +245,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("self")
         {
             const auto x = Integer(type(100));
-            const auto result = x.checked_sub(x.cast_unsigned());
+            const auto result = x.checked_sub_unsigned(x.cast_unsigned());
 
             REQUIRE(result.has_value());
             CHECK(*result == Integer(type(0)));
@@ -254,7 +254,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("underflow")
         {
             const auto x = Integer::MIN();
-            const auto result = x.checked_sub(Integer(type(1)).cast_unsigned());
+            const auto result = x.checked_sub_unsigned(Integer(type(1)).cast_unsigned());
 
             REQUIRE(!result.has_value());
             CHECK(result == std::nullopt);

@@ -114,7 +114,7 @@ TEST_SUITE("signed integer<T>")
                  test::signed_int::add_unsigned_data<Integer,
                                                      decltype(Integer(type(1)).cast_unsigned())>)
             {
-                auto result = x.add(y);
+                auto result = x.add_unsigned(y);
 
                 CHECK_MESSAGE(result == wanted,
                               std::format("{} + {} = {} | wanted {}", x, y, result, wanted));
@@ -124,7 +124,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("self")
         {
             const auto x = Integer(type(10));
-            const auto result = x.add(x.cast_unsigned());
+            const auto result = x.add_unsigned(x.cast_unsigned());
 
             CHECK(result == Integer(type(20)));
         }
@@ -178,7 +178,7 @@ TEST_SUITE("signed integer<T>")
                  test::signed_int::sub_unsigned_data<Integer,
                                                      decltype(Integer(type(1)).cast_unsigned())>)
             {
-                auto result = x.sub(y);
+                auto result = x.sub_unsigned(y);
 
                 CHECK_MESSAGE(result == wanted,
                               std::format("{} + {} = {} | wanted {}", x, y, result, wanted));
@@ -188,7 +188,7 @@ TEST_SUITE("signed integer<T>")
         SUBCASE("self")
         {
             const auto x = Integer(type(100));
-            const auto result = x.sub(x.cast_unsigned());
+            const auto result = x.sub_unsigned(x.cast_unsigned());
 
             CHECK(result == Integer(type(0)));
         }

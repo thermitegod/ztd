@@ -45,7 +45,6 @@ template<std::unsigned_integral U, class Group, bool Signed> struct basic_intege
 
     using signed_tag = basic_integer_tag<U, Group, true>;
     using unsigned_tag = basic_integer_tag<U, Group, false>;
-    using opposite = basic_integer_tag<U, Group, !Signed>;
 
     static constexpr bool is_signed = Signed;
     static constexpr bool is_unsigned = !Signed;

@@ -105,19 +105,48 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
-        using utype = typename Integer::sign_conversion;
 
-        CHECK(Integer(type(100)).abs_diff(Integer(type(80))) ==
-              ztd::integer<utype>(std::make_unsigned_t<type>(20)));
-        CHECK(Integer(type(100)).abs_diff(Integer(type(110))) ==
-              ztd::integer<utype>(std::make_unsigned_t<type>(10)));
-        CHECK(Integer(type(-100)).abs_diff(Integer(type(80))) ==
-              ztd::integer<utype>(std::make_unsigned_t<type>(180)));
-        CHECK(Integer(type(-100)).abs_diff(Integer(type(-120))) ==
-              ztd::integer<utype>(std::make_unsigned_t<type>(20)));
+        auto x = Integer::unchecked_create(0);
+        auto y = Integer::unchecked_create(0);
+        auto z = Integer::unchecked_create(0).cast_unsigned();
 
-        CHECK(Integer::MIN().abs_diff(Integer::MAX()) == ztd::integer<utype>::MAX());
+        SUBCASE("positive, positive")
+        {
+            x = Integer::unchecked_create(100);
+            y = Integer::unchecked_create(80);
+            z = Integer::unchecked_create(20).cast_unsigned();
+
+            CHECK(x.abs_diff(y) == z);
+        }
+
+        SUBCASE("positive, negative")
+        {
+            x = Integer::unchecked_create(100);
+            y = Integer::unchecked_create(-80);
+            z = Integer::unchecked_create(20).cast_unsigned();
+
+            CHECK(x.abs_diff(y) == z);
+        }
+
+        SUBCASE("negative, positive")
+        {
+            x = Integer::unchecked_create(-100);
+            y = Integer::unchecked_create(80);
+            z = Integer::unchecked_create(180).cast_unsigned();
+
+            CHECK(x.abs_diff(y) == z);
+        }
+
+        SUBCASE("negative, negative")
+        {
+            x = Integer::unchecked_create(-50);
+            y = Integer::unchecked_create(-100);
+            z = Integer::unchecked_create(50).cast_unsigned();
+
+            CHECK(x.abs_diff(y) == z);
+        }
+
+        CHECK(Integer::MIN().abs_diff(Integer::MAX()) == decltype(z)::MAX());
     }
 
     TEST_CASE_TEMPLATE("unsigned_abs ",
@@ -129,36 +158,42 @@ TEST_SUITE("signed integer<T>")
                        ztd::v2::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
-        using utype = typename Integer::sign_conversion;
+
+        auto x = Integer::unchecked_create(0);
+        auto y = x.cast_unsigned();
 
         SUBCASE("zero")
         {
-            const auto x = Integer(type(0));
+            x = 0;
+            y = 0;
 
-            CHECK(x.unsigned_abs() == ztd::integer<utype>(std::make_unsigned_t<type>(0)));
+            CHECK(x.unsigned_abs() == y);
         }
 
         SUBCASE("positive")
         {
-            const auto x = Integer(type(100));
+            x = 100;
+            y = 100;
 
-            CHECK(x.unsigned_abs() == ztd::integer<utype>(std::make_unsigned_t<type>(100)));
+            CHECK(x.unsigned_abs() == y);
         }
 
         SUBCASE("negative")
         {
-            const auto x = Integer(type(-100));
+            x = -100;
+            y = 100;
 
-            CHECK(x.unsigned_abs() == ztd::integer<utype>(std::make_unsigned_t<type>(100)));
+            CHECK(x.unsigned_abs() == y);
         }
 
         SUBCASE("overflow")
         {
-            const auto x = Integer::MIN();
+            using utype = decltype(y);
 
-            CHECK(x.unsigned_abs() == ztd::integer<utype>(std::make_unsigned_t<type>(2))
-                                          .pow(ztd::integer<utype>::BITS() - 1u));
+            x = Integer::MIN();
+            y = utype(2).pow(utype::BITS() - 1);
+
+            CHECK(x.unsigned_abs() == y);
         }
     }
 

@@ -91,7 +91,7 @@ TEST_SUITE("unsigned integer<T>")
                  test::unsigned_int::add_signed_data<Integer,
                                                      decltype(Integer(type(1)).cast_signed())>)
             {
-                auto [result, overflow] = x.overflowing_add(y);
+                auto [result, overflow] = x.overflowing_add_signed(y);
 
                 CHECK_FALSE(overflow);
                 CHECK_MESSAGE(result == wanted,
@@ -102,7 +102,7 @@ TEST_SUITE("unsigned integer<T>")
         SUBCASE("self")
         {
             const auto x = Integer(type(10));
-            const auto [result, overflow] = x.overflowing_add(x.cast_signed());
+            const auto [result, overflow] = x.overflowing_add_signed(x.cast_signed());
 
             CHECK_FALSE(overflow);
             CHECK(result == Integer(type(20)));
@@ -111,7 +111,8 @@ TEST_SUITE("unsigned integer<T>")
         SUBCASE("overflow")
         {
             const auto x = Integer::MAX();
-            const auto [result, overflow] = x.overflowing_add(Integer(type(1)).cast_signed());
+            const auto [result, overflow] =
+                x.overflowing_add_signed(Integer(type(1)).cast_signed());
 
             CHECK(overflow);
             CHECK(result == Integer::MIN());
@@ -177,7 +178,7 @@ TEST_SUITE("unsigned integer<T>")
                  test::unsigned_int::sub_signed_data<Integer,
                                                      decltype(Integer(type(1)).cast_signed())>)
             {
-                auto [result, overflow] = x.overflowing_sub(y);
+                auto [result, overflow] = x.overflowing_sub_signed(y);
 
                 CHECK_FALSE(overflow);
                 CHECK_MESSAGE(result == wanted,
@@ -188,7 +189,7 @@ TEST_SUITE("unsigned integer<T>")
         SUBCASE("self")
         {
             const auto x = Integer(type(100));
-            const auto [result, overflow] = x.overflowing_sub(x.cast_signed());
+            const auto [result, overflow] = x.overflowing_sub_signed(x.cast_signed());
 
             CHECK_FALSE(overflow);
             CHECK(result == Integer(type(0)));
@@ -197,7 +198,8 @@ TEST_SUITE("unsigned integer<T>")
         SUBCASE("underflow")
         {
             const auto x = Integer::MIN();
-            const auto [result, overflow] = x.overflowing_sub(Integer(type(1)).cast_signed());
+            const auto [result, overflow] =
+                x.overflowing_sub_signed(Integer(type(1)).cast_signed());
 
             CHECK(overflow);
             CHECK(result == Integer::MAX());

@@ -68,7 +68,6 @@ template<integer_tag Tag> class integer final
 
     // deprecated
     using integer_type = value_type;
-    using sign_conversion = tag::opposite;
 
     template<integer_tag T> friend class integer;
 
@@ -512,19 +511,38 @@ template<integer_tag Tag> class integer final
     }
 
     /**
-     * @brief add - integer addition
+     * @brief add_signed - integer addition
      * @return self + rhs, side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    add(const integer<sign_conversion> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    add_signed(const signed_t rhs) const noexcept
+        requires(tag::is_unsigned)
     {
         if constexpr (is_strict_math)
         {
-            return strict_add(rhs);
+            return strict_add_signed(rhs);
         }
         else
         {
-            return wrapping_add(rhs);
+            return wrapping_add_signed(rhs);
+        }
+    }
+
+    /**
+     * @brief add_unsigned - integer addition
+     * @return self + rhs, side effects determined by default math mode.
+     */
+    [[nodiscard]] constexpr integer
+    add_unsigned(const unsigned_t rhs) const noexcept
+        requires(tag::is_signed)
+    {
+        if constexpr (is_strict_math)
+        {
+            return strict_add_unsigned(rhs);
+        }
+        else
+        {
+            return wrapping_add_unsigned(rhs);
         }
     }
 
@@ -546,19 +564,38 @@ template<integer_tag Tag> class integer final
     }
 
     /**
-     * @brief sub - integer subtraction
+     * @brief sub_signed - integer subtraction
      * @return self - rhs, side effects determined by default math mode.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    sub(const integer<sign_conversion> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    sub_signed(const signed_t rhs) const noexcept
+        requires(tag::is_unsigned)
     {
         if constexpr (is_strict_math)
         {
-            return strict_sub(rhs);
+            return strict_sub_signed(rhs);
         }
         else
         {
-            return wrapping_sub(rhs);
+            return wrapping_sub_signed(rhs);
+        }
+    }
+
+    /**
+     * @brief sub_unsigned - integer subtraction
+     * @return self - rhs, side effects determined by default math mode.
+     */
+    [[nodiscard]] constexpr integer
+    sub_unsigned(const unsigned_t rhs) const noexcept
+        requires(tag::is_signed)
+    {
+        if constexpr (is_strict_math)
+        {
+            return strict_sub_unsigned(rhs);
+        }
+        else
+        {
+            return wrapping_sub_unsigned(rhs);
         }
     }
 
@@ -824,13 +861,25 @@ template<integer_tag Tag> class integer final
     }
 
     /**
-     * @brief checked_add - Checked integer addition
+     * @brief checked_add_signed - Checked integer addition
      * @return self + rhs, or std::nullopt if a overflow, underflow, or other error occured.
      */
     [[nodiscard]] constexpr std::optional<integer>
-    checked_add(const integer<sign_conversion> rhs) const noexcept
+    checked_add_signed(const signed_t rhs) const noexcept
+        requires(tag::is_unsigned)
     {
-        return to_checked(overflowing_add(rhs));
+        return to_checked(overflowing_add_signed(rhs));
+    }
+
+    /**
+     * @brief checked_add_unsigned - Checked integer addition
+     * @return self + rhs, or std::nullopt if a overflow, underflow, or other error occured.
+     */
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_add_unsigned(const unsigned_t rhs) const noexcept
+        requires(tag::is_signed)
+    {
+        return to_checked(overflowing_add_unsigned(rhs));
     }
 
     /**
@@ -844,13 +893,25 @@ template<integer_tag Tag> class integer final
     }
 
     /**
-     * @brief checked_sub - Checked integer subtraction
+     * @brief checked_sub_signed - Checked integer subtraction
      * @return self - rhs, or std::nullopt if a overflow, underflow, or other error occured.
      */
     [[nodiscard]] constexpr std::optional<integer>
-    checked_sub(const integer<sign_conversion> rhs) const noexcept
+    checked_sub_signed(const signed_t rhs) const noexcept
+        requires(tag::is_unsigned)
     {
-        return to_checked(overflowing_sub(rhs));
+        return to_checked(overflowing_sub_signed(rhs));
+    }
+
+    /**
+     * @brief checked_sub_unsigned - Checked integer subtraction
+     * @return self - rhs, or std::nullopt if a overflow, underflow, or other error occured.
+     */
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_sub_unsigned(const unsigned_t rhs) const noexcept
+        requires(tag::is_signed)
+    {
+        return to_checked(overflowing_sub_unsigned(rhs));
     }
 
     /**
@@ -1050,11 +1111,33 @@ template<integer_tag Tag> class integer final
     }
 
     /**
-     * @brief saturating_add - Saturating integer addition
+     * @brief saturating_add_signed - Saturating integer addition
      * @return self + rhs, instead of overflowing will return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag> saturating_add(const integer<sign_conversion> rhs)
-        const noexcept = delete ("TODO std::add_sat requires both args are the same type");
+    [[nodiscard]] constexpr integer
+    saturating_add_signed(const signed_t rhs) const noexcept
+        requires(tag::is_unsigned)
+    {
+        if (rhs.is_negative())
+        {
+            return saturating_sub(rhs.unsigned_abs());
+        }
+        else
+        {
+            return saturating_add(rhs.cast_unsigned());
+        }
+    }
+
+    /**
+     * @brief saturating_add_unsigned - Saturating integer addition
+     * @return self + rhs, instead of overflowing will return a saturated value.
+     */
+    [[nodiscard]] constexpr integer
+    saturating_add_unsigned(const unsigned_t rhs) const noexcept
+        requires(tag::is_signed)
+    {
+        return checked_add_unsigned(rhs).value_or(MAX());
+    }
 
     /**
      * @brief saturating_sub - Saturating integer subtraction
@@ -1067,11 +1150,33 @@ template<integer_tag Tag> class integer final
     }
 
     /**
-     * @brief saturating_sub - Saturating integer subtraction
+     * @brief saturating_sub_signed - Saturating integer subtraction
      * @return self - rhs, instead of overflowing will return a saturated value.
      */
-    [[nodiscard]] constexpr integer<Tag> saturating_sub(const integer<sign_conversion> rhs)
-        const noexcept = delete ("TODO std::sub_sat requires both args are the same type");
+    [[nodiscard]] constexpr integer
+    saturating_sub_signed(const signed_t rhs) const noexcept
+        requires(tag::is_unsigned)
+    {
+        if (rhs.is_negative())
+        {
+            return saturating_add(rhs.unsigned_abs());
+        }
+        else
+        {
+            return saturating_sub(rhs.cast_unsigned());
+        }
+    }
+
+    /**
+     * @brief saturating_sub_unsigned - Saturating integer subtraction
+     * @return self - rhs, instead of overflowing will return a saturated value.
+     */
+    [[nodiscard]] constexpr integer
+    saturating_sub_unsigned(const unsigned_t rhs) const noexcept
+        requires(tag::is_signed)
+    {
+        return checked_sub_unsigned(rhs).value_or(MIN());
+    }
 
     /**
      * @brief saturating_mul - Saturating integer multiplication
@@ -1231,13 +1336,25 @@ template<integer_tag Tag> class integer final
     }
 
     /**
-     * @brief strict_add - Strict integer addition
+     * @brief strict_add_signed - Strict integer addition
      * @return self + rhs, will panic on any overflow, underflow, or any other error that occured.
      */
     [[nodiscard]] constexpr integer
-    strict_add(const integer<sign_conversion> rhs) const noexcept
+    strict_add_signed(const signed_t rhs) const noexcept
+        requires(tag::is_unsigned)
     {
-        return to_strict(overflowing_add(rhs), panic_type::add);
+        return to_strict(overflowing_add_signed(rhs), panic_type::add);
+    }
+
+    /**
+     * @brief strict_add_unsigned - Strict integer addition
+     * @return self + rhs, will panic on any overflow, underflow, or any other error that occured.
+     */
+    [[nodiscard]] constexpr integer
+    strict_add_unsigned(const unsigned_t rhs) const noexcept
+        requires(tag::is_signed)
+    {
+        return to_strict(overflowing_add_unsigned(rhs), panic_type::add);
     }
 
     /**
@@ -1251,13 +1368,25 @@ template<integer_tag Tag> class integer final
     }
 
     /**
-     * @brief strict_sub - Strict integer subtraction
+     * @brief strict_sub_signed - Strict integer subtraction
      * @return self - rhs, will panic on any overflow, underflow, or any other error that occured.
      */
     [[nodiscard]] constexpr integer
-    strict_sub(const integer<sign_conversion> rhs) const noexcept
+    strict_sub_signed(const signed_t rhs) const noexcept
+        requires(tag::is_unsigned)
     {
-        return to_strict(overflowing_sub(rhs), panic_type::sub);
+        return to_strict(overflowing_sub_signed(rhs), panic_type::sub);
+    }
+
+    /**
+     * @brief strict_sub_unsigned - Strict integer subtraction
+     * @return self - rhs, will panic on any overflow, underflow, or any other error that occured.
+     */
+    [[nodiscard]] constexpr integer
+    strict_sub_unsigned(const unsigned_t rhs) const noexcept
+        requires(tag::is_signed)
+    {
+        return to_strict(overflowing_sub_unsigned(rhs), panic_type::sub);
     }
 
     /**
@@ -1420,19 +1549,33 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_add(const integer<Tag> rhs) const noexcept
     {
-        integer_type result;
+        value_type result{};
         const bool overflow = __builtin_add_overflow(value_, rhs.value_, &result);
         return {unchecked_create(result), overflow};
     }
 
     /**
-     * @brief overflowing_add - Overflowing addition
+     * @brief overflowing_add_signed - Overflowing addition
      * @return self + rhs, If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_add(const integer<sign_conversion> rhs) const noexcept
+    overflowing_add_signed(const signed_t rhs) const noexcept
+        requires(tag::is_unsigned)
     {
-        integer_type result;
+        value_type result{};
+        const bool overflow = __builtin_add_overflow(value_, rhs.value_, &result);
+        return {unchecked_create(result), overflow};
+    }
+
+    /**
+     * @brief overflowing_add_unsigned - Overflowing addition
+     * @return self + rhs, If an overflow would occurred the wrapped value is returned.
+     */
+    [[nodiscard]] constexpr overflow_result<integer>
+    overflowing_add_unsigned(const unsigned_t rhs) const noexcept
+        requires(tag::is_signed)
+    {
+        value_type result{};
         const bool overflow = __builtin_add_overflow(value_, rhs.value_, &result);
         return {unchecked_create(result), overflow};
     }
@@ -1444,19 +1587,33 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_sub(const integer<Tag> rhs) const noexcept
     {
-        integer_type result;
+        value_type result{};
         const bool overflow = __builtin_sub_overflow(value_, rhs.value_, &result);
         return {unchecked_create(result), overflow};
     }
 
     /**
-     * @brief overflowing_sub - Overflowing subtraction
+     * @brief overflowing_sub_signed - Overflowing subtraction
      * @return self - rhs, If an overflow would occurred the wrapped value is returned.
      */
     [[nodiscard]] constexpr overflow_result<integer>
-    overflowing_sub(const integer<sign_conversion> rhs) const noexcept
+    overflowing_sub_signed(const signed_t rhs) const noexcept
+        requires(tag::is_unsigned)
     {
-        integer_type result;
+        value_type result{};
+        const bool overflow = __builtin_sub_overflow(value_, rhs.value_, &result);
+        return {unchecked_create(result), overflow};
+    }
+
+    /**
+     * @brief overflowing_sub_unsigned - Overflowing subtraction
+     * @return self - rhs, If an overflow would occurred the wrapped value is returned.
+     */
+    [[nodiscard]] constexpr overflow_result<integer>
+    overflowing_sub_unsigned(const unsigned_t rhs) const noexcept
+        requires(tag::is_signed)
+    {
+        value_type result{};
         const bool overflow = __builtin_sub_overflow(value_, rhs.value_, &result);
         return {unchecked_create(result), overflow};
     }
@@ -1468,7 +1625,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_mul(const integer<Tag> rhs) const noexcept
     {
-        integer_type result;
+        value_type result{};
         const bool overflow = __builtin_mul_overflow(value_, rhs.value_, &result);
         return {unchecked_create(result), overflow};
     }
@@ -1776,13 +1933,25 @@ template<integer_tag Tag> class integer final
     }
 
     /**
-     * @brief wrapping_add - Wrapping (modular) addition
+     * @brief wrapping_add_signed - Wrapping (modular) addition
      * @return self + rhs, wrapping around at the boundary of the type.
      */
     [[nodiscard]] constexpr integer
-    wrapping_add(const integer<sign_conversion> rhs) const noexcept
+    wrapping_add_signed(const signed_t rhs) const noexcept
+        requires(tag::is_unsigned)
     {
-        return to_wrapping(overflowing_add(rhs));
+        return to_wrapping(overflowing_add_signed(rhs));
+    }
+
+    /**
+     * @brief wrapping_add_unsigned - Wrapping (modular) addition
+     * @return self + rhs, wrapping around at the boundary of the type.
+     */
+    [[nodiscard]] constexpr integer
+    wrapping_add_unsigned(const unsigned_t rhs) const noexcept
+        requires(tag::is_signed)
+    {
+        return to_wrapping(overflowing_add_unsigned(rhs));
     }
 
     /**
@@ -1796,13 +1965,25 @@ template<integer_tag Tag> class integer final
     }
 
     /**
-     * @brief wrapping_sub - Wrapping (modular) subtraction
+     * @brief wrapping_sub_signed - Wrapping (modular) subtraction
      * @return self - rhs, wrapping around at the boundary of the type.
      */
     [[nodiscard]] constexpr integer
-    wrapping_sub(const integer<sign_conversion> rhs) const noexcept
+    wrapping_sub_signed(const signed_t rhs) const noexcept
+        requires(tag::is_unsigned)
     {
-        return to_wrapping(overflowing_sub(rhs));
+        return to_wrapping(overflowing_sub_signed(rhs));
+    }
+
+    /**
+     * @brief wrapping_sub_unsigned - Wrapping (modular) subtraction
+     * @return self - rhs, wrapping around at the boundary of the type.
+     */
+    [[nodiscard]] constexpr integer
+    wrapping_sub_unsigned(const unsigned_t rhs) const noexcept
+        requires(tag::is_signed)
+    {
+        return to_wrapping(overflowing_sub_unsigned(rhs));
     }
 
     /**

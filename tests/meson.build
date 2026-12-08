@@ -174,6 +174,7 @@ sources = files(
   'src/utils.cxx',
 
   # BASE
+  'src/base/divmod.cxx',
   'src/base/from_string.cxx',
   'src/base/fuse.cxx',
   'src/base/random.cxx',
@@ -181,7 +182,6 @@ sources = files(
   'src/base/static_map.cxx',
   'src/base/string_random.cxx',
   'src/base/types.cxx',
-  'src/base/utils.cxx',
 
   # Stopwatch
   'src/base/stopwatch/deadline.cxx',

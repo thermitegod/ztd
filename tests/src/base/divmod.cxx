@@ -15,16 +15,12 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <string>
-#include <system_error>
-
 #include <cstddef>
 #include <cstdint>
 
 #include <doctest/doctest.h>
 
-#include "ztd/detail/types.hxx"
-#include "ztd/detail/utils.hxx"
+#include "ztd/detail/divmod.hxx"
 
 TEST_SUITE("ztd::divmod")
 {
@@ -37,13 +33,11 @@ TEST_SUITE("ztd::divmod")
                        std::int64_t,
                        std::ptrdiff_t)
     {
-        using type = TestType;
+        TestType numerator = 0;
+        TestType denominator = 0;
 
-        type numerator = 0;
-        type denominator = 0;
-
-        type quotient = 0;
-        type remainder = 0;
+        TestType quotient = 0;
+        TestType remainder = 0;
 
         SUBCASE("1")
         {
@@ -104,13 +98,11 @@ TEST_SUITE("ztd::divmod")
                        std::uint64_t,
                        std::size_t)
     {
-        using type = TestType;
+        TestType numerator = 0;
+        TestType denominator = 0;
 
-        type numerator = 0;
-        type denominator = 0;
-
-        type quotient = 0;
-        type remainder = 0;
+        TestType quotient = 0;
+        TestType remainder = 0;
 
         SUBCASE("1")
         {
@@ -135,13 +127,19 @@ TEST_SUITE("ztd::divmod")
         CHECK(remainder == r);
     }
 
-    TEST_CASE_TEMPLATE("divmod floating ", type, std::float_t, std::double_t)
+    TEST_CASE_TEMPLATE("divmod floating ",
+                       TestType,
+                       //
+                       float,
+                       double,
+                       std::float_t,
+                       std::double_t)
     {
-        type numerator = 0.0;
-        type denominator = 0.0;
+        TestType numerator = 0.0;
+        TestType denominator = 0.0;
 
-        type quotient = 0.0;
-        type remainder = 0.0;
+        TestType quotient = 0.0;
+        TestType remainder = 0.0;
 
         SUBCASE("1")
         {

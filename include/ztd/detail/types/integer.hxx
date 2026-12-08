@@ -806,113 +806,75 @@ template<integer_tag Tag> class integer final
      * @brief checked_abs - Checked absolute value
      * @return self.abs(), or std::nullopt if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
+    [[nodiscard]] constexpr std::optional<integer>
     checked_abs() const noexcept
         requires(tag::is_signed)
     {
-        auto [result, overflow] = overflowing_abs();
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_abs());
     }
 
     /**
      * @brief checked_add - Checked integer addition
      * @return self + rhs, or std::nullopt if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    checked_add(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_add(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_add(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_add(rhs));
     }
 
     /**
      * @brief checked_add - Checked integer addition
      * @return self + rhs, or std::nullopt if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
+    [[nodiscard]] constexpr std::optional<integer>
     checked_add(const integer<sign_conversion> rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_add(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_add(rhs));
     }
 
     /**
      * @brief checked_sub - Checked integer subtraction
      * @return self - rhs, or std::nullopt if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    checked_sub(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_sub(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_sub(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_sub(rhs));
     }
 
     /**
      * @brief checked_sub - Checked integer subtraction
      * @return self - rhs, or std::nullopt if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
+    [[nodiscard]] constexpr std::optional<integer>
     checked_sub(const integer<sign_conversion> rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_sub(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_sub(rhs));
     }
 
     /**
      * @brief checked_mul - Checked integer multiplication
      * @return self * rhs, or std::nullopt if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    checked_mul(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_mul(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_mul(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_mul(rhs));
     }
 
     /**
      * @brief checked_div - Checked integer division
      * @return self / rhs, or std::nullopt if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    checked_div(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_div(const integer rhs) const noexcept
     {
         if (rhs == 0)
         {
-            // Have to have this check because overflowing_div
-            // will panic on division by zero.
             return std::nullopt;
         }
-
-        auto [result, overflow] = overflowing_div(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_div(rhs));
     }
 
     /**
@@ -922,22 +884,14 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded towards zero, or std::nullopt if a overflow,
      * underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    checked_div_down(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_div_down(const integer rhs) const noexcept
     {
         if (rhs == 0)
         {
-            // Have to have this check because overflowing_div
-            // will panic on division by zero.
             return std::nullopt;
         }
-
-        auto [result, overflow] = overflowing_div_down(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_div_down(rhs));
     }
 
     /**
@@ -945,22 +899,14 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded away from zero, or std::nullopt if a
      * overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    checked_div_up(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_div_up(const integer rhs) const noexcept
     {
         if (rhs == 0)
         {
-            // Have to have this check because overflowing_div
-            // will panic on division by zero.
             return std::nullopt;
         }
-
-        auto [result, overflow] = overflowing_div_up(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_div_up(rhs));
     }
 
     /**
@@ -968,22 +914,14 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded towards negative infinity, or std::nullopt
      * if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    checked_div_floor(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_div_floor(const integer rhs) const noexcept
     {
         if (rhs == 0)
         {
-            // Have to have this check because overflowing_div
-            // will panic on division by zero.
             return std::nullopt;
         }
-
-        auto [result, overflow] = overflowing_div_floor(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_div_floor(rhs));
     }
 
     /**
@@ -991,22 +929,14 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded towards positive infinity, or std::nullopt
      * if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    checked_div_ceil(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_div_ceil(const integer rhs) const noexcept
     {
         if (rhs == 0)
         {
-            // Have to have this check because overflowing_div
-            // will panic on division by zero.
             return std::nullopt;
         }
-
-        auto [result, overflow] = overflowing_div_ceil(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_div_ceil(rhs));
     }
 
     /**
@@ -1015,126 +945,82 @@ template<integer_tag Tag> class integer final
      * when rhs > 0 and toward positive infinity when rhs < 0, or std::nullopt
      * if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    checked_div_euclid(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_div_euclid(const integer rhs) const noexcept
     {
         if (rhs == 0)
         {
-            // Have to have this check because overflowing_div_euclid
-            // will panic on division by zero.
             return std::nullopt;
         }
-
-        auto [result, overflow] = overflowing_div_euclid(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_div_euclid(rhs));
     }
 
     /**
      * @brief checked_rem - Checked integer remainder
      * @return self % rhs, or std::nullopt if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    checked_rem(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_rem(const integer rhs) const noexcept
     {
         if (rhs == 0)
         {
-            // Have to have this check because overflowing_rem
-            // will panic on division by zero.
             return std::nullopt;
         }
-
-        auto [result, overflow] = overflowing_rem(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_rem(rhs));
     }
 
     /**
      * @brief checked_rem_euclid - Checked euclidean remainder
      * @return self % rhs, or std::nullopt if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
-    checked_rem_euclid(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_rem_euclid(const integer rhs) const noexcept
     {
         if (rhs == 0)
         {
-            // Have to have this check because overflowing_rem_euclid
-            // will panic on division by zero.
             return std::nullopt;
         }
-
-        auto [result, overflow] = overflowing_rem_euclid(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_rem_euclid(rhs));
     }
 
     /**
      * @brief checked_neg - Checked integer negation
      * @return -self, or std::nullopt if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
+    [[nodiscard]] constexpr std::optional<integer>
     checked_neg() const noexcept
     {
-        auto [result, overflow] = overflowing_neg();
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_neg());
     }
 
     /**
      * @brief checked_pow - Checked integer exponentiation.
      * @return self.pow(exp), or std::nullopt if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
+    [[nodiscard]] constexpr std::optional<integer>
     checked_pow(const integer<detail::u32> exp) const noexcept
     {
-        auto [result, overflow] = overflowing_pow(exp);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_pow(exp));
     }
 
     /**
      * @brief checked_shl - Checked shift left.
      * @return self << rhs, or std::nullopt if rhs is larger than or equal to the number of bits in self.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
+    [[nodiscard]] constexpr std::optional<integer>
     checked_shl(const integer<detail::u32> rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_shl(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_shl(rhs));
     }
 
     /**
      * @brief checked_shr - Checked shift right.
      * @return self >> rhs, or std::nullopt if rhs is larger than or equal to the number of bits in self.
      */
-    [[nodiscard]] constexpr std::optional<integer<Tag>>
+    [[nodiscard]] constexpr std::optional<integer>
     checked_shr(const integer<detail::u32> rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_shr(rhs);
-        if (overflow)
-        {
-            return std::nullopt;
-        }
-        return result;
+        return to_checked(overflowing_shr(rhs));
     }
 
     /**
@@ -1327,85 +1213,71 @@ template<integer_tag Tag> class integer final
      * @brief strict_abs - Strict absolute value
      * @return self.abs(), will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     strict_abs() const noexcept
         requires(tag::is_signed)
     {
-        auto x = checked_abs();
-        panic_if(!x, panic_type::neg);
-        return *x;
+        return to_strict(overflowing_abs(), panic_type::neg);
     }
 
     /**
      * @brief strict_add - Strict integer addition
      * @return self + rhs, will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    strict_add(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    strict_add(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_add(rhs);
-        panic_if(overflow, panic_type::add);
-        return result;
+        return to_strict(overflowing_add(rhs), panic_type::add);
     }
 
     /**
      * @brief strict_add - Strict integer addition
      * @return self + rhs, will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     strict_add(const integer<sign_conversion> rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_add(rhs);
-        panic_if(overflow, panic_type::add);
-        return result;
+        return to_strict(overflowing_add(rhs), panic_type::add);
     }
 
     /**
      * @brief strict_sub - Strict integer subtraction
      * @return self - rhs, will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    strict_sub(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    strict_sub(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_sub(rhs);
-        panic_if(overflow, panic_type::sub);
-        return result;
+        return to_strict(overflowing_sub(rhs), panic_type::sub);
     }
 
     /**
      * @brief strict_sub - Strict integer subtraction
      * @return self - rhs, will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     strict_sub(const integer<sign_conversion> rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_sub(rhs);
-        panic_if(overflow, panic_type::sub);
-        return result;
+        return to_strict(overflowing_sub(rhs), panic_type::sub);
     }
 
     /**
      * @brief strict_mul - Strict integer multiplication
      * @return self * rhs, will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    strict_mul(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    strict_mul(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_mul(rhs);
-        panic_if(overflow, panic_type::mul);
-        return result;
+        return to_strict(overflowing_mul(rhs), panic_type::mul);
     }
 
     /**
      * @brief strict_div - Strict integer division
      * @return self / rhs, will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    strict_div(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    strict_div(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_div(rhs);
-        panic_if(overflow, panic_type::div);
-        return result;
+        return to_strict(overflowing_div(rhs), panic_type::div);
     }
 
     /**
@@ -1415,12 +1287,10 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded towards zero. Will panic on any overflow,
      * underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    strict_div_down(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    strict_div_down(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_div_down(rhs);
-        panic_if(overflow, panic_type::div);
-        return result;
+        return to_strict(overflowing_div_down(rhs), panic_type::div);
     }
 
     /**
@@ -1428,12 +1298,10 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded away from zero. Will panic on any
      * overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    strict_div_up(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    strict_div_up(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_div_up(rhs);
-        panic_if(overflow, panic_type::div);
-        return result;
+        return to_strict(overflowing_div_up(rhs), panic_type::div);
     }
 
     /**
@@ -1441,12 +1309,10 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded towards negative infinity. Will panic on
      * any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    strict_div_floor(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    strict_div_floor(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_div_floor(rhs);
-        panic_if(overflow, panic_type::div);
-        return result;
+        return to_strict(overflowing_div_floor(rhs), panic_type::div);
     }
 
     /**
@@ -1454,12 +1320,10 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, rounded towards positive infinity. Will panic on
      * any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    strict_div_ceil(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    strict_div_ceil(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_div_ceil(rhs);
-        panic_if(overflow, panic_type::div);
-        return result;
+        return to_strict(overflowing_div_ceil(rhs), panic_type::div);
     }
 
     /**
@@ -1468,84 +1332,70 @@ template<integer_tag Tag> class integer final
      * when rhs > 0 and toward positive infinity when rhs < 0. Will panic on
      * any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    strict_div_euclid(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    strict_div_euclid(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_div_euclid(rhs);
-        panic_if(overflow, panic_type::div);
-        return result;
+        return to_strict(overflowing_div_euclid(rhs), panic_type::div);
     }
 
     /**
      * @brief strict_rem - Strict integer remainder
      * @return self % rhs, will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    strict_rem(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    strict_rem(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_rem(rhs);
-        panic_if(overflow, panic_type::rem);
-        return result;
+        return to_strict(overflowing_rem(rhs), panic_type::rem);
     }
 
     /**
      * @brief strict_rem_euclid - Strict euclidean remainder
      * @return self % rhs, will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    strict_rem_euclid(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    strict_rem_euclid(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_rem_euclid(rhs);
-        panic_if(overflow, panic_type::rem);
-        return result;
+        return to_strict(overflowing_rem_euclid(rhs), panic_type::rem);
     }
 
     /**
      * @brief strict_neg - Strict integer negation
      * @return -self, will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     strict_neg() const noexcept
     {
-        auto [result, overflow] = overflowing_neg();
-        panic_if(overflow, panic_type::neg);
-        return result;
+        return to_strict(overflowing_neg(), panic_type::neg);
     }
 
     /**
      * @brief strict_pow - Strict integer exponentiation.
      * @return self.pow(exp), will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     strict_pow(const integer<detail::u32> exp) const noexcept
     {
-        auto [result, overflow] = overflowing_pow(exp);
-        panic_if(overflow, panic_type::mul);
-        return result;
+        return to_strict(overflowing_pow(exp), panic_type::mul);
     }
 
     /**
      * @brief strict_shl - Strict integer shift left.
      * @return self << rhs, will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     strict_shl(const integer<detail::u32> rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_shl(rhs);
-        panic_if(overflow, panic_type::shl);
-        return result;
+        return to_strict(overflowing_shl(rhs), panic_type::shl);
     }
 
     /**
      * @brief strict_shr - Strict integer shift right.
      * @return self >> rhs, will panic on any overflow, underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     strict_shr(const integer<detail::u32> rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_shr(rhs);
-        panic_if(overflow, panic_type::shr);
-        return result;
+        return to_strict(overflowing_shr(rhs), panic_type::shr);
     }
 
     /**
@@ -1908,78 +1758,71 @@ template<integer_tag Tag> class integer final
      * @brief wrapping_abs - Wrapping (modular) absolute value
      * @return self.abs(), wrapping around at the boundary of the type.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     wrapping_abs() const noexcept
         requires(tag::is_signed)
     {
-        auto [result, _] = overflowing_abs();
-        return result;
+        return to_wrapping(overflowing_abs());
     }
 
     /**
      * @brief wrapping_add - Wrapping (modular) addition
      * @return self + rhs, wrapping around at the boundary of the type.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    wrapping_add(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    wrapping_add(const integer rhs) const noexcept
     {
-        auto [result, _] = overflowing_add(rhs);
-        return result;
+        return to_wrapping(overflowing_add(rhs));
     }
 
     /**
      * @brief wrapping_add - Wrapping (modular) addition
      * @return self + rhs, wrapping around at the boundary of the type.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     wrapping_add(const integer<sign_conversion> rhs) const noexcept
     {
-        auto [result, _] = overflowing_add(rhs);
-        return result;
+        return to_wrapping(overflowing_add(rhs));
     }
 
     /**
      * @brief wrapping_sub - Wrapping (modular) subtraction
      * @return self - rhs, wrapping around at the boundary of the type.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    wrapping_sub(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    wrapping_sub(const integer rhs) const noexcept
     {
-        auto [result, _] = overflowing_sub(rhs);
-        return result;
+        return to_wrapping(overflowing_sub(rhs));
     }
 
     /**
      * @brief wrapping_sub - Wrapping (modular) subtraction
      * @return self - rhs, wrapping around at the boundary of the type.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     wrapping_sub(const integer<sign_conversion> rhs) const noexcept
     {
-        auto [result, _] = overflowing_sub(rhs);
-        return result;
+        return to_wrapping(overflowing_sub(rhs));
     }
 
     /**
      * @brief wrapping_mul - Wrapping (modular) multiplication
      * @return self * rhs, wrapping around at the boundary of the type.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    wrapping_mul(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    wrapping_mul(const integer rhs) const noexcept
     {
-        auto [result, _] = overflowing_mul(rhs);
-        return result;
+        return to_wrapping(overflowing_mul(rhs));
     }
 
     /**
      * @brief wrapping_div - Wrapping (modular) division
      * @return self / rhs, wrapping around at the boundary of the type.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    wrapping_div(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    wrapping_div(const integer rhs) const noexcept
     {
-        auto [result, _] = overflowing_div(rhs);
-        return result;
+        return to_wrapping(overflowing_div(rhs));
     }
 
     /**
@@ -1988,44 +1831,40 @@ template<integer_tag Tag> class integer final
      * set the rounding mode.
      * @return self / rhs, rounded towards zero.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    wrapping_div_down(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    wrapping_div_down(const integer rhs) const noexcept
     {
-        auto [result, _] = overflowing_div_down(rhs);
-        return result;
+        return to_wrapping(overflowing_div_down(rhs));
     }
 
     /**
      * @brief wrapping_div_up - Wrapping (modular) division
      * @return self / rhs, rounded away from zero.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    wrapping_div_up(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    wrapping_div_up(const integer rhs) const noexcept
     {
-        auto [result, _] = overflowing_div_up(rhs);
-        return result;
+        return to_wrapping(overflowing_div_up(rhs));
     }
 
     /**
      * @brief wrapping_div_floor - Wrapping (modular) division
      * @return self / rhs, rounded towards negative infinity.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    wrapping_div_floor(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    wrapping_div_floor(const integer rhs) const noexcept
     {
-        auto [result, _] = overflowing_div_floor(rhs);
-        return result;
+        return to_wrapping(overflowing_div_floor(rhs));
     }
 
     /**
      * @brief wrapping_div_ceil - Wrapping (modular) division
      * @return self / rhs, rounded towards positive infinity.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    wrapping_div_ceil(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    wrapping_div_ceil(const integer rhs) const noexcept
     {
-        auto [result, _] = overflowing_div_ceil(rhs);
-        return result;
+        return to_wrapping(overflowing_div_ceil(rhs));
     }
 
     /**
@@ -2033,77 +1872,70 @@ template<integer_tag Tag> class integer final
      * @return self / rhs, euclidean: rounds toward negative infinity
      * when rhs > 0 and toward positive infinity when rhs < 0.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    wrapping_div_euclid(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    wrapping_div_euclid(const integer rhs) const noexcept
     {
-        auto [result, _] = overflowing_div_euclid(rhs);
-        return result;
+        return to_wrapping(overflowing_div_euclid(rhs));
     }
 
     /**
      * @brief wrapping_rem - Wrapping (modular) remainder
      * @return self % rhs, wrapping around at the boundary of the type.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    wrapping_rem(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    wrapping_rem(const integer rhs) const noexcept
     {
-        auto [result, _] = overflowing_rem(rhs);
-        return result;
+        return to_wrapping(overflowing_rem(rhs));
     }
 
     /**
      * @brief wrapping_rem_euclid - Wrapping euclidean remainder
      * @return self % rhs, wrapping around at the boundary of the type.
      */
-    [[nodiscard]] constexpr integer<Tag>
-    wrapping_rem_euclid(const integer<Tag> rhs) const noexcept
+    [[nodiscard]] constexpr integer
+    wrapping_rem_euclid(const integer rhs) const noexcept
     {
-        auto [result, _] = overflowing_rem_euclid(rhs);
-        return result;
+        return to_wrapping(overflowing_rem_euclid(rhs));
     }
 
     /**
      * @brief wrapping_neg - Wrapping (modular) negation
      * @return -self, wrapping around at the boundary of the type.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     wrapping_neg() const noexcept
     {
-        auto [result, _] = overflowing_neg();
-        return result;
+        return to_wrapping(overflowing_neg());
     }
 
     /**
      * @brief wrapping_pow - Wrapping (modular) exponentiation.
      * @return self.pow(exp), If an overflow would occurred the wrapped value is returned.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     wrapping_pow(const integer<detail::u32> exp) const noexcept
     {
-        auto [result, _] = overflowing_pow(exp);
-        return result;
+        return to_wrapping(overflowing_pow(exp));
     }
 
     /**
      * @brief wrapping_shl - Wrapping integer shift left.
      * @return self << rhs, If an overflow would occurred the wrapped value is returned.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     wrapping_shl(const integer<detail::u32> rhs) const noexcept
     {
-        auto [result, _] = overflowing_shl(rhs);
-        return result;
+        return to_wrapping(overflowing_shl(rhs));
     }
 
     /**
      * @brief wrapping_shr - Wrapping integer shift right.
      * @return self >> rhs, If an overflow would occurred the wrapped value is returned.
      */
-    [[nodiscard]] constexpr integer<Tag>
+    [[nodiscard]] constexpr integer
     wrapping_shr(const integer<detail::u32> rhs) const noexcept
     {
-        auto [result, _] = overflowing_shr(rhs);
-        return result;
+        return to_wrapping(overflowing_shr(rhs));
     }
 
     /**
@@ -2862,6 +2694,29 @@ template<integer_tag Tag> class integer final
             panic_if(!std::in_range<value_type>(rhs), panic_type::convert);
         }
         return static_cast<value_type>(rhs);
+    }
+
+    [[nodiscard]] static constexpr std::optional<integer>
+    to_checked(const overflow_result<integer> r) noexcept
+    {
+        if (r.overflow)
+        {
+            return std::nullopt;
+        }
+        return r.value;
+    }
+
+    [[nodiscard]] static constexpr integer
+    to_strict(const overflow_result<integer> r, const panic_type t) noexcept
+    {
+        panic_if(r.overflow, t);
+        return r.value;
+    }
+
+    [[nodiscard]] static constexpr integer
+    to_wrapping(const overflow_result<integer> r) noexcept
+    {
+        return r.value;
     }
 
     template<detail::is_integer T>

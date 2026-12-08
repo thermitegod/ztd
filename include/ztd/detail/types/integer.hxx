@@ -2665,6 +2665,41 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief overflowing_next_multiple_of
+     * @return the smallest value greater than or equal to self that is
+     * a multiple of rhs, If an overflow would occur the wrapped value is returned.
+     */
+    [[nodiscard]] constexpr overflow_result<integer>
+    overflowing_next_multiple_of(const integer rhs) const noexcept
+    {
+        panic_if(rhs == 0, panic_type::rem_zero);
+
+        if constexpr (tag::is_signed)
+        {
+            if (rhs == -1)
+            {
+                return {*this, false};
+            }
+        }
+
+        const auto r = unchecked_create(value_ % rhs.value_);
+        if (r == 0)
+        {
+            return {*this, false};
+        }
+
+        if constexpr (tag::is_signed)
+        {
+            if (r.is_positive() != rhs.is_positive())
+            {
+                return {unchecked_create(value_ - r.value_), false};
+            }
+        }
+
+        return overflowing_add(unchecked_create(rhs.value_ - r.value_));
+    }
+
+    /**
      * @brief next_multiple_of
      * @return the smallest value greater than or equal to self that is
      * a multiple of rhs.
@@ -2672,21 +2707,15 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<Tag>
     next_multiple_of(const integer<Tag> rhs) const noexcept
     {
-        ztd::panic_if(rhs == 0, "argument of next multiple cannot be zero");
-
-        auto x = checked_next_multiple_of(rhs);
-        if (!x)
+        const auto result = overflowing_next_multiple_of(rhs);
+        if constexpr (is_strict_math)
         {
-            if constexpr (is_strict_math)
-            {
-                ztd::panic("next multiple overflow");
-            }
-            else
-            {
-                return unchecked_create(0);
-            }
+            return to_strict(result, panic_type::add);
         }
-        return *x;
+        else
+        {
+            return to_wrapping(result);
+        }
     }
 
     /**
@@ -2702,26 +2731,7 @@ template<integer_tag Tag> class integer final
         {
             return std::nullopt;
         }
-
-        if (*this == 0)
-        {
-            return unchecked_create(0);
-        }
-
-        if constexpr (detail::is_signed_integer<integer_type>)
-        {
-            if (signum() != rhs.signum())
-            {
-                return unchecked_create(0);
-            }
-        }
-
-        auto q = checked_div_ceil(rhs);
-        if (!q)
-        {
-            return std::nullopt;
-        }
-        return (*q).checked_mul(rhs);
+        return to_checked(overflowing_next_multiple_of(rhs));
     }
 
     /**

@@ -123,7 +123,7 @@ TEST_SUITE("signed integer<T>")
         {
             x = Integer::unchecked_create(100);
             y = Integer::unchecked_create(-80);
-            z = Integer::unchecked_create(20).cast_unsigned();
+            z = Integer::unchecked_create(180).cast_unsigned();
 
             CHECK(x.abs_diff(y) == z);
         }
@@ -1171,310 +1171,38 @@ TEST_SUITE("signed integer<T>")
         }
     }
 
-    TEST_CASE_TEMPLATE("next_multiple_of ",
+    TEST_CASE_TEMPLATE("next_multiple_of",
                        TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+                       ztd::i8,
+                       ztd::i16,
+                       ztd::i32,
+                       ztd::i64,
+                       ztd::isize)
     {
         using Integer = TestType;
-        using type = Integer::integer_type;
 
-        auto x0 = Integer(type(0));
-        auto x1 = Integer(type(1));
-        auto x2 = Integer(type(2));
-        auto x3 = Integer(type(3));
-        auto x4 = Integer(type(4));
-        auto x5 = Integer(type(5));
-        auto x6 = Integer(type(6));
-        auto x7 = Integer(type(7));
-        auto x8 = Integer(type(8));
-        auto x9 = Integer(type(9));
-        auto x10 = Integer(type(10));
-
-        SUBCASE("basic")
-        {
-            auto x = Integer(type(4));
-            auto y = Integer(type(20));
-
-            const auto result1 = x.next_multiple_of(y);
-            CHECK(result1 == Integer(type(20)));
-
-            const auto result2 = x.next_multiple_of(-y);
-            CHECK(result2 == Integer(type(0)));
-
-            const auto result3 = (-x).next_multiple_of(y);
-            CHECK(result3 == Integer(type(0)));
-
-            const auto result4 = (-x).next_multiple_of(-y);
-            CHECK(result4 == Integer(type(-20)));
-        }
-
-        SUBCASE("positive")
-        {
-            SUBCASE("1")
-            {
-                auto z = Integer(type(1));
-
-                CHECK(x0.next_multiple_of(z) == 0);
-                CHECK(x1.next_multiple_of(z) == 1);
-                CHECK(x2.next_multiple_of(z) == 2);
-                CHECK(x3.next_multiple_of(z) == 3);
-                CHECK(x4.next_multiple_of(z) == 4);
-                CHECK(x5.next_multiple_of(z) == 5);
-                CHECK(x6.next_multiple_of(z) == 6);
-                CHECK(x7.next_multiple_of(z) == 7);
-                CHECK(x8.next_multiple_of(z) == 8);
-                CHECK(x9.next_multiple_of(z) == 9);
-                CHECK(x10.next_multiple_of(z) == 10);
-            }
-
-            SUBCASE("2")
-            {
-                auto z = Integer(type(2));
-
-                CHECK(x0.next_multiple_of(z) == 0);
-                CHECK(x1.next_multiple_of(z) == 2);
-                CHECK(x2.next_multiple_of(z) == 2);
-                CHECK(x3.next_multiple_of(z) == 4);
-                CHECK(x4.next_multiple_of(z) == 4);
-                CHECK(x5.next_multiple_of(z) == 6);
-                CHECK(x6.next_multiple_of(z) == 6);
-                CHECK(x7.next_multiple_of(z) == 8);
-                CHECK(x8.next_multiple_of(z) == 8);
-                CHECK(x9.next_multiple_of(z) == 10);
-                CHECK(x10.next_multiple_of(z) == 10);
-            }
-
-            SUBCASE("3")
-            {
-                auto z = Integer(type(3));
-
-                CHECK(x0.next_multiple_of(z) == 0);
-                CHECK(x1.next_multiple_of(z) == 3);
-                CHECK(x2.next_multiple_of(z) == 3);
-                CHECK(x3.next_multiple_of(z) == 3);
-                CHECK(x4.next_multiple_of(z) == 6);
-                CHECK(x5.next_multiple_of(z) == 6);
-                CHECK(x6.next_multiple_of(z) == 6);
-                CHECK(x7.next_multiple_of(z) == 9);
-                CHECK(x8.next_multiple_of(z) == 9);
-                CHECK(x9.next_multiple_of(z) == 9);
-                CHECK(x10.next_multiple_of(z) == 12);
-            }
-        }
-
-        SUBCASE("negative")
-        {
-            SUBCASE("1")
-            {
-                auto z = Integer(type(-1));
-
-                CHECK((-x0).next_multiple_of(z) == 0);
-                CHECK((-x1).next_multiple_of(z) == -1);
-                CHECK((-x2).next_multiple_of(z) == -2);
-                CHECK((-x3).next_multiple_of(z) == -3);
-                CHECK((-x4).next_multiple_of(z) == -4);
-                CHECK((-x5).next_multiple_of(z) == -5);
-                CHECK((-x6).next_multiple_of(z) == -6);
-                CHECK((-x7).next_multiple_of(z) == -7);
-                CHECK((-x8).next_multiple_of(z) == -8);
-                CHECK((-x9).next_multiple_of(z) == -9);
-                CHECK((-x10).next_multiple_of(z) == -10);
-            }
-
-            SUBCASE("2")
-            {
-                auto z = Integer(type(-2));
-
-                CHECK((-x0).next_multiple_of(z) == 0);
-                CHECK((-x1).next_multiple_of(z) == -2);
-                CHECK((-x2).next_multiple_of(z) == -2);
-                CHECK((-x3).next_multiple_of(z) == -4);
-                CHECK((-x4).next_multiple_of(z) == -4);
-                CHECK((-x5).next_multiple_of(z) == -6);
-                CHECK((-x6).next_multiple_of(z) == -6);
-                CHECK((-x7).next_multiple_of(z) == -8);
-                CHECK((-x8).next_multiple_of(z) == -8);
-                CHECK((-x9).next_multiple_of(z) == -10);
-                CHECK((-x10).next_multiple_of(z) == -10);
-            }
-
-            SUBCASE("3")
-            {
-                auto z = Integer(type(-3));
-
-                CHECK((-x0).next_multiple_of(z) == 0);
-                CHECK((-x1).next_multiple_of(z) == -3);
-                CHECK((-x2).next_multiple_of(z) == -3);
-                CHECK((-x3).next_multiple_of(z) == -3);
-                CHECK((-x4).next_multiple_of(z) == -6);
-                CHECK((-x5).next_multiple_of(z) == -6);
-                CHECK((-x6).next_multiple_of(z) == -6);
-                CHECK((-x7).next_multiple_of(z) == -9);
-                CHECK((-x8).next_multiple_of(z) == -9);
-                CHECK((-x9).next_multiple_of(z) == -9);
-                CHECK((-x10).next_multiple_of(z) == -12);
-            }
-        }
+        CHECK(Integer(16).next_multiple_of(Integer(8)) == 16);
+        CHECK(Integer(23).next_multiple_of(Integer(8)) == 24);
+        CHECK(Integer(16).next_multiple_of(Integer(-8)) == 16);
+        CHECK(Integer(23).next_multiple_of(Integer(-8)) == 16);
+        CHECK(Integer(-16).next_multiple_of(Integer(8)) == -16);
+        CHECK(Integer(-23).next_multiple_of(Integer(8)) == -16);
+        CHECK(Integer(-16).next_multiple_of(Integer(-8)) == -16);
+        CHECK(Integer(-23).next_multiple_of(Integer(-8)) == -24);
+        CHECK(Integer(4).next_multiple_of(Integer(-20)) == 0);
+        CHECK(Integer(-20).next_multiple_of(Integer(-25)) == -25);
+        CHECK(Integer::MIN().next_multiple_of(Integer(-1)) == Integer::MIN());
     }
 
-    TEST_CASE_TEMPLATE("checked_next_multiple_of ",
-                       TestType,
-                       ztd::v2::i8,
-                       ztd::v2::i16,
-                       ztd::v2::i32,
-                       ztd::v2::i64,
-                       ztd::v2::isize)
+    TEST_CASE("checked_next_multiple_of overflow and zero")
     {
-        using Integer = TestType;
-        using type = Integer::integer_type;
+        CHECK(ztd::i8(127).checked_next_multiple_of(ztd::i8(8)) == std::nullopt);
+        CHECK(ztd::i8(-128).checked_next_multiple_of(ztd::i8(-7)) == std::nullopt);
+        CHECK(ztd::i8(100).checked_next_multiple_of(ztd::i8(-30)) == 90);
+        CHECK(ztd::u8(255).checked_next_multiple_of(ztd::u8(100)) == std::nullopt);
+        CHECK(ztd::u8(5).checked_next_multiple_of(ztd::u8(0)) == std::nullopt);
+        CHECK(ztd::u8(200).checked_next_multiple_of(ztd::u8(100)) == 200);
 
-        auto x0 = Integer(type(0));
-        auto x1 = Integer(type(1));
-        auto x2 = Integer(type(2));
-        auto x3 = Integer(type(3));
-        auto x4 = Integer(type(4));
-        auto x5 = Integer(type(5));
-        auto x6 = Integer(type(6));
-        auto x7 = Integer(type(7));
-        auto x8 = Integer(type(8));
-        auto x9 = Integer(type(9));
-        auto x10 = Integer(type(10));
-
-        SUBCASE("basic")
-        {
-            auto x = Integer(type(4));
-            auto y = Integer(type(20));
-
-            const auto result1 = x.checked_next_multiple_of(y);
-            CHECK(result1 == Integer(type(20)));
-
-            const auto result2 = x.checked_next_multiple_of(-y);
-            CHECK(result2 == Integer(type(0)));
-
-            const auto result3 = (-x).checked_next_multiple_of(y);
-            CHECK(result3 == Integer(type(0)));
-
-            const auto result4 = (-x).checked_next_multiple_of(-y);
-            CHECK(result4 == Integer(type(-20)));
-        }
-
-        SUBCASE("positive")
-        {
-            SUBCASE("1")
-            {
-                auto z = Integer(type(1));
-
-                CHECK(x0.checked_next_multiple_of(z) == 0);
-                CHECK(x1.checked_next_multiple_of(z) == 1);
-                CHECK(x2.checked_next_multiple_of(z) == 2);
-                CHECK(x3.checked_next_multiple_of(z) == 3);
-                CHECK(x4.checked_next_multiple_of(z) == 4);
-                CHECK(x5.checked_next_multiple_of(z) == 5);
-                CHECK(x6.checked_next_multiple_of(z) == 6);
-                CHECK(x7.checked_next_multiple_of(z) == 7);
-                CHECK(x8.checked_next_multiple_of(z) == 8);
-                CHECK(x9.checked_next_multiple_of(z) == 9);
-                CHECK(x10.checked_next_multiple_of(z) == 10);
-            }
-
-            SUBCASE("2")
-            {
-                auto z = Integer(type(2));
-
-                CHECK(x0.checked_next_multiple_of(z) == 0);
-                CHECK(x1.checked_next_multiple_of(z) == 2);
-                CHECK(x2.checked_next_multiple_of(z) == 2);
-                CHECK(x3.checked_next_multiple_of(z) == 4);
-                CHECK(x4.checked_next_multiple_of(z) == 4);
-                CHECK(x5.checked_next_multiple_of(z) == 6);
-                CHECK(x6.checked_next_multiple_of(z) == 6);
-                CHECK(x7.checked_next_multiple_of(z) == 8);
-                CHECK(x8.checked_next_multiple_of(z) == 8);
-                CHECK(x9.checked_next_multiple_of(z) == 10);
-                CHECK(x10.checked_next_multiple_of(z) == 10);
-            }
-
-            SUBCASE("3")
-            {
-                auto z = Integer(type(3));
-
-                CHECK(x0.checked_next_multiple_of(z) == 0);
-                CHECK(x1.checked_next_multiple_of(z) == 3);
-                CHECK(x2.checked_next_multiple_of(z) == 3);
-                CHECK(x3.checked_next_multiple_of(z) == 3);
-                CHECK(x4.checked_next_multiple_of(z) == 6);
-                CHECK(x5.checked_next_multiple_of(z) == 6);
-                CHECK(x6.checked_next_multiple_of(z) == 6);
-                CHECK(x7.checked_next_multiple_of(z) == 9);
-                CHECK(x8.checked_next_multiple_of(z) == 9);
-                CHECK(x9.checked_next_multiple_of(z) == 9);
-                CHECK(x10.checked_next_multiple_of(z) == 12);
-            }
-        }
-
-        SUBCASE("negative")
-        {
-            SUBCASE("1")
-            {
-                auto z = Integer(type(-1));
-
-                CHECK((-x0).checked_next_multiple_of(z) == 0);
-                CHECK((-x1).checked_next_multiple_of(z) == -1);
-                CHECK((-x2).checked_next_multiple_of(z) == -2);
-                CHECK((-x3).checked_next_multiple_of(z) == -3);
-                CHECK((-x4).checked_next_multiple_of(z) == -4);
-                CHECK((-x5).checked_next_multiple_of(z) == -5);
-                CHECK((-x6).checked_next_multiple_of(z) == -6);
-                CHECK((-x7).checked_next_multiple_of(z) == -7);
-                CHECK((-x8).checked_next_multiple_of(z) == -8);
-                CHECK((-x9).checked_next_multiple_of(z) == -9);
-                CHECK((-x10).checked_next_multiple_of(z) == -10);
-            }
-
-            SUBCASE("2")
-            {
-                auto z = Integer(type(-2));
-
-                CHECK((-x0).checked_next_multiple_of(z) == 0);
-                CHECK((-x1).checked_next_multiple_of(z) == -2);
-                CHECK((-x2).checked_next_multiple_of(z) == -2);
-                CHECK((-x3).checked_next_multiple_of(z) == -4);
-                CHECK((-x4).checked_next_multiple_of(z) == -4);
-                CHECK((-x5).checked_next_multiple_of(z) == -6);
-                CHECK((-x6).checked_next_multiple_of(z) == -6);
-                CHECK((-x7).checked_next_multiple_of(z) == -8);
-                CHECK((-x8).checked_next_multiple_of(z) == -8);
-                CHECK((-x9).checked_next_multiple_of(z) == -10);
-                CHECK((-x10).checked_next_multiple_of(z) == -10);
-            }
-
-            SUBCASE("3")
-            {
-                auto z = Integer(type(-3));
-
-                CHECK((-x0).checked_next_multiple_of(z) == 0);
-                CHECK((-x1).checked_next_multiple_of(z) == -3);
-                CHECK((-x2).checked_next_multiple_of(z) == -3);
-                CHECK((-x3).checked_next_multiple_of(z) == -3);
-                CHECK((-x4).checked_next_multiple_of(z) == -6);
-                CHECK((-x5).checked_next_multiple_of(z) == -6);
-                CHECK((-x6).checked_next_multiple_of(z) == -6);
-                CHECK((-x7).checked_next_multiple_of(z) == -9);
-                CHECK((-x8).checked_next_multiple_of(z) == -9);
-                CHECK((-x9).checked_next_multiple_of(z) == -9);
-                CHECK((-x10).checked_next_multiple_of(z) == -12);
-            }
-        }
-
-        SUBCASE("overflow")
-        {
-            auto z = Integer(type(2));
-
-            CHECK(Integer::MAX().checked_next_multiple_of(z) == std::nullopt);
-        }
+        CHECK(ztd::u8::MAX().checked_next_multiple_of(2) == std::nullopt);
     }
 }

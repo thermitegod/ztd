@@ -2685,30 +2685,6 @@ template<integer_tag Tag> class integer final
                                                       std::numeric_limits<value_type>::is_signed);
     }
 
-#if defined(ZTD_TEST_SUITE)
-    // needed for doctest to show values
-    friend std::ostream&
-    operator<<(std::ostream& os, const integer obj)
-    {
-        os << std::format("{}", obj);
-        return os;
-    }
-
-    friend std::ostream&
-    operator<<(std::ostream& os, const std::optional<integer> obj)
-    {
-        if (obj.has_value())
-        {
-            os << std::format("{}", obj.value());
-        }
-        else
-        {
-            os << std::string("std::nullopt");
-        }
-        return os;
-    }
-#endif
-
   private:
     template<is_builtin_integer T>
     [[nodiscard]] static constexpr value_type

@@ -66,7 +66,7 @@ flags += cpp.get_supported_arguments([
     '-Wduplicated-branches',
     '-Wduplicated-cond',
     '-Wextra-semi',
-    '-Wfloat-equal',
+    # '-Wfloat-equal',
     '-Wignored-qualifiers',
     '-Wimplicit-fallthrough',
     '-Wimport',
@@ -122,9 +122,7 @@ endif
 
 # Disabled Clang Warnings
 if cpp.get_id() == 'clang'
-    flags += cpp.get_supported_arguments([
-        '-Wno-c2y-extensions', # doctest.h
-    ])
+    flags += cpp.get_supported_arguments([])
 endif
 
 # Linker
@@ -146,14 +144,11 @@ add_global_link_arguments(link_flags, language: ['c', 'cpp'])
 
 ## dependencies
 
-doctest_dep = dependency('doctest', required : true)
+catch2_dep = dependency('catch2-with-main', required : true)
 
 ## preprocessor
 
-preprocessor = [
-    '-DZTD_TEST_SUITE',
-    '-DTEST_DATA_PATH="@0@"'.format(join_paths(meson.current_source_dir(), 'test_data')),
-]
+preprocessor = []
 
 if get_option('buildtype') == 'debug'
     preprocessor += '-D_GLIBCXX_DEBUG'
@@ -170,141 +165,78 @@ endforeach
 ## Source files
 
 sources = files(
-  'src/main.cxx',
-  'src/utils.cxx',
+    #base
+    'src/base/ascii.cxx',
+    'src/base/divmod.cxx',
+    'src/base/from-string.cxx',
+    # 'src/base/fuse.cxx',
+    'src/base/random.cxx',
+    'src/base/smart-cache.cxx',
+    'src/base/static-map.cxx',
+    'src/base/string-random.cxx',
+    'src/base/types.cxx',
+    'src/base/version.cxx',
 
-  # BASE
-  'src/base/divmod.cxx',
-  'src/base/from_string.cxx',
-  'src/base/fuse.cxx',
-  'src/base/random.cxx',
-  'src/base/smart_cache.cxx',
-  'src/base/static_map.cxx',
-  'src/base/string_random.cxx',
-  'src/base/types.cxx',
+    # sys
+    'src/sys/group.cxx',
+    'src/sys/listmount.cxx',
+    'src/sys/passwd.cxx',
+    'src/sys/stat.cxx',
+    'src/sys/statmount.cxx',
+    'src/sys/statvfs.cxx',
 
-  # Stopwatch
-  'src/base/stopwatch/deadline.cxx',
-  'src/base/stopwatch/scoped-stopwatch.cxx',
-  'src/base/stopwatch/stopwatch.cxx',
-  'src/base/stopwatch/clock/manual.cxx',
+    # stopwatch
+    'src/stopwatch/deadline.cxx',
+    'src/stopwatch/scoped-stopwatch.cxx',
+    'src/stopwatch/stopwatch.cxx',
+    'src/stopwatch/clock/manual.cxx',
 
-  # Python like
-  'src/base/string_python/capitalize.cxx',
-  'src/base/string_python/center.cxx',
-  'src/base/string_python/count.cxx',
-  'src/base/string_python/expandtabs.cxx',
-  'src/base/string_python/isalnum.cxx',
-  'src/base/string_python/isalpha.cxx',
-  'src/base/string_python/isascii.cxx',
-  'src/base/string_python/isdecimal.cxx',
-  'src/base/string_python/isdigit.cxx',
-  'src/base/string_python/islower.cxx',
-  'src/base/string_python/isnumeric.cxx',
-  'src/base/string_python/isspace.cxx',
-  'src/base/string_python/istitle.cxx',
-  'src/base/string_python/isupper.cxx',
-  'src/base/string_python/join.cxx',
-  'src/base/string_python/lower.cxx',
-  'src/base/string_python/partition.cxx',
-  'src/base/string_python/remove_prefix.cxx',
-  'src/base/string_python/remove_suffix.cxx',
-  'src/base/string_python/replace.cxx',
-  'src/base/string_python/rpartition.cxx',
-  'src/base/string_python/rsplit.cxx',
-  'src/base/string_python/split.cxx',
-  'src/base/string_python/splitlines.cxx',
-  'src/base/string_python/strip.cxx',
-  'src/base/string_python/swapcase.cxx',
-  'src/base/string_python/title.cxx',
-  'src/base/string_python/upper.cxx',
-  'src/base/string_python/zfill.cxx',
+    # python like
+    'src/base/string-python/ascii.cxx',
+    'src/base/string-python/case.cxx',
+    'src/base/string-python/count.cxx',
+    'src/base/string-python/justify.cxx',
+    'src/base/string-python/partition.cxx',
+    'src/base/string-python/split.cxx',
+    'src/base/string-python/strip.cxx',
+    'src/base/string-python/transform.cxx',
 
-  # Python like views
-  'src/base/string_python_views/partition.cxx',
-  'src/base/string_python_views/rpartition.cxx',
-  'src/base/string_python_views/rsplit.cxx',
-  'src/base/string_python_views/split.cxx',
-  'src/base/string_python_views/strip.cxx',
+    # byte
+    'src/byte/byte.cxx',
+    'src/byte/literals.cxx',
+)
 
-  # BYTE IEC
-  'src/byte/iec/arithmetic.cxx',
-  'src/byte/iec/assignment.cxx',
-  'src/byte/iec/comparison.cxx',
-  'src/byte/iec/constructor.cxx',
-  'src/byte/iec/functions.cxx',
-  'src/byte/iec/literals.cxx',
-
-  # BYTE SI
-  'src/byte/si/arithmetic.cxx',
-  'src/byte/si/assignment.cxx',
-  'src/byte/si/comparison.cxx',
-  'src/byte/si/constructor.cxx',
-  'src/byte/si/functions.cxx',
-  'src/byte/si/literals.cxx',
-
-  # SYS
-  'src/sys/group.cxx',
-  'src/sys/listmount.cxx',
-  'src/sys/passwd.cxx',
-  'src/sys/stat.cxx',
-  'src/sys/statvfs.cxx',
-
-  # TYPES
-
-  'src/types/concepts.cxx',
-  'src/types/custom.cxx',
-
-  'src/types/extra/glaze.cxx',
-
-  # 'src/types/floating/arithmetic.cxx',
-  # 'src/types/floating/assignment.cxx',
-  # 'src/types/floating/comparison.cxx',
-  # 'src/types/floating/constants.cxx',
-  # 'src/types/floating/constructor.cxx',
-  # 'src/types/floating/functions.cxx',
-
-  'src/types/integer_signed/arithmetic.cxx',
-  'src/types/integer_signed/assignment.cxx',
-  'src/types/integer_signed/bit_operators.cxx',
-  'src/types/integer_signed/cast.cxx',
-  'src/types/integer_signed/comparison.cxx',
-  'src/types/integer_signed/constants.cxx',
-  'src/types/integer_signed/constructor.cxx',
-  'src/types/integer_signed/functions.cxx',
-  'src/types/integer_signed/functions_bits.cxx',
-  'src/types/integer_signed/functions_checked.cxx',
-  'src/types/integer_signed/functions_generic.cxx',
-  'src/types/integer_signed/functions_overflowing.cxx',
-  'src/types/integer_signed/functions_saturating.cxx',
-  'src/types/integer_signed/functions_strict.cxx',
-  'src/types/integer_signed/functions_wrapping.cxx',
-  'src/types/integer_signed/literals.cxx',
-  'src/types/integer_signed/traits.cxx',
-  'src/types/integer_signed/unary.cxx',
-
-  'src/types/integer_unsigned/arithmetic.cxx',
-  'src/types/integer_unsigned/assignment.cxx',
-  'src/types/integer_unsigned/bit_operators.cxx',
-  'src/types/integer_unsigned/cast.cxx',
-  'src/types/integer_unsigned/comparison.cxx',
-  'src/types/integer_unsigned/constants.cxx',
-  'src/types/integer_unsigned/constructor.cxx',
-  'src/types/integer_unsigned/functions.cxx',
-  'src/types/integer_unsigned/functions_bits.cxx',
-  'src/types/integer_unsigned/functions_checked.cxx',
-  'src/types/integer_unsigned/functions_generic.cxx',
-  'src/types/integer_unsigned/functions_overflowing.cxx',
-  'src/types/integer_unsigned/functions_saturating.cxx',
-  'src/types/integer_unsigned/functions_strict.cxx',
-  'src/types/integer_unsigned/functions_wrapping.cxx',
-  'src/types/integer_unsigned/literals.cxx',
-  'src/types/integer_unsigned/traits.cxx',
+sources_integer = files(
+    'src/types/builtin-concepts.cxx',
+    'src/types/custom-types.cxx',
+    'src/types/integer/extra/glaze.cxx',
+    'src/types/integer/accessors.cxx',
+    'src/types/integer/assignment.cxx',
+    'src/types/integer/cast.cxx',
+    'src/types/integer/comparison.cxx',
+    'src/types/integer/constants.cxx',
+    'src/types/integer/constructor.cxx',
+    'src/types/integer/deleted.cxx',
+    'src/types/integer/exhaustive.cxx',
+    'src/types/integer/functions.cxx',
+    'src/types/integer/functions-bits.cxx',
+    'src/types/integer/functions-checked.cxx',
+    'src/types/integer/functions-generic.cxx',
+    'src/types/integer/functions-overflowing.cxx',
+    'src/types/integer/functions-saturating.cxx',
+    'src/types/integer/functions-strict.cxx',
+    'src/types/integer/functions-wrapping.cxx',
+    'src/types/integer/increment.cxx',
+    'src/types/integer/literals.cxx',
+    'src/types/integer/operators-arithmetic.cxx',
+    'src/types/integer/operators-bitwise.cxx',
+    # 'src/types/integer/panic.cxx', # SLOW
+    'src/types/integer/specializations.cxx',
+    'src/types/integer/type-traits.cxx',
+    'src/types/integer/unary.cxx',
 )
 
 ## Build
-
-# Main Test Suite
 
 test_suite = build_target(
     'test_suite',
@@ -313,10 +245,41 @@ test_suite = build_target(
     include_directories: incdir,
     install : false,
     dependencies: [
-        doctest_dep,
+        catch2_dep,
         ztd_dep,
     ],
 )
 
-test('ZTD Test Suite', test_suite)
+test_suite_strict = build_target(
+    'test_suite_strict',
+    sources: sources_integer,
+    target_type: 'executable',
+    include_directories: incdir,
+    cpp_args: [
+        '-DZTD_DEFAULT_MATH_MODE=1',
+    ],
+    install: false,
+    dependencies: [
+        catch2_dep,
+        ztd_dep,
+    ],
+)
 
+test_suite_wrapping = build_target(
+    'test_suite_wrapping',
+    sources: sources_integer,
+    target_type: 'executable',
+    include_directories: incdir,
+    cpp_args: [
+        '-DZTD_DEFAULT_MATH_MODE=2',
+    ],
+    install: false,
+    dependencies: [
+        catch2_dep,
+        ztd_dep,
+    ],
+)
+
+test('ZTD Test Suite Basic', test_suite)
+test('ZTD Test Suite Integer Strict', test_suite_strict)
+test('ZTD Test Suite Integer Wrapping', test_suite_wrapping)

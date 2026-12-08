@@ -1,0 +1,333 @@
+/**
+ * Copyright (C) 2026 Brandon Zorn
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#include <bit>
+#include <limits>
+#include <optional>
+#include <type_traits>
+
+#include <climits>
+#include <cstdint>
+
+#include "utils/family.hxx"
+#include "utils/printing.hxx"
+#include "utils/types.hxx"
+#include "utils/values.hxx"
+
+#include "ztd/detail/types.hxx"
+
+#include <catch2/catch_template_test_macros.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+namespace test
+{
+template<typename Integer>
+void
+check_count(auto op, auto ref) noexcept
+{
+    using V = Integer::value_type;
+    using U = std::make_unsigned_t<V>;
+
+    for (const auto a : pattern_values<Integer>())
+    {
+        CAPTURE(+a);
+        CHECK(op(Integer(a)) == ztd::u32(static_cast<std::uint32_t>(ref(static_cast<U>(a)))));
+    }
+}
+
+template<typename Integer>
+void
+check_rotate(auto op, auto ref) noexcept
+{
+    using V = Integer::value_type;
+    using U = std::make_unsigned_t<V>;
+
+    constexpr std::int32_t bits = sizeof(V) * CHAR_BIT;
+
+    for (const auto a : pattern_values<Integer>())
+    {
+        for (std::int32_t n = 0; n < bits; ++n)
+        {
+            CAPTURE(+a, n);
+            CHECK(op(Integer(a), ztd::u32(static_cast<std::uint32_t>(n))) ==
+                  Integer(static_cast<V>(ref(static_cast<U>(a), n))));
+        }
+    }
+}
+
+template<typename U>
+[[nodiscard]] U
+ref_reverse_bits(U value) noexcept
+{
+    constexpr std::int32_t bits = std::numeric_limits<U>::digits;
+
+    const auto wide_value = static_cast<std::uint64_t>(value);
+
+    std::uint64_t result = 0;
+    for (std::int32_t i = 0; i < bits; ++i)
+    {
+        result |= ((wide_value >> i) & 1U) << (bits - 1 - i);
+    }
+    return static_cast<U>(result);
+}
+} // namespace test
+
+TEMPLATE_LIST_TEST_CASE("count_ones", "[integer][bits]", test::integers)
+{
+    test::check_count<TestType>([](auto x) { return x.count_ones(); },
+                                [](auto u) { return std::popcount(u); });
+}
+
+TEMPLATE_LIST_TEST_CASE("count_zeros", "[integer][bits]", test::integers)
+{
+    test::check_count<TestType>(
+        [](auto x) { return x.count_zeros(); },
+        [](auto u) { return std::numeric_limits<decltype(u)>::digits - std::popcount(u); });
+}
+
+TEMPLATE_LIST_TEST_CASE("leading_ones", "[integer][bits]", test::integers)
+{
+    test::check_count<TestType>([](auto x) { return x.leading_ones(); },
+                                [](auto u) { return std::countl_one(u); });
+}
+
+TEMPLATE_LIST_TEST_CASE("leading_zeros", "[integer][bits]", test::integers)
+{
+    test::check_count<TestType>([](auto x) { return x.leading_zeros(); },
+                                [](auto u) { return std::countl_zero(u); });
+}
+
+TEMPLATE_LIST_TEST_CASE("trailing_ones", "[integer][bits]", test::integers)
+{
+    test::check_count<TestType>([](auto x) { return x.trailing_ones(); },
+                                [](auto u) { return std::countr_one(u); });
+}
+
+TEMPLATE_LIST_TEST_CASE("trailing_zeros", "[integer][bits]", test::integers)
+{
+    test::check_count<TestType>([](auto x) { return x.trailing_zeros(); },
+                                [](auto u) { return std::countr_zero(u); });
+}
+
+TEMPLATE_LIST_TEST_CASE("bit counts of MIN and MAX", "[integer][bits]", test::integers)
+{
+    using Integer = TestType;
+    using V = Integer::value_type;
+
+    const auto bits = Integer::BITS();
+    const auto one = ztd::u32(1);
+    const auto zero = ztd::u32(0);
+
+    if constexpr (std::is_signed_v<V>)
+    {
+        CHECK(Integer::MAX().count_ones() == bits - one);
+        CHECK(Integer::MAX().count_zeros() == one);
+        CHECK(Integer::MAX().leading_ones() == zero);
+        CHECK(Integer::MAX().leading_zeros() == one);
+        CHECK(Integer::MAX().trailing_ones() == bits - one);
+        CHECK(Integer::MAX().trailing_zeros() == zero);
+
+        CHECK(Integer::MIN().count_ones() == one);
+        CHECK(Integer::MIN().count_zeros() == bits - one);
+        CHECK(Integer::MIN().leading_ones() == one);
+        CHECK(Integer::MIN().leading_zeros() == zero);
+        CHECK(Integer::MIN().trailing_ones() == zero);
+        CHECK(Integer::MIN().trailing_zeros() == bits - one);
+    }
+    else
+    {
+        CHECK(Integer::MAX().count_ones() == bits);
+        CHECK(Integer::MAX().count_zeros() == zero);
+        CHECK(Integer::MAX().leading_ones() == bits);
+        CHECK(Integer::MAX().leading_zeros() == zero);
+        CHECK(Integer::MAX().trailing_ones() == bits);
+        CHECK(Integer::MAX().trailing_zeros() == zero);
+
+        CHECK(Integer::MIN().count_ones() == zero);
+        CHECK(Integer::MIN().count_zeros() == bits);
+        CHECK(Integer::MIN().leading_ones() == zero);
+        CHECK(Integer::MIN().leading_zeros() == bits);
+        CHECK(Integer::MIN().trailing_ones() == zero);
+        CHECK(Integer::MIN().trailing_zeros() == bits);
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE("highest_one and lowest_one", "[integer][bits]", test::integers)
+{
+    using Integer = TestType;
+    using V = Integer::value_type;
+    using U = std::make_unsigned_t<V>;
+
+    constexpr std::uint32_t top = sizeof(V) * CHAR_BIT - 1;
+
+    SECTION("zero")
+    {
+        CHECK(Integer(0).highest_one() == std::nullopt);
+        CHECK(Integer(0).lowest_one() == std::nullopt);
+    }
+
+    SECTION("reference")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            CAPTURE(+a);
+
+            const auto u = static_cast<U>(a);
+
+            std::optional<std::uint32_t> highest;
+            std::optional<std::uint32_t> lowest;
+            if (u != 0)
+            {
+                highest = top - static_cast<std::uint32_t>(std::countl_zero(u));
+                lowest = static_cast<std::uint32_t>(std::countr_zero(u));
+            }
+
+            test::check_optional<ztd::u32>(Integer(a).highest_one(), highest);
+            test::check_optional<ztd::u32>(Integer(a).lowest_one(), lowest);
+        }
+    }
+
+    SECTION("two bits")
+    {
+        for (std::uint32_t lo = 0; lo <= top; ++lo)
+        {
+            for (std::uint32_t hi = lo; hi <= top; ++hi)
+            {
+                CAPTURE(lo, hi);
+
+                const auto x = Integer(
+                    static_cast<V>(static_cast<U>(U{1} << lo) | static_cast<U>(U{1} << hi)));
+
+                test::check_optional<ztd::u32>(x.lowest_one(), std::optional<std::uint32_t>(lo));
+                test::check_optional<ztd::u32>(x.highest_one(), std::optional<std::uint32_t>(hi));
+            }
+        }
+    }
+
+    SECTION("limits")
+    {
+        if constexpr (std::is_signed_v<V>)
+        {
+            test::check_optional<ztd::u32>(Integer::MAX().highest_one(),
+                                           std::optional<std::uint32_t>(top - 1));
+            test::check_optional<ztd::u32>(Integer::MAX().lowest_one(),
+                                           std::optional<std::uint32_t>(0));
+            test::check_optional<ztd::u32>(Integer::MIN().highest_one(),
+                                           std::optional<std::uint32_t>(top));
+            test::check_optional<ztd::u32>(Integer::MIN().lowest_one(),
+                                           std::optional<std::uint32_t>(top));
+            test::check_optional<ztd::u32>(Integer(-1).highest_one(),
+                                           std::optional<std::uint32_t>(top));
+        }
+        else
+        {
+            test::check_optional<ztd::u32>(Integer::MAX().highest_one(),
+                                           std::optional<std::uint32_t>(top));
+            test::check_optional<ztd::u32>(Integer::MAX().lowest_one(),
+                                           std::optional<std::uint32_t>(0));
+        }
+    }
+}
+
+// assumes the amount is a ztd::u32 smaller than the bit width
+TEMPLATE_LIST_TEST_CASE("rotate_left", "[integer][bits]", test::integers)
+{
+    test::check_rotate<TestType>([](auto x, auto n) { return x.rotate_left(n); },
+                                 [](auto u, std::int32_t n) { return std::rotl(u, n); });
+}
+
+TEMPLATE_LIST_TEST_CASE("rotate_right", "[integer][bits]", test::integers)
+{
+    test::check_rotate<TestType>([](auto x, auto n) { return x.rotate_right(n); },
+                                 [](auto u, std::int32_t n) { return std::rotr(u, n); });
+}
+
+TEMPLATE_LIST_TEST_CASE("reverse_bits", "[integer][bits]", test::integers)
+{
+    using Integer = TestType;
+    using V = Integer::value_type;
+    using U = std::make_unsigned_t<V>;
+
+    constexpr std::int32_t top = sizeof(V) * CHAR_BIT - 1;
+
+    SECTION("reference")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            CAPTURE(+a);
+            CHECK(Integer(a).reverse_bits() ==
+                  Integer(static_cast<V>(test::ref_reverse_bits(static_cast<U>(a)))));
+        }
+    }
+
+    SECTION("known values")
+    {
+        const auto high = Integer(static_cast<V>(static_cast<U>(U{1} << top)));
+
+        CHECK(Integer(0).reverse_bits() == 0);
+        CHECK(Integer(1).reverse_bits() == high);
+        CHECK(high.reverse_bits() == 1);
+        CHECK(Integer(6).reverse_bits() ==
+              Integer(static_cast<V>(static_cast<U>(U{3} << (top - 2)))));
+
+        if constexpr (std::is_signed_v<V>)
+        {
+            CHECK(Integer::MIN().reverse_bits() == 1);
+            CHECK(Integer(-1).reverse_bits() == -1);
+            CHECK(Integer::MAX().reverse_bits() == -2);
+        }
+        else
+        {
+            CHECK((Integer::MAX() >> 1).reverse_bits() == Integer::MAX() - 1);
+        }
+    }
+
+    SECTION("round trip")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            CAPTURE(+a);
+            CHECK(Integer(a).reverse_bits().reverse_bits() == Integer(a));
+        }
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE("swap_bytes", "[integer][bits]", test::integers)
+{
+    using Integer = TestType;
+    using V = Integer::value_type;
+    using U = std::make_unsigned_t<V>;
+
+    SECTION("reference")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            CAPTURE(+a);
+            CHECK(Integer(a).swap_bytes() ==
+                  Integer(static_cast<V>(std::byteswap(static_cast<U>(a)))));
+        }
+    }
+
+    SECTION("round trip")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            CAPTURE(+a);
+            CHECK(Integer(a).swap_bytes().swap_bytes() == Integer(a));
+        }
+    }
+}

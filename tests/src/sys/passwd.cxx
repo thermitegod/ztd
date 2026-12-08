@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2024 Brandon Zorn <brandonzorn@cock.li>
+ * Copyright (C) 2026 Brandon Zorn
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -15,61 +15,118 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <limits>
+#include <string_view>
 #include <system_error>
-#include <vector>
+#include <utility>
 
-#include <doctest/doctest.h>
+#include <pwd.h>
+#include <unistd.h>
 
 #include "ztd/detail/sys/passwd.hxx"
 
-// enable non portable tests
-// #define NON_PORTABLE_TESTS
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
-TEST_SUITE("ztd::passwd")
+namespace test
 {
-    TEST_CASE("create() user name")
-    {
-#if defined(NON_PORTABLE_TESTS)
-        const auto pw = ztd::passwd::create("brandon");
-        REQUIRE(pw.has_value());
+[[nodiscard]] static const struct ::passwd*
+reference(const uid_t uid) noexcept
+{
+    return ::getpwuid(uid);
+}
 
-        CHECK(pw->name() == "brandon");
-        CHECK(pw->password() == "x");
-        CHECK(pw->uid() == 1000);
-        CHECK(pw->gid() == 1000);
-        CHECK(pw->gecos() == "");
-        CHECK(pw->home() == "/home/brandon");
-        CHECK(pw->shell() == "/bin/fish");
-#endif
+static void
+check_matches(const ztd::passwd& pw, const struct ::passwd& expected) noexcept
+{
+    CHECK(pw.name() == expected.pw_name);
+    CHECK(pw.password() == expected.pw_passwd);
+    CHECK(pw.uid() == expected.pw_uid);
+    CHECK(pw.gid() == expected.pw_gid);
+    CHECK(pw.gecos() == expected.pw_gecos);
+    CHECK(pw.home() == expected.pw_dir);
+    CHECK(pw.shell() == expected.pw_shell);
+}
+} // namespace test
+
+TEST_CASE("passwd by uid", "[passwd]")
+{
+    const auto* expected = test::reference(0);
+    REQUIRE(expected != nullptr);
+
+    const auto pw = ztd::passwd::create(uid_t{0});
+    REQUIRE(pw.has_value());
+
+    CHECK(pw->name() == "root");
+    CHECK(pw->uid() == 0);
+    test::check_matches(*pw, *expected);
+}
+
+TEST_CASE("passwd current user", "[passwd]")
+{
+    const auto* expected = test::reference(::getuid());
+    REQUIRE(expected != nullptr);
+
+    const auto pw = ztd::passwd::create(::getuid());
+    REQUIRE(pw.has_value());
+    test::check_matches(*pw, *expected);
+}
+
+TEST_CASE("passwd by name", "[passwd]")
+{
+    const auto* expected = test::reference(0);
+    REQUIRE(expected != nullptr);
+
+    const auto pw = ztd::passwd::create(std::string_view{expected->pw_name});
+    REQUIRE(pw.has_value());
+    test::check_matches(*pw, *expected);
+}
+
+TEST_CASE("passwd name is not null terminated", "[passwd]")
+{
+    const std::string_view buffer = "rootXXX";
+
+    const auto pw = ztd::passwd::create(buffer.substr(0, 4));
+    REQUIRE(pw.has_value());
+    CHECK(pw->name() == "root");
+
+    CHECK_FALSE(ztd::passwd::create(buffer.substr(0, 5)).has_value());
+}
+
+TEST_CASE("passwd moved", "[passwd]")
+{
+    auto first = ztd::passwd::create(uid_t{0});
+    REQUIRE(first.has_value());
+
+    const auto moved = std::move(*first);
+    CHECK(moved.name() == "root");
+    CHECK(moved.home() == test::reference(0)->pw_dir);
+}
+
+TEST_CASE("passwd not found", "[passwd]")
+{
+    SECTION("name")
+    {
+        const auto pw = ztd::passwd::create("XXX");
+        REQUIRE_FALSE(pw.has_value());
+        CHECK(pw.error() == std::errc::no_such_file_or_directory);
     }
 
-    TEST_CASE("create() bad user name")
+    SECTION("uid")
     {
-        auto pw = ztd::passwd::create("XXX");
-        CHECK(!pw);
-        CHECK_FALSE(pw.has_value());
+        const auto pw = ztd::passwd::create(std::numeric_limits<uid_t>::max() - 2);
+        REQUIRE_FALSE(pw.has_value());
+        CHECK(pw.error() == std::errc::no_such_file_or_directory);
     }
+}
 
-    TEST_CASE("create() user uid")
-    {
-#if defined(NON_PORTABLE_TESTS)
-        const auto pw = ztd::passwd::create(1000);
-        REQUIRE(pw.has_value());
+TEST_CASE("passwd invalid name", "[passwd]")
+{
+    using namespace std::string_view_literals;
 
-        CHECK(pw->name() == "brandon");
-        CHECK(pw->password() == "x");
-        CHECK(pw->uid() == 1000);
-        CHECK(pw->gid() == 1000);
-        CHECK(pw->gecos() == "");
-        CHECK(pw->home() == "/home/brandon");
-        CHECK(pw->shell() == "/bin/fish");
-#endif
-    }
+    const auto name = GENERATE(as<std::string_view>{}, ""sv, "root\0x"sv, "\0"sv);
 
-    TEST_CASE("create() bad user uid")
-    {
-        auto pw = ztd::passwd::create(500000);
-        CHECK(!pw);
-        CHECK_FALSE(pw.has_value());
-    }
+    const auto pw = ztd::passwd::create(name);
+    REQUIRE_FALSE(pw.has_value());
+    CHECK(pw.error() == std::errc::invalid_argument);
 }

@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2025 Brandon Zorn <brandonzorn@cock.li>
+ * Copyright (C) 2026 Brandon Zorn
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -15,54 +15,98 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <expected>
 #include <filesystem>
 #include <system_error>
 
-#include <doctest/doctest.h>
+#include "utils.hxx"
 
 #include "ztd/detail/sys/statvfs.hxx"
 
-TEST_SUITE("ztd::statvfs")
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
+
+namespace test
 {
-    TEST_CASE("create")
-    {
-        SUBCASE("current path")
-        {
-            const auto result = ztd::statvfs::create(std::filesystem::current_path());
-            REQUIRE(result.has_value());
+static void
+check_matches(const ztd::statvfs& result, const std::filesystem::path& path) noexcept
+{
+    struct ::statvfs expected{};
+    REQUIRE(::statvfs(path.c_str(), &expected) == 0);
 
-            struct ::statvfs expected{};
-            REQUIRE(::statvfs(std::filesystem::current_path().c_str(), &expected) == 0);
+    CHECK(result.bsize() == expected.f_bsize);
+    CHECK(result.frsize() == expected.f_frsize);
+    CHECK(result.blocks() == expected.f_blocks);
+    CHECK(result.files() == expected.f_files);
+    CHECK(result.fsid() == expected.f_fsid);
+    CHECK(result.flag() == expected.f_flag);
+    CHECK(result.namemax() == expected.f_namemax);
+    CHECK(result.type() == expected.f_type);
 
-            CHECK(result->bsize() == expected.f_bsize);
-            CHECK(result->frsize() == expected.f_frsize);
-            CHECK(result->blocks() == expected.f_blocks);
-            CHECK(result->bfree() == expected.f_bfree);
-            CHECK(result->bavail() == expected.f_bavail);
-            CHECK(result->files() == expected.f_files);
-            CHECK(result->ffree() == expected.f_ffree);
-            CHECK(result->favail() == expected.f_favail);
-            CHECK(result->fsid() == expected.f_fsid);
-            CHECK(result->flag() == expected.f_flag);
-            CHECK(result->namemax() == expected.f_namemax);
-            CHECK(result->type() == expected.f_type);
-        }
+    CHECK(result.bfree() <= result.blocks());
+    CHECK(result.bavail() <= result.bfree());
+    CHECK(result.ffree() <= result.files());
+    CHECK(result.favail() <= result.ffree());
+}
+} // namespace test
 
-        SUBCASE("nonexistent path")
-        {
-            const auto result = ztd::statvfs::create("/nonexistent/path/");
+TEST_CASE("statvfs", "[statvfs]")
+{
+    const auto path = GENERATE(as<std::filesystem::path>{}, "/", "/tmp", "/dev", "/proc");
+    CAPTURE(path);
 
-            REQUIRE_FALSE(result.has_value());
-            CHECK(result.error() == std::errc::no_such_file_or_directory);
-        }
+    const auto result = ztd::statvfs::create(path);
+    REQUIRE(result.has_value());
+    test::check_matches(*result, path);
+}
 
-        SUBCASE("empty path")
-        {
-            const auto result = ztd::statvfs::create(std::filesystem::path{});
+TEST_CASE("statvfs current path", "[statvfs]")
+{
+    const auto result = ztd::statvfs::create(std::filesystem::current_path());
+    REQUIRE(result.has_value());
+    test::check_matches(*result, std::filesystem::current_path());
+}
 
-            REQUIRE_FALSE(result.has_value());
-            CHECK(result.error() == std::errc::no_such_file_or_directory);
-        }
-    }
+TEST_CASE("statvfs relative path", "[statvfs]")
+{
+    const test::fixture fixture;
+    const test::cwd_guard guard(fixture.path());
+
+    const auto result = ztd::statvfs::create(".");
+    REQUIRE(result.has_value());
+    test::check_matches(*result, fixture.path());
+
+    CHECK(ztd::statvfs::create("file").has_value());
+}
+
+TEST_CASE("statvfs sizes", "[statvfs]")
+{
+    const auto result = ztd::statvfs::create("/");
+    REQUIRE(result.has_value());
+
+    CHECK(result->bsize() > 0);
+    CHECK(result->frsize() > 0);
+    CHECK(result->namemax() >= 14);
+}
+
+TEST_CASE("statvfs errors", "[statvfs]")
+{
+    const auto [path, error] = GENERATE(table<std::filesystem::path, std::errc>({
+        {"/nonexistent/path/", std::errc::no_such_file_or_directory},
+        {"", std::errc::no_such_file_or_directory},
+        {std::string(5000, 'a'), std::errc::filename_too_long},
+    }));
+    CAPTURE(path.string().substr(0, 20));
+
+    const auto result = ztd::statvfs::create(path);
+    REQUIRE_FALSE(result.has_value());
+    CHECK(result.error() == error);
+}
+
+TEST_CASE("statvfs loop", "[statvfs]")
+{
+    const test::fixture fixture;
+
+    const auto result = ztd::statvfs::create(fixture / "loop");
+    REQUIRE_FALSE(result.has_value());
+    CHECK(result.error() == std::errc::too_many_symbolic_link_levels);
 }

@@ -2164,7 +2164,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<detail::u32>
     count_zeros() const noexcept
     {
-        return count_ones().abs_diff(BITS());
+        return BITS() - count_ones();
     }
 
     /**

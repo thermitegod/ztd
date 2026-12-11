@@ -19,9 +19,9 @@
 
 #include "ztd/detail/byte_size.hxx"
 
-TEST_SUITE("ztd::byte_si arithmetic")
+TEST_SUITE("ztd::si_size arithmetic")
 {
-    using namespace ztd::byte_si_literals;
+    using namespace ztd::literals::si_size_literals;
 
     // operator+
     TEST_CASE("operator plus")
@@ -128,7 +128,7 @@ TEST_SUITE("ztd::byte_si arithmetic")
     {
         const auto val = 127_B;
         const auto mod = 2ull;
-        CHECK(ztd::byte_si{val.data() % mod} == 1_B);
+        CHECK(ztd::si_size{val.bytes() % mod} == 1_B);
     }
 
     // operator%

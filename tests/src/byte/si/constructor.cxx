@@ -19,21 +19,21 @@
 
 #include "ztd/detail/byte_size.hxx"
 
-TEST_SUITE("ztd::byte_si constructor")
+TEST_SUITE("ztd::si_size constructor")
 {
     TEST_CASE("default init")
     {
-        const ztd::byte_si x;
-        CHECK(x.data() == 0);
+        const ztd::si_size x;
+        CHECK(x.bytes() == 0);
     }
 
     TEST_CASE("init")
     {
-        const auto value = ztd::byte_si{1000ull};
-        const ztd::byte_si original = value;
+        const auto value = ztd::si_size{1000ull};
+        const ztd::si_size original = value;
 
         CHECK(value == original);
-        CHECK(ztd::byte_si(value) == original);
-        CHECK(value.data() == 1000ull);
+        CHECK(ztd::si_size(value) == original);
+        CHECK(value.bytes() == 1000ull);
     }
 }

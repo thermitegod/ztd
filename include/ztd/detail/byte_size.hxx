@@ -16,371 +16,199 @@
 #pragma once
 
 #include <array>
+#include <compare>
 #include <format>
 #include <string>
 #include <string_view>
+#include <utility>
 
-#include "concepts.hxx"
+#include <cstddef>
+#include <cstdint>
+
 #include "types.hxx"
 
 namespace ztd
 {
-enum class base : std::uint8_t
+enum class unit_system : std::uint8_t
 {
     iec,
     si,
 };
 
-template<base B, std::size_t S> class byte
+using base [[deprecated("help: use ztd::unit_system")]] = unit_system;
+
+template<unit_system U, std::size_t S = (U == unit_system::iec ? 1024 : 1000)> class byte_size
 {
-    static_assert((B == base::iec && S == 1024) || (B == base::si && S == 1000));
+    static_assert((U == unit_system::iec && S == 1024) || (U == unit_system::si && S == 1000));
 
   public:
-    byte() = default;
+    byte_size() = default;
 
-    template<typename T>
-    constexpr explicit byte(const T& rhs)
-        requires(is_builtin_unsigned_integer<T>)
-        : value_(rhs)
+    constexpr explicit byte_size(const ztd::u64 value) noexcept : value_(value) {}
+
+    [[nodiscard]] constexpr byte_size
+    operator+(const byte_size& rhs) const noexcept
     {
-        calculate();
+        return byte_size{value_ + rhs.value_};
     }
 
-    template<typename T>
-    constexpr explicit byte(const T& rhs)
-        requires(ztd::is_unsigned_integer<T>)
-        : value_(rhs.data())
+    [[nodiscard]] constexpr byte_size
+    operator-(const byte_size& rhs) const noexcept
     {
-        calculate();
+        return byte_size{value_ - rhs.value_};
     }
 
-    [[nodiscard]] constexpr byte
-    operator+(const byte& rhs) const noexcept
+    [[nodiscard]] constexpr byte_size
+    operator*(const ztd::u64 rhs) const noexcept
     {
-        return byte{value_ + rhs.value_};
+        return byte_size{value_ * rhs};
     }
 
-    [[nodiscard]] constexpr byte
-    operator-(const byte& rhs) const noexcept
+    [[nodiscard]] constexpr byte_size
+    operator/(const ztd::u64 rhs) const noexcept
     {
-        return byte{value_ - rhs.value_};
+        return byte_size{value_ / rhs};
     }
 
-    template<typename T>
-    [[nodiscard]] constexpr byte
-    operator*(const T& rhs) const noexcept
-        requires(is_builtin_unsigned_integer<T>)
+    [[nodiscard]] constexpr byte_size
+    operator%(const ztd::u64 rhs) const noexcept
     {
-        return byte{value_ * ztd::u64(rhs)};
+        return byte_size{value_ % rhs};
     }
 
-    template<typename T>
-    [[nodiscard]] constexpr byte
-    operator/(const T& rhs) const noexcept
-        requires(is_builtin_unsigned_integer<T>)
-    {
-        return byte{value_ / ztd::u64(rhs)};
-    }
-
-    template<typename T>
-    [[nodiscard]] constexpr byte
-    operator%(const T& rhs) const noexcept
-        requires(is_builtin_unsigned_integer<T>)
-    {
-        return byte{value_ % ztd::u64(rhs)};
-    }
-
-    constexpr byte&
-    operator+=(const byte& rhs) noexcept
+    constexpr byte_size&
+    operator+=(const byte_size& rhs) noexcept
     {
         value_ += rhs.value_;
-        calculate();
         return *this;
     }
 
-    constexpr byte&
-    operator-=(const byte& rhs) noexcept
+    constexpr byte_size&
+    operator-=(const byte_size& rhs) noexcept
     {
         value_ -= rhs.value_;
-        calculate();
         return *this;
     }
 
-    template<typename T>
-    constexpr byte&
-    operator*=(const T& rhs) noexcept
-        requires(is_builtin_unsigned_integer<T>)
+    constexpr byte_size&
+    operator*=(const ztd::u64 rhs) noexcept
     {
-        value_ *= ztd::u64(rhs);
-        calculate();
+        value_ *= rhs;
         return *this;
     }
 
-    template<typename T>
-    constexpr byte&
-    operator/=(const T& rhs) noexcept
-        requires(is_builtin_unsigned_integer<T>)
+    constexpr byte_size&
+    operator/=(const ztd::u64 rhs) noexcept
     {
-        value_ /= ztd::u64(rhs);
-        calculate();
+        value_ /= rhs;
         return *this;
     }
 
-    template<typename T>
-    constexpr byte&
-    operator%=(const T& rhs) noexcept
-        requires(is_builtin_unsigned_integer<T>)
+    constexpr byte_size&
+    operator%=(const ztd::u64 rhs) noexcept
     {
-        value_ %= ztd::u64(rhs);
-        calculate();
+        value_ %= rhs;
         return *this;
     }
 
-    constexpr bool
-    operator==(const byte& rhs) const noexcept
+    [[nodiscard]] constexpr bool
+    operator==(const byte_size& rhs) const noexcept
     {
         return value_ == rhs.value_;
     }
 
-    constexpr std::strong_ordering
-    operator<=>(const byte& rhs) const noexcept
+    [[nodiscard]] constexpr std::strong_ordering
+    operator<=>(const byte_size& rhs) const noexcept
     {
-        return value_.data() <=> rhs.value_.data();
+        return bytes() <=> rhs.bytes();
     }
 
-    [[nodiscard]] constexpr byte
-    min(const byte& rhs) const noexcept
+    [[nodiscard]] constexpr byte_size
+    min(const byte_size& rhs) const noexcept
     {
-        return byte{value_.min(rhs.value_)};
+        return rhs < *this ? rhs : *this;
     }
 
-    [[nodiscard]] constexpr byte
-    max(const byte& rhs) const noexcept
+    [[nodiscard]] constexpr byte_size
+    max(const byte_size& rhs) const noexcept
     {
-        return byte{value_.max(rhs.value_)};
+        return rhs > *this ? rhs : *this;
     }
 
-    [[nodiscard]] bool
+    [[nodiscard]] constexpr bool
     is_byte() const noexcept
     {
-        return unit_type_ == unit::b;
+        return is(unit::b);
     }
 
-    // IEC names //
+    // clang-format off
+    // IEC names
+    [[nodiscard]] constexpr bool is_kibibyte() const noexcept requires(U == unit_system::iec) { return is(unit::k); }
+    [[nodiscard]] constexpr bool is_mebibyte() const noexcept requires(U == unit_system::iec) { return is(unit::m); }
+    [[nodiscard]] constexpr bool is_gibibyte() const noexcept requires(U == unit_system::iec) { return is(unit::g); }
+    [[nodiscard]] constexpr bool is_tebibyte() const noexcept requires(U == unit_system::iec) { return is(unit::t); }
+    [[nodiscard]] constexpr bool is_pebibyte() const noexcept requires(U == unit_system::iec) { return is(unit::p); }
+    [[nodiscard]] constexpr bool is_exbibyte() const noexcept requires(U == unit_system::iec) { return is(unit::e); }
+    [[nodiscard]] constexpr bool is_zebibyte() const noexcept requires(U == unit_system::iec) { return is(unit::z); }
+    [[nodiscard]] constexpr bool is_yobibyte() const noexcept requires(U == unit_system::iec) { return is(unit::y); }
+    [[nodiscard]] constexpr bool is_robibyte() const noexcept requires(U == unit_system::iec) { return is(unit::r); }
+    [[nodiscard]] constexpr bool is_quebibyte() const noexcept requires(U == unit_system::iec) { return is(unit::q); }
 
-    [[nodiscard]] bool
-    is_kibibyte() const noexcept
-        requires(B == base::iec)
-    {
-        return unit_type_ == unit::k;
-    }
-
-    [[nodiscard]] bool
-    is_mebibyte() const noexcept
-        requires(B == base::iec)
-    {
-        return unit_type_ == unit::m;
-    }
-
-    [[nodiscard]] bool
-    is_gibibyte() const noexcept
-        requires(B == base::iec)
-    {
-        return unit_type_ == unit::g;
-    }
-
-    [[nodiscard]] bool
-    is_tebibyte() const noexcept
-        requires(B == base::iec)
-    {
-        return unit_type_ == unit::t;
-    }
-
-    [[nodiscard]] bool
-    is_pebibyte() const noexcept
-        requires(B == base::iec)
-    {
-        return unit_type_ == unit::p;
-    }
-
-    [[nodiscard]] bool
-    is_exbibyte() const noexcept
-        requires(B == base::iec)
-    {
-        return unit_type_ == unit::e;
-    }
-
-    [[nodiscard]] bool
-    is_zebibyte() const noexcept
-        requires(B == base::iec)
-    {
-        return unit_type_ == unit::z;
-    }
-
-    [[nodiscard]] bool
-    is_yobibyte() const noexcept
-        requires(B == base::iec)
-    {
-        return unit_type_ == unit::y;
-    }
-
-    [[nodiscard]] bool
-    is_robibyte() const noexcept
-        requires(B == base::iec)
-    {
-        return unit_type_ == unit::r;
-    }
-
-    [[nodiscard]] bool
-    is_qubibyte() const noexcept
-        requires(B == base::iec)
-    {
-        return unit_type_ == unit::q;
-    }
-
-    // SI names //
-
-    [[nodiscard]] bool
-    is_kilobyte() const noexcept
-        requires(B == base::si)
-    {
-        return unit_type_ == unit::k;
-    }
-
-    [[nodiscard]] bool
-    is_megabyte() const noexcept
-        requires(B == base::si)
-    {
-        return unit_type_ == unit::m;
-    }
-
-    [[nodiscard]] bool
-    is_gigabyte() const noexcept
-        requires(B == base::si)
-    {
-        return unit_type_ == unit::g;
-    }
-
-    [[nodiscard]] bool
-    is_terrabyte() const noexcept
-        requires(B == base::si)
-    {
-        return unit_type_ == unit::t;
-    }
-
-    [[nodiscard]] bool
-    is_petabyte() const noexcept
-        requires(B == base::si)
-    {
-        return unit_type_ == unit::p;
-    }
-
-    [[nodiscard]] bool
-    is_exabyte() const noexcept
-        requires(B == base::si)
-    {
-        return unit_type_ == unit::e;
-    }
-
-    [[nodiscard]] bool
-    is_zettabyte() const noexcept
-        requires(B == base::si)
-    {
-        return unit_type_ == unit::z;
-    }
-
-    [[nodiscard]] bool
-    is_yottabyte() const noexcept
-        requires(B == base::si)
-    {
-        return unit_type_ == unit::y;
-    }
-
-    [[nodiscard]] bool
-    is_ronnabyte() const noexcept
-        requires(B == base::si)
-    {
-        return unit_type_ == unit::r;
-    }
-
-    [[nodiscard]] bool
-    is_quettabyte() const noexcept
-        requires(B == base::si)
-    {
-        return unit_type_ == unit::q;
-    }
+    // SI names
+    [[nodiscard]] constexpr bool is_kilobyte() const noexcept requires(U == unit_system::si) { return is(unit::k); }
+    [[nodiscard]] constexpr bool is_megabyte() const noexcept requires(U == unit_system::si) { return is(unit::m); }
+    [[nodiscard]] constexpr bool is_gigabyte() const noexcept requires(U == unit_system::si) { return is(unit::g); }
+    [[nodiscard]] constexpr bool is_terabyte() const noexcept requires(U == unit_system::si) { return is(unit::t); }
+    [[nodiscard]] constexpr bool is_petabyte() const noexcept requires(U == unit_system::si) { return is(unit::p); }
+    [[nodiscard]] constexpr bool is_exabyte() const noexcept requires(U == unit_system::si) { return is(unit::e); }
+    [[nodiscard]] constexpr bool is_zettabyte() const noexcept requires(U == unit_system::si) { return is(unit::z); }
+    [[nodiscard]] constexpr bool is_yottabyte() const noexcept requires(U == unit_system::si) { return is(unit::y); }
+    [[nodiscard]] constexpr bool is_ronnabyte() const noexcept requires(U == unit_system::si) { return is(unit::r); }
+    [[nodiscard]] constexpr bool is_quettabyte() const noexcept requires(U == unit_system::si) { return is(unit::q); }
+    // clang-format on
 
     /**
-     * @brief Get Formated Size
-     *
-     * - Get the filesize in a formated string with unit size
-     *
-     * @param[in] precision the total number of decimal places to include
-     *
-     * @return The filesize in a std::string
+     * @brief Size with unit suffix.
+     * @param[in] precision number of decimal places, ignored for bytes
      */
     [[nodiscard]] std::string
     format(ztd::u32 precision = 1_u32) const noexcept
     {
-        // do not show decimals for bytes
-        if (is_byte())
+        static constexpr auto labels = []() -> std::array<std::string_view, 11>
         {
-            precision = 0_u32;
-        }
-
-        constexpr auto labels = []() -> std::array<std::string_view, 11>
-        {
-            if constexpr (B == base::iec)
+            if constexpr (U == unit_system::iec)
             {
                 return {"B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB", "RiB", "QiB"};
             }
-            else if constexpr (B == base::si)
+            else
             {
                 return {"B", "kB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB", "RB", "QB"};
             }
         }();
 
+        const auto mag = magnitude();
         return std::format("{:.{}f} {}",
-                           static_cast<float>(quot_.data()) +
-                               (static_cast<float>(rem_.data()) / static_cast<float>(S)),
-                           precision.data(),
-                           labels.at(std::to_underlying(unit_type_)));
+                           static_cast<double>(bytes()) / static_cast<double>(mag.divisor.data()),
+                           mag.index == 0_usize ? 0 : precision.data(),
+                           labels.at(mag.index.data()));
     }
 
-    /**
-     * @brief Convert from IEC to SI
-     *
-     * - A conversion convenience function
-     *
-     * @return A byte<base::iec>
-     */
-    [[nodiscard]] auto
-    as_iec() const noexcept
-        requires(B == base::si)
-    {
-        return byte<base::iec, 1024>(value_);
-    }
-
-    /**
-     * @brief Convert from SI to IEC
-     *
-     * - A conversion convenience function
-     *
-     * @return A byte<base::si>
-     */
-    [[nodiscard]] auto
-    as_si() const noexcept
-        requires(B == base::iec)
-    {
-        return byte<base::si, 1000>(value_);
-    }
-
-    /**
-     * @brief Get the underlying c value
-     * @return The underlying c value
-     */
     [[nodiscard]] constexpr auto
-    data() const noexcept
+    as_iec() const noexcept
+        requires(U == unit_system::si)
+    {
+        return byte_size<unit_system::iec>(value_);
+    }
+
+    [[nodiscard]] constexpr auto
+    as_si() const noexcept
+        requires(U == unit_system::iec)
+    {
+        return byte_size<unit_system::si>(value_);
+    }
+
+    [[nodiscard]] constexpr auto
+    bytes() const noexcept
     {
         return value_.data();
     }
@@ -392,109 +220,115 @@ template<base B, std::size_t S> class byte
         k, // IEC kibibyte / SI kilobyte
         m, // IEC mebibyte / SI megabyte
         g, // IEC gibibyte / SI gigabyte
-        t, // IEC tebibyte / SI terrabyte
+        t, // IEC tebibyte / SI terabyte
         p, // IEC pebibyte / SI petabyte
         e, // IEC exbibyte / SI exabyte
         z, // IEC zebibyte / SI zettabyte
         y, // IEC yobibyte / SI yottabyte
         r, // IEC robibyte / SI ronnabyte
-        q, // IEC qubibyte / SI quettabyte
+        q, // IEC quebibyte / SI quettabyte
     };
 
-    ztd::u64 value_ = 0_u64; // raw size in bytes
-
-    ztd::u64 quot_ = 0_u64;
-    ztd::u64 rem_ = 0_u64;
-
-    unit unit_type_ = unit::b;
-
-    constexpr void
-    calculate() noexcept
+    struct magnitude_info final
     {
-        quot_ = value_;
-        rem_ = 0_u64;
-        ztd::u8 idx = 0_u8;
-        while (quot_ >= S)
+        ztd::usize index; // unit
+        ztd::u64 divisor; // bytes in that unit
+    };
+
+    [[nodiscard]] constexpr magnitude_info
+    magnitude() const noexcept
+    {
+        constexpr auto step = ztd::u64(S);
+
+        magnitude_info result{0_usize, 1_u64};
+        while (value_ / result.divisor >= step)
         {
-            auto [q, r] = quot_.divmod(S);
-            quot_ = q;
-            rem_ = r;
-            idx += 1_u8;
+            result.divisor *= step;
+            result.index += 1_usize;
         }
-        unit_type_ = static_cast<unit>(idx.data());
+        return result;
     }
+
+    [[nodiscard]] constexpr bool
+    is(const unit u) const noexcept
+    {
+        return magnitude().index == ztd::usize(std::to_underlying(u));
+    }
+
+    ztd::u64 value_ = 0_u64;
 };
 
-using byte_iec = byte<base::iec, 1024>;
-using byte_si = byte<base::si, 1000>;
+using iec_size = byte_size<unit_system::iec>;
+using si_size = byte_size<unit_system::si>;
 
-/**
- * Convenience Wrapper
- */
+using byte_iec [[deprecated("help: use ztd::iec_size")]] = iec_size;
+using byte_si [[deprecated("help: use ztd::si_size")]] = si_size;
+
 [[nodiscard]] inline std::string
-format_filesize(const ztd::u64 size_in_bytes, const base b = base::iec,
+format_filesize(const ztd::u64 size_in_bytes, const unit_system u = unit_system::iec,
                 const ztd::u32 precision = 1_u32) noexcept
 {
-    if (b == base::iec)
-    {
-        return byte_iec(size_in_bytes).format(precision);
-    }
-    else
-    {
-        return byte_si(size_in_bytes).format(precision);
-    }
+    return u == unit_system::iec ? iec_size(size_in_bytes).format(precision)
+                                 : si_size(size_in_bytes).format(precision);
 }
 
-namespace byte_iec_literals
+namespace detail
 {
+[[nodiscard]] consteval ztd::u64
+size_literal(ztd::u64 value, ztd::u64 step, ztd::u32 exponent)
+{
+    return value.strict_mul(step.strict_pow(exponent));
+}
+} // namespace detail
+
 // clang-format off
-consteval byte_iec operator""_B(unsigned long long v)   { return ztd::byte_iec{v}; }
-consteval byte_iec operator""_KiB(unsigned long long v) { return ztd::byte_iec{v * 1024}; }
-consteval byte_iec operator""_MiB(unsigned long long v) { return ztd::byte_iec{v * 1024 * 1024}; }
-consteval byte_iec operator""_GiB(unsigned long long v) { return ztd::byte_iec{v * 1024 * 1024 * 1024}; }
-consteval byte_iec operator""_TiB(unsigned long long v) { return ztd::byte_iec{v * 1024 * 1024 * 1024 * 1024}; }
-consteval byte_iec operator""_PiB(unsigned long long v) { return ztd::byte_iec{v * 1024 * 1024 * 1024 * 1024 * 1024}; }
-consteval byte_iec operator""_EiB(unsigned long long v) { return ztd::byte_iec{v * 1024 * 1024 * 1024 * 1024 * 1024 * 1024}; }
-// consteval byte_iec operator""_ZiB(unsigned long long v) { return ztd::byte_iec{v * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024}; }
-// consteval byte_iec operator""_YiB(unsigned long long v) { return ztd::byte_iec{v * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024}; }
-// consteval byte_iec operator""_RiB(unsigned long long v) { return ztd::byte_iec{v * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024}; }
-// consteval byte_iec operator""_QiB(unsigned long long v) { return ztd::byte_iec{v * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024}; }
-// clang-format on
+namespace literals::iec_size_literals
+{
+consteval iec_size operator""_B(unsigned long long v)   { return iec_size{detail::size_literal(v, 1024, 0)}; }
+consteval iec_size operator""_KiB(unsigned long long v) { return iec_size{detail::size_literal(v, 1024, 1)}; }
+consteval iec_size operator""_MiB(unsigned long long v) { return iec_size{detail::size_literal(v, 1024, 2)}; }
+consteval iec_size operator""_GiB(unsigned long long v) { return iec_size{detail::size_literal(v, 1024, 3)}; }
+consteval iec_size operator""_TiB(unsigned long long v) { return iec_size{detail::size_literal(v, 1024, 4)}; }
+consteval iec_size operator""_PiB(unsigned long long v) { return iec_size{detail::size_literal(v, 1024, 5)}; }
+consteval iec_size operator""_EiB(unsigned long long v) { return iec_size{detail::size_literal(v, 1024, 6)}; }
+consteval iec_size operator""_ZiB(unsigned long long v) { return iec_size{detail::size_literal(v, 1024, 7)}; }
+consteval iec_size operator""_YiB(unsigned long long v) { return iec_size{detail::size_literal(v, 1024, 8)}; }
+consteval iec_size operator""_RiB(unsigned long long v) { return iec_size{detail::size_literal(v, 1024, 9)}; }
+consteval iec_size operator""_QiB(unsigned long long v) { return iec_size{detail::size_literal(v, 1024, 10)}; }
 } // namespace byte_iec_literals
 
-namespace byte_si_literals
+namespace literals::si_size_literals
 {
-// clang-format off
-consteval byte_si operator""_B(unsigned long long v)  { return ztd::byte_si{v}; }
-consteval byte_si operator""_kB(unsigned long long v) { return ztd::byte_si{v * 1000}; }
-consteval byte_si operator""_MB(unsigned long long v) { return ztd::byte_si{v * 1000 * 1000}; }
-consteval byte_si operator""_GB(unsigned long long v) { return ztd::byte_si{v * 1000 * 1000 * 1000}; }
-consteval byte_si operator""_TB(unsigned long long v) { return ztd::byte_si{v * 1000 * 1000 * 1000 * 1000}; }
-consteval byte_si operator""_PB(unsigned long long v) { return ztd::byte_si{v * 1000 * 1000 * 1000 * 1000 * 1000}; }
-consteval byte_si operator""_EB(unsigned long long v) { return ztd::byte_si{v * 1000 * 1000 * 1000 * 1000 * 1000 * 1000}; }
-// consteval byte_si operator""_ZB(unsigned long long v) { return ztd::byte_si{v * 1000 * 1000 * 1000 * 1000 * 1000 * 1000 * 1000}; }
-// consteval byte_si operator""_YB(unsigned long long v) { return ztd::byte_si{v * 1000 * 1000 * 1000 * 1000 * 1000 * 1000 * 1000 * 1000}; }
-// consteval byte_si operator""_RB(unsigned long long v) { return ztd::byte_si{v * 1000 * 1000 * 1000 * 1000 * 1000 * 1000 * 1000 * 1000 * 1000}; }
-// consteval byte_si operator""_QB(unsigned long long v) { return ztd::byte_si{v * 1000 * 1000 * 1000 * 1000 * 1000 * 1000 * 1000 * 1000 * 1000 * 1000}; }
-// clang-format on
+consteval si_size operator""_B(unsigned long long v)  { return si_size{detail::size_literal(v, 1000, 0)}; }
+consteval si_size operator""_kB(unsigned long long v) { return si_size{detail::size_literal(v, 1000, 1)}; }
+consteval si_size operator""_MB(unsigned long long v) { return si_size{detail::size_literal(v, 1000, 2)}; }
+consteval si_size operator""_GB(unsigned long long v) { return si_size{detail::size_literal(v, 1000, 3)}; }
+consteval si_size operator""_TB(unsigned long long v) { return si_size{detail::size_literal(v, 1000, 4)}; }
+consteval si_size operator""_PB(unsigned long long v) { return si_size{detail::size_literal(v, 1000, 5)}; }
+consteval si_size operator""_EB(unsigned long long v) { return si_size{detail::size_literal(v, 1000, 6)}; }
+consteval si_size operator""_ZB(unsigned long long v) { return si_size{detail::size_literal(v, 1000, 7)}; }
+consteval si_size operator""_YB(unsigned long long v) { return si_size{detail::size_literal(v, 1000, 8)}; }
+consteval si_size operator""_RB(unsigned long long v) { return si_size{detail::size_literal(v, 1000, 9)}; }
+consteval si_size operator""_QB(unsigned long long v) { return si_size{detail::size_literal(v, 1000, 10)}; }
 } // namespace byte_si_literals
+// clang-format on
+
+namespace [[deprecated("help: use literals::iec_size_literals")]] byte_iec_literals
+{
+using namespace literals::iec_size_literals;
+}
+
+namespace [[deprecated("help: use literals::si_size_literals")]] byte_si_literals
+{
+using namespace literals::si_size_literals;
+}
 } // namespace ztd
 
-// ztd::byte_iec std::format support
-template<> struct std::formatter<ztd::byte_iec> : std::formatter<std::string>
+template<ztd::unit_system U, std::size_t S>
+struct std::formatter<ztd::byte_size<U, S>> : std::formatter<std::string>
 {
     auto
-    format(const ztd::byte_iec& obj, format_context& ctx) const
-    {
-        return std::formatter<std::string>::format(obj.format(), ctx);
-    }
-};
-
-// ztd::byte_si std::format support
-template<> struct std::formatter<ztd::byte_si> : std::formatter<std::string>
-{
-    auto
-    format(const ztd::byte_si& obj, format_context& ctx) const
+    format(const ztd::byte_size<U, S>& obj, format_context& ctx) const
     {
         return std::formatter<std::string>::format(obj.format(), ctx);
     }

@@ -19,19 +19,19 @@
 
 #include "ztd/detail/byte_size.hxx"
 
-TEST_SUITE("ztd::byte_si assignment")
+TEST_SUITE("ztd::si_size assignment")
 {
     TEST_CASE("assignment")
     {
-        const auto a1 = ztd::byte_si{1024ull};
-        const auto b1 = ztd::byte_si{1024ull};
-        const auto c1 = ztd::byte_si{1024ull};
-        const auto d1 = ztd::byte_si{1024ull};
+        const auto a1 = ztd::si_size{1024ull};
+        const auto b1 = ztd::si_size{1024ull};
+        const auto c1 = ztd::si_size{1024ull};
+        const auto d1 = ztd::si_size{1024ull};
 
-        auto a2 = ztd::byte_si{0ull};
-        auto b2 = ztd::byte_si{0ull};
-        auto c2 = ztd::byte_si{0ull};
-        auto d2 = ztd::byte_si{0ull};
+        auto a2 = ztd::si_size{0ull};
+        auto b2 = ztd::si_size{0ull};
+        auto c2 = ztd::si_size{0ull};
+        auto d2 = ztd::si_size{0ull};
 
         a2 = a1;
         b2 = b1;

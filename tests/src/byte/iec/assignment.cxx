@@ -19,19 +19,19 @@
 
 #include "ztd/detail/byte_size.hxx"
 
-TEST_SUITE("ztd::byte_iec assignment")
+TEST_SUITE("ztd::iec_size assignment")
 {
     TEST_CASE("assignment")
     {
-        const auto a1 = ztd::byte_iec{1024ull};
-        const auto b1 = ztd::byte_iec{1024ull};
-        const auto c1 = ztd::byte_iec{1024ull};
-        const auto d1 = ztd::byte_iec{1024ull};
+        const auto a1 = ztd::iec_size{1024ull};
+        const auto b1 = ztd::iec_size{1024ull};
+        const auto c1 = ztd::iec_size{1024ull};
+        const auto d1 = ztd::iec_size{1024ull};
 
-        auto a2 = ztd::byte_iec{0_u64};
-        auto b2 = ztd::byte_iec{0_u64};
-        auto c2 = ztd::byte_iec{0_u64};
-        auto d2 = ztd::byte_iec{0_u64};
+        auto a2 = ztd::iec_size{0_u64};
+        auto b2 = ztd::iec_size{0_u64};
+        auto c2 = ztd::iec_size{0_u64};
+        auto d2 = ztd::iec_size{0_u64};
 
         a2 = a1;
         b2 = b1;

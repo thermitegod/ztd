@@ -20,22 +20,22 @@
 #include "byte/si/utils.hxx"
 #include "ztd/detail/byte_size.hxx"
 
-TEST_SUITE("ztd::byte_si functions")
+TEST_SUITE("ztd::si_size functions")
 {
-    using namespace ztd::byte_si_literals;
+    using namespace ztd::literals::si_size_literals;
 
     TEST_CASE("std::formatter ")
     {
         SUBCASE("basic")
         {
-            CHECK(ztd::byte_iec(0ull).format() == "0 B");
+            CHECK(ztd::iec_size(0ull).format() == "0 B");
             CHECK(std::format("{}", 0_B) == "0 B");
         }
     }
 
     TEST_CASE("size zero")
     {
-        CHECK(ztd::byte_si(0ull).format() == "0 B");
+        CHECK(ztd::si_size(0ull).format() == "0 B");
         CHECK((0_B).format() == "0 B");
     }
 
@@ -43,35 +43,35 @@ TEST_SUITE("ztd::byte_si functions")
     {
         std::string formatted;
 
-        const auto size01 = ztd::byte_si{4488998912ull};
+        const auto size01 = ztd::si_size{4488998912ull};
         formatted = size01.format();
         CHECK(formatted == "4.5 GB");
 
-        const auto size02 = ztd::byte_si{12544835584ull};
+        const auto size02 = ztd::si_size{12544835584ull};
         formatted = size02.format();
         CHECK(formatted == "12.5 GB");
 
-        const auto size03 = ztd::byte_si{111031328768ull};
+        const auto size03 = ztd::si_size{111031328768ull};
         formatted = size03.format();
         CHECK(formatted == "111.0 GB");
 
-        const auto size04 = ztd::byte_si{249008676864ull};
+        const auto size04 = ztd::si_size{249008676864ull};
         formatted = size04.format();
         CHECK(formatted == "249.0 GB");
 
-        const auto size05 = ztd::byte_si{5973753856ull};
+        const auto size05 = ztd::si_size{5973753856ull};
         formatted = size05.format();
         CHECK(formatted == "6.0 GB");
 
-        const auto size06 = ztd::byte_si{942819ull};
+        const auto size06 = ztd::si_size{942819ull};
         formatted = size06.format();
         CHECK(formatted == "942.8 kB");
 
-        const auto size07 = ztd::byte_si{19260ull};
+        const auto size07 = ztd::si_size{19260ull};
         formatted = size07.format();
         CHECK(formatted == "19.3 kB");
 
-        const auto size08 = ztd::byte_si{360ull};
+        const auto size08 = ztd::si_size{360ull};
         formatted = size08.format();
         CHECK(formatted == "360 B");
     }
@@ -210,7 +210,7 @@ TEST_SUITE("ztd::byte_si functions")
             CHECK_FALSE(size.is_kilobyte());
             CHECK_FALSE(size.is_megabyte());
             CHECK_FALSE(size.is_gigabyte());
-            CHECK_FALSE(size.is_terrabyte());
+            CHECK_FALSE(size.is_terabyte());
             CHECK_FALSE(size.is_petabyte());
             CHECK_FALSE(size.is_exabyte());
             CHECK_FALSE(size.is_zettabyte());
@@ -227,7 +227,7 @@ TEST_SUITE("ztd::byte_si functions")
             CHECK(size.is_kilobyte());
             CHECK_FALSE(size.is_megabyte());
             CHECK_FALSE(size.is_gigabyte());
-            CHECK_FALSE(size.is_terrabyte());
+            CHECK_FALSE(size.is_terabyte());
             CHECK_FALSE(size.is_petabyte());
             CHECK_FALSE(size.is_exabyte());
             CHECK_FALSE(size.is_zettabyte());
@@ -244,7 +244,7 @@ TEST_SUITE("ztd::byte_si functions")
             CHECK_FALSE(size.is_kilobyte());
             CHECK(size.is_megabyte());
             CHECK_FALSE(size.is_gigabyte());
-            CHECK_FALSE(size.is_terrabyte());
+            CHECK_FALSE(size.is_terabyte());
             CHECK_FALSE(size.is_petabyte());
             CHECK_FALSE(size.is_exabyte());
             CHECK_FALSE(size.is_zettabyte());
@@ -261,7 +261,7 @@ TEST_SUITE("ztd::byte_si functions")
             CHECK_FALSE(size.is_kilobyte());
             CHECK_FALSE(size.is_megabyte());
             CHECK(size.is_gigabyte());
-            CHECK_FALSE(size.is_terrabyte());
+            CHECK_FALSE(size.is_terabyte());
             CHECK_FALSE(size.is_petabyte());
             CHECK_FALSE(size.is_exabyte());
             CHECK_FALSE(size.is_zettabyte());
@@ -270,7 +270,7 @@ TEST_SUITE("ztd::byte_si functions")
             CHECK_FALSE(size.is_quettabyte());
         }
 
-        SUBCASE("is_terrabyte")
+        SUBCASE("is_terabyte")
         {
             const auto size = 1_TB;
 
@@ -278,7 +278,7 @@ TEST_SUITE("ztd::byte_si functions")
             CHECK_FALSE(size.is_kilobyte());
             CHECK_FALSE(size.is_megabyte());
             CHECK_FALSE(size.is_gigabyte());
-            CHECK(size.is_terrabyte());
+            CHECK(size.is_terabyte());
             CHECK_FALSE(size.is_petabyte());
             CHECK_FALSE(size.is_exabyte());
             CHECK_FALSE(size.is_zettabyte());
@@ -295,7 +295,7 @@ TEST_SUITE("ztd::byte_si functions")
             CHECK_FALSE(size.is_kilobyte());
             CHECK_FALSE(size.is_megabyte());
             CHECK_FALSE(size.is_gigabyte());
-            CHECK_FALSE(size.is_terrabyte());
+            CHECK_FALSE(size.is_terabyte());
             CHECK(size.is_petabyte());
             CHECK_FALSE(size.is_exabyte());
             CHECK_FALSE(size.is_zettabyte());
@@ -312,7 +312,7 @@ TEST_SUITE("ztd::byte_si functions")
             CHECK_FALSE(size.is_kilobyte());
             CHECK_FALSE(size.is_megabyte());
             CHECK_FALSE(size.is_gigabyte());
-            CHECK_FALSE(size.is_terrabyte());
+            CHECK_FALSE(size.is_terabyte());
             CHECK_FALSE(size.is_petabyte());
             CHECK(size.is_exabyte());
             CHECK_FALSE(size.is_zettabyte());
@@ -324,8 +324,8 @@ TEST_SUITE("ztd::byte_si functions")
 
     TEST_CASE("min/max")
     {
-        const ztd::byte_si x = 1_kB;
-        const ztd::byte_si y = 512_B;
+        const ztd::si_size x = 1_kB;
+        const ztd::si_size y = 512_B;
 
         CHECK(x.max(y) == x);
         CHECK(x.min(y) == y);
@@ -335,7 +335,7 @@ TEST_SUITE("ztd::byte_si functions")
     {
         const auto x = 1_MB;
 
-        CHECK(x.as_iec() == ztd::byte_iec{x.data()});
-        CHECK(x.as_iec().format() == ztd::byte_iec{x.data()}.format());
+        CHECK(x.as_iec() == ztd::iec_size{x.bytes()});
+        CHECK(x.as_iec().format() == ztd::iec_size{x.bytes()}.format());
     }
 }

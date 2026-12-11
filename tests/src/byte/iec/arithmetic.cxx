@@ -19,9 +19,9 @@
 
 #include "ztd/detail/byte_size.hxx"
 
-TEST_SUITE("ztd::byte_iec arithmetic")
+TEST_SUITE("ztd::iec_size arithmetic")
 {
-    using namespace ztd::byte_iec_literals;
+    using namespace ztd::literals::iec_size_literals;
 
     // operator+
     TEST_CASE("operator plus")
@@ -128,7 +128,7 @@ TEST_SUITE("ztd::byte_iec arithmetic")
     {
         const auto val = 127_B;
         const auto mod = 2ull;
-        CHECK(ztd::byte_iec{val.data() % mod} == 1_B);
+        CHECK(ztd::iec_size{val.bytes() % mod} == 1_B);
     }
 
     // operator%

@@ -22,22 +22,22 @@
 #include "byte/iec/utils.hxx"
 #include "ztd/detail/byte_size.hxx"
 
-TEST_SUITE("ztd::byte_iec functions")
+TEST_SUITE("ztd::iec_size functions")
 {
-    using namespace ztd::byte_iec_literals;
+    using namespace ztd::literals::iec_size_literals;
 
     TEST_CASE("std::formatter")
     {
         SUBCASE("basic")
         {
-            CHECK(ztd::byte_iec(0ull).format() == "0 B");
+            CHECK(ztd::iec_size(0ull).format() == "0 B");
             CHECK(std::format("{}", 0_B) == "0 B");
         }
     }
 
     TEST_CASE("size zero")
     {
-        CHECK(ztd::byte_iec(0ull).format() == "0 B");
+        CHECK(ztd::iec_size(0ull).format() == "0 B");
         CHECK((0_B).format() == "0 B");
     }
 
@@ -45,35 +45,35 @@ TEST_SUITE("ztd::byte_iec functions")
     {
         std::string formatted;
 
-        const auto size01 = ztd::byte_iec{4488998912ull};
+        const auto size01 = ztd::iec_size{4488998912ull};
         formatted = size01.format();
         CHECK(formatted == "4.2 GiB");
 
-        const auto size02 = ztd::byte_iec{12544835584ull};
+        const auto size02 = ztd::iec_size{12544835584ull};
         formatted = size02.format();
         CHECK(formatted == "11.7 GiB");
 
-        const auto size03 = ztd::byte_iec{111031328768ull};
+        const auto size03 = ztd::iec_size{111031328768ull};
         formatted = size03.format();
         CHECK(formatted == "103.4 GiB");
 
-        const auto size04 = ztd::byte_iec{249008676864ull};
+        const auto size04 = ztd::iec_size{249008676864ull};
         formatted = size04.format();
         CHECK(formatted == "231.9 GiB");
 
-        const auto size05 = ztd::byte_iec{5973753856ull};
+        const auto size05 = ztd::iec_size{5973753856ull};
         formatted = size05.format();
         CHECK(formatted == "5.6 GiB");
 
-        const auto size06 = ztd::byte_iec{942819ull};
+        const auto size06 = ztd::iec_size{942819ull};
         formatted = size06.format();
         CHECK(formatted == "920.7 KiB");
 
-        const auto size07 = ztd::byte_iec{19260ull};
+        const auto size07 = ztd::iec_size{19260ull};
         formatted = size07.format();
         CHECK(formatted == "18.8 KiB");
 
-        const auto size08 = ztd::byte_iec{360ull};
+        const auto size08 = ztd::iec_size{360ull};
         formatted = size08.format();
         CHECK(formatted == "360 B");
     }
@@ -218,7 +218,7 @@ TEST_SUITE("ztd::byte_iec functions")
             CHECK_FALSE(size.is_zebibyte());
             CHECK_FALSE(size.is_yobibyte());
             CHECK_FALSE(size.is_robibyte());
-            CHECK_FALSE(size.is_qubibyte());
+            CHECK_FALSE(size.is_quebibyte());
         }
 
         SUBCASE("is_kibibyte")
@@ -235,7 +235,7 @@ TEST_SUITE("ztd::byte_iec functions")
             CHECK_FALSE(size.is_zebibyte());
             CHECK_FALSE(size.is_yobibyte());
             CHECK_FALSE(size.is_robibyte());
-            CHECK_FALSE(size.is_qubibyte());
+            CHECK_FALSE(size.is_quebibyte());
         }
 
         SUBCASE("is_mebibyte")
@@ -252,7 +252,7 @@ TEST_SUITE("ztd::byte_iec functions")
             CHECK_FALSE(size.is_zebibyte());
             CHECK_FALSE(size.is_yobibyte());
             CHECK_FALSE(size.is_robibyte());
-            CHECK_FALSE(size.is_qubibyte());
+            CHECK_FALSE(size.is_quebibyte());
         }
 
         SUBCASE("is_gibibyte")
@@ -269,7 +269,7 @@ TEST_SUITE("ztd::byte_iec functions")
             CHECK_FALSE(size.is_zebibyte());
             CHECK_FALSE(size.is_yobibyte());
             CHECK_FALSE(size.is_robibyte());
-            CHECK_FALSE(size.is_qubibyte());
+            CHECK_FALSE(size.is_quebibyte());
         }
 
         SUBCASE("is_tebibyte")
@@ -286,7 +286,7 @@ TEST_SUITE("ztd::byte_iec functions")
             CHECK_FALSE(size.is_zebibyte());
             CHECK_FALSE(size.is_yobibyte());
             CHECK_FALSE(size.is_robibyte());
-            CHECK_FALSE(size.is_qubibyte());
+            CHECK_FALSE(size.is_quebibyte());
         }
 
         SUBCASE("is_pebibyte")
@@ -303,7 +303,7 @@ TEST_SUITE("ztd::byte_iec functions")
             CHECK_FALSE(size.is_zebibyte());
             CHECK_FALSE(size.is_yobibyte());
             CHECK_FALSE(size.is_robibyte());
-            CHECK_FALSE(size.is_qubibyte());
+            CHECK_FALSE(size.is_quebibyte());
         }
 
         SUBCASE("is_exbibyte")
@@ -320,14 +320,14 @@ TEST_SUITE("ztd::byte_iec functions")
             CHECK_FALSE(size.is_zebibyte());
             CHECK_FALSE(size.is_yobibyte());
             CHECK_FALSE(size.is_robibyte());
-            CHECK_FALSE(size.is_qubibyte());
+            CHECK_FALSE(size.is_quebibyte());
         }
     }
 
     TEST_CASE("min/max")
     {
-        const ztd::byte_iec x = 1_KiB;
-        const ztd::byte_iec y = 512_B;
+        const ztd::iec_size x = 1_KiB;
+        const ztd::iec_size y = 512_B;
 
         CHECK(x.max(y) == x);
         CHECK(x.min(y) == y);
@@ -335,9 +335,9 @@ TEST_SUITE("ztd::byte_iec functions")
 
     TEST_CASE("as_si")
     {
-        const ztd::byte_iec x = 1_MiB;
+        const ztd::iec_size x = 1_MiB;
 
-        CHECK(x.as_si() == ztd::byte_si{x.data()});
-        CHECK(x.as_si().format() == ztd::byte_si{x.data()}.format());
+        CHECK(x.as_si() == ztd::si_size{x.bytes()});
+        CHECK(x.as_si().format() == ztd::si_size{x.bytes()}.format());
     }
 }

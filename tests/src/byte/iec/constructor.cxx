@@ -19,21 +19,21 @@
 
 #include "ztd/detail/byte_size.hxx"
 
-TEST_SUITE("ztd::byte_iec constructor")
+TEST_SUITE("ztd::iec_size constructor")
 {
     TEST_CASE("default init")
     {
-        const ztd::byte_iec x;
-        CHECK(x.data() == 0);
+        const ztd::iec_size x;
+        CHECK(x.bytes() == 0);
     }
 
     TEST_CASE("init")
     {
-        const auto value = ztd::byte_iec{1024ull};
-        const ztd::byte_iec original = value;
+        const auto value = ztd::iec_size{1024ull};
+        const ztd::iec_size original = value;
 
         CHECK(value == original);
-        CHECK(ztd::byte_iec(value) == original);
-        CHECK(value.data() == 1024ull);
+        CHECK(ztd::iec_size(value) == original);
+        CHECK(value.bytes() == 1024ull);
     }
 }

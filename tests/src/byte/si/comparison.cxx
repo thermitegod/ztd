@@ -19,13 +19,13 @@
 
 #include "ztd/detail/byte_size.hxx"
 
-TEST_SUITE("ztd::byte_si comparison")
+TEST_SUITE("ztd::si_size comparison")
 {
     // operator==
     TEST_CASE("operator equals")
     {
-        const auto big = ztd::byte_si{std::numeric_limits<std::uint64_t>::max()};
-        const auto small = ztd::byte_si{std::numeric_limits<std::uint64_t>::min()};
+        const auto big = ztd::si_size{std::numeric_limits<std::uint64_t>::max()};
+        const auto small = ztd::si_size{std::numeric_limits<std::uint64_t>::min()};
 
         CHECK(big == big);
         CHECK(small == small);
@@ -35,8 +35,8 @@ TEST_SUITE("ztd::byte_si comparison")
     // operator!=
     TEST_CASE("operator not equals ")
     {
-        const auto big = ztd::byte_si{std::numeric_limits<std::uint64_t>::max()};
-        const auto small = ztd::byte_si{std::numeric_limits<std::uint64_t>::min()};
+        const auto big = ztd::si_size{std::numeric_limits<std::uint64_t>::max()};
+        const auto small = ztd::si_size{std::numeric_limits<std::uint64_t>::min()};
 
         CHECK_FALSE(big != big);
         CHECK_FALSE(small != small);
@@ -46,8 +46,8 @@ TEST_SUITE("ztd::byte_si comparison")
     // operator>
     TEST_CASE("operator greater than")
     {
-        const auto big = ztd::byte_si{std::numeric_limits<std::uint64_t>::max()};
-        const auto small = ztd::byte_si{std::numeric_limits<std::uint64_t>::min()};
+        const auto big = ztd::si_size{std::numeric_limits<std::uint64_t>::max()};
+        const auto small = ztd::si_size{std::numeric_limits<std::uint64_t>::min()};
 
         CHECK_FALSE(small > small);
         CHECK_FALSE(small > big);
@@ -59,8 +59,8 @@ TEST_SUITE("ztd::byte_si comparison")
     // operator>=
     TEST_CASE("operator greater than or equals")
     {
-        const auto big = ztd::byte_si{std::numeric_limits<std::uint64_t>::max()};
-        const auto small = ztd::byte_si{std::numeric_limits<std::uint64_t>::min()};
+        const auto big = ztd::si_size{std::numeric_limits<std::uint64_t>::max()};
+        const auto small = ztd::si_size{std::numeric_limits<std::uint64_t>::min()};
 
         CHECK(small >= small);
         CHECK_FALSE(small >= big);
@@ -72,8 +72,8 @@ TEST_SUITE("ztd::byte_si comparison")
     // operator<
     TEST_CASE("operator less than")
     {
-        const auto big = ztd::byte_si{std::numeric_limits<std::uint64_t>::max()};
-        const auto small = ztd::byte_si{std::numeric_limits<std::uint64_t>::min()};
+        const auto big = ztd::si_size{std::numeric_limits<std::uint64_t>::max()};
+        const auto small = ztd::si_size{std::numeric_limits<std::uint64_t>::min()};
 
         CHECK_FALSE(small < small);
         CHECK(small < big);
@@ -85,8 +85,8 @@ TEST_SUITE("ztd::byte_si comparison")
     // operator<=
     TEST_CASE("operator less than or equals")
     {
-        const auto big = ztd::byte_si{std::numeric_limits<std::uint64_t>::max()};
-        const auto small = ztd::byte_si{std::numeric_limits<std::uint64_t>::min()};
+        const auto big = ztd::si_size{std::numeric_limits<std::uint64_t>::max()};
+        const auto small = ztd::si_size{std::numeric_limits<std::uint64_t>::min()};
 
         CHECK(small <= small);
         CHECK(small <= big);

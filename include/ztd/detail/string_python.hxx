@@ -415,23 +415,19 @@ center(std::string_view str, ztd::u32 width, char fillchar = ' ') noexcept
  * @return The number of non-overlapping occurrences of substring sub
  * in the string
  */
-[[nodiscard]] inline ztd::u64
+[[nodiscard]] constexpr ztd::u64
 count(std::string_view str, std::string_view find) noexcept
 {
-    if (str.empty() || find.empty())
+    std::uint64_t result = 0;
+    if (!find.empty())
     {
-        return 0_u64;
+        for (auto pos = str.find(find); pos != std::string_view::npos;
+             pos = str.find(find, pos + find.size()))
+        {
+            ++result;
+        }
     }
-
-    ztd::u64 count = 0_u64;
-    std::string_view::size_type pos = 0;
-
-    while ((pos = str.find(find, pos)) != std::string_view::npos)
-    {
-        count += 1_u64;
-        pos += find.size();
-    }
-    return count;
+    return result;
 }
 
 /**
@@ -443,23 +439,10 @@ count(std::string_view str, std::string_view find) noexcept
  * @return The number of non-overlapping occurrences of substring sub
  * in the string
  */
-[[nodiscard]] inline u64
+[[nodiscard]] constexpr ztd::u64
 count(std::string_view str, char find) noexcept
 {
-    if (str.empty())
-    {
-        return 0_u64;
-    }
-
-    ztd::u64 count = 0_u64;
-    std::string_view::size_type pos = 0;
-
-    while ((pos = str.find(find, pos)) != std::string_view::npos)
-    {
-        count += 1_u64;
-        pos += 1;
-    }
-    return count;
+    return static_cast<std::uint64_t>(std::ranges::count(str, find));
 }
 
 /**
@@ -473,15 +456,17 @@ count(std::string_view str, char find) noexcept
  * @return The number of non-overlapping occurrences of substring sub
  * in the range of 'start, end'.
  */
-[[nodiscard]] inline u64
+[[nodiscard]] constexpr ztd::u64
 count(std::string_view str, std::string_view find, ztd::usize start,
       ztd::usize end = std::string_view::npos) noexcept
 {
-    if (start >= end)
+    const std::size_t first = start.data();
+    const std::size_t last = end.data();
+    if (first >= last || first >= str.size())
     {
         return 0_u64;
     }
-    return count(str.substr(start.data(), (end - start).data()), find);
+    return ztd::count(str.substr(first, last - first), find);
 }
 
 /**
@@ -495,15 +480,11 @@ count(std::string_view str, std::string_view find, ztd::usize start,
  * @return The number of non-overlapping occurrences of substring sub
  * in the range of 'start, end'.
  */
-[[nodiscard]] inline u64
-count(std::string_view str, char find, usize start,
+[[nodiscard]] constexpr ztd::u64
+count(std::string_view str, char find, ztd::usize start,
       ztd::usize end = std::string_view::npos) noexcept
 {
-    if (start >= end)
-    {
-        return 0_u64;
-    }
-    return count(str.substr(start.data(), (end - start).data()), find);
+    return ztd::count(str, std::string_view{&find, 1}, start, end);
 }
 
 /**

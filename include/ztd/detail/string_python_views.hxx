@@ -29,6 +29,31 @@
 
 namespace ztd::views
 {
+namespace detail
+{
+[[nodiscard]] constexpr std::size_t
+line_break_size(std::string_view str) noexcept
+{
+    if (str.starts_with("\r\n"))
+    {
+        return 2;
+    }
+    if (std::string_view{"\n\r\v\f\x1c\x1d\x1e"}.contains(str.front()))
+    {
+        return 1;
+    }
+    if (str.starts_with("\xC2\x85")) // U+0085
+    {
+        return 2;
+    }
+    if (str.starts_with("\xE2\x80\xA8") || str.starts_with("\xE2\x80\xA9")) // U+2028, U+2029
+    {
+        return 3;
+    }
+    return 0;
+}
+} // namespace detail
+
 /**
  * @brief split, non owning view.
  *
@@ -276,5 +301,42 @@ rpartition(std::string_view str, char sep) noexcept
         return {std::string_view{}, std::string_view{}, str};
     }
     return {str.substr(0, pos), str.substr(pos, 1), str.substr(pos + 1)};
+}
+
+/**
+ * @brief splitlines
+ *
+ * - Split the string at line boundaries
+ *
+ * @param[in] str The string to be split
+ * @param[in] keepends keep line boundaries
+ *
+ * @return Return a list of the lines in the string, breaking at
+ * line boundaries. Line breaks are not included in the resulting
+ * list unless keepends is given and true
+ */
+[[nodiscard]] constexpr std::vector<std::string_view>
+splitlines(std::string_view str, bool keepends = false) noexcept
+{
+    std::vector<std::string_view> result;
+    std::size_t begin = 0;
+    std::size_t index = 0;
+    while (index < str.size())
+    {
+        const auto size = detail::line_break_size(str.substr(index));
+        if (size == 0)
+        {
+            ++index;
+            continue;
+        }
+        result.push_back(str.substr(begin, index - begin + (keepends ? size : 0)));
+        index += size;
+        begin = index;
+    }
+    if (begin < str.size())
+    {
+        result.push_back(str.substr(begin));
+    }
+    return result;
 }
 } // namespace ztd::views

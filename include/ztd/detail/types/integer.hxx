@@ -36,9 +36,9 @@
 
 #include "../concepts.hxx"
 #include "../from_string.hxx"
-#include "../panic.hxx"
 #include "../random.hxx"
 #include "integer_type.hxx"
+#include "panic.hxx"
 #include "results.hxx"
 
 #if defined(MIN)
@@ -116,7 +116,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] static constexpr integer
     strict_create(const T v) noexcept
     {
-        panic_if(!std::in_range<value_type>(v), panic_type::convert);
+        detail::panic_if(!std::in_range<value_type>(v), detail::panic_type::convert);
         return unchecked_create(v);
     }
 
@@ -381,28 +381,28 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     operator<<(const T rhs) const noexcept
     {
-        return shl(shift_amount(rhs, panic_type::shl));
+        return shl(shift_amount(rhs, detail::panic_type::shl));
     }
 
     template<integer_tag T>
     [[nodiscard]] constexpr integer
     operator<<(const integer<T> rhs) const noexcept
     {
-        return shl(shift_amount(rhs.value_, panic_type::shl));
+        return shl(shift_amount(rhs.value_, detail::panic_type::shl));
     }
 
     template<is_builtin_integer T>
     constexpr integer&
     operator<<=(const T rhs) noexcept
     {
-        return *this = shl(shift_amount(rhs, panic_type::shl));
+        return *this = shl(shift_amount(rhs, detail::panic_type::shl));
     }
 
     template<integer_tag T>
     constexpr integer&
     operator<<=(const integer<T> rhs) noexcept
     {
-        return *this = shl(shift_amount(rhs.value_, panic_type::shl));
+        return *this = shl(shift_amount(rhs.value_, detail::panic_type::shl));
     }
 
     // bit shift right
@@ -411,26 +411,26 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     operator>>(const T rhs) const noexcept
     {
-        return shr(shift_amount(rhs, panic_type::shr));
+        return shr(shift_amount(rhs, detail::panic_type::shr));
     }
     template<integer_tag T>
     [[nodiscard]] constexpr integer
     operator>>(const integer<T> rhs) const noexcept
     {
-        return shr(shift_amount(rhs.value_, panic_type::shr));
+        return shr(shift_amount(rhs.value_, detail::panic_type::shr));
     }
 
     template<is_builtin_integer T>
     constexpr integer&
     operator>>=(const T rhs) noexcept
     {
-        return *this = shr(shift_amount(rhs, panic_type::shr));
+        return *this = shr(shift_amount(rhs, detail::panic_type::shr));
     }
     template<integer_tag T>
     constexpr integer&
     operator>>=(const integer<T> rhs) noexcept
     {
-        return *this = shr(shift_amount(rhs.value_, panic_type::shr));
+        return *this = shr(shift_amount(rhs.value_, detail::panic_type::shr));
     }
 
     // comparison operators
@@ -1199,7 +1199,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     saturating_div(const integer rhs) const noexcept
     {
-        panic_if(rhs == 0, panic_type::div_zero);
+        detail::panic_if(rhs == 0, detail::panic_type::div_zero);
 
         return unchecked_create(std::saturating_div(value_, rhs.value_));
     }
@@ -1327,7 +1327,7 @@ template<integer_tag Tag> class integer final
     strict_abs() const noexcept
         requires(tag::is_signed)
     {
-        return to_strict(overflowing_abs(), panic_type::neg);
+        return to_strict(overflowing_abs(), detail::panic_type::neg);
     }
 
     /**
@@ -1337,7 +1337,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_add(const integer rhs) const noexcept
     {
-        return to_strict(overflowing_add(rhs), panic_type::add);
+        return to_strict(overflowing_add(rhs), detail::panic_type::add);
     }
 
     /**
@@ -1348,7 +1348,7 @@ template<integer_tag Tag> class integer final
     strict_add_signed(const signed_t rhs) const noexcept
         requires(tag::is_unsigned)
     {
-        return to_strict(overflowing_add_signed(rhs), panic_type::add);
+        return to_strict(overflowing_add_signed(rhs), detail::panic_type::add);
     }
 
     /**
@@ -1359,7 +1359,7 @@ template<integer_tag Tag> class integer final
     strict_add_unsigned(const unsigned_t rhs) const noexcept
         requires(tag::is_signed)
     {
-        return to_strict(overflowing_add_unsigned(rhs), panic_type::add);
+        return to_strict(overflowing_add_unsigned(rhs), detail::panic_type::add);
     }
 
     /**
@@ -1369,7 +1369,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_sub(const integer rhs) const noexcept
     {
-        return to_strict(overflowing_sub(rhs), panic_type::sub);
+        return to_strict(overflowing_sub(rhs), detail::panic_type::sub);
     }
 
     /**
@@ -1380,7 +1380,7 @@ template<integer_tag Tag> class integer final
     strict_sub_signed(const signed_t rhs) const noexcept
         requires(tag::is_unsigned)
     {
-        return to_strict(overflowing_sub_signed(rhs), panic_type::sub);
+        return to_strict(overflowing_sub_signed(rhs), detail::panic_type::sub);
     }
 
     /**
@@ -1391,7 +1391,7 @@ template<integer_tag Tag> class integer final
     strict_sub_unsigned(const unsigned_t rhs) const noexcept
         requires(tag::is_signed)
     {
-        return to_strict(overflowing_sub_unsigned(rhs), panic_type::sub);
+        return to_strict(overflowing_sub_unsigned(rhs), detail::panic_type::sub);
     }
 
     /**
@@ -1401,7 +1401,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_mul(const integer rhs) const noexcept
     {
-        return to_strict(overflowing_mul(rhs), panic_type::mul);
+        return to_strict(overflowing_mul(rhs), detail::panic_type::mul);
     }
 
     /**
@@ -1411,7 +1411,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_div(const integer rhs) const noexcept
     {
-        return to_strict(overflowing_div(rhs), panic_type::div);
+        return to_strict(overflowing_div(rhs), detail::panic_type::div);
     }
 
     /**
@@ -1424,7 +1424,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_div_down(const integer rhs) const noexcept
     {
-        return to_strict(overflowing_div_down(rhs), panic_type::div);
+        return to_strict(overflowing_div_down(rhs), detail::panic_type::div);
     }
 
     /**
@@ -1435,7 +1435,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_div_up(const integer rhs) const noexcept
     {
-        return to_strict(overflowing_div_up(rhs), panic_type::div);
+        return to_strict(overflowing_div_up(rhs), detail::panic_type::div);
     }
 
     /**
@@ -1446,7 +1446,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_div_floor(const integer rhs) const noexcept
     {
-        return to_strict(overflowing_div_floor(rhs), panic_type::div);
+        return to_strict(overflowing_div_floor(rhs), detail::panic_type::div);
     }
 
     /**
@@ -1457,7 +1457,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_div_ceil(const integer rhs) const noexcept
     {
-        return to_strict(overflowing_div_ceil(rhs), panic_type::div);
+        return to_strict(overflowing_div_ceil(rhs), detail::panic_type::div);
     }
 
     /**
@@ -1469,7 +1469,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_div_euclid(const integer rhs) const noexcept
     {
-        return to_strict(overflowing_div_euclid(rhs), panic_type::div);
+        return to_strict(overflowing_div_euclid(rhs), detail::panic_type::div);
     }
 
     /**
@@ -1479,7 +1479,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_rem(const integer rhs) const noexcept
     {
-        return to_strict(overflowing_rem(rhs), panic_type::rem);
+        return to_strict(overflowing_rem(rhs), detail::panic_type::rem);
     }
 
     /**
@@ -1489,7 +1489,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_rem_euclid(const integer rhs) const noexcept
     {
-        return to_strict(overflowing_rem_euclid(rhs), panic_type::rem);
+        return to_strict(overflowing_rem_euclid(rhs), detail::panic_type::rem);
     }
 
     /**
@@ -1499,7 +1499,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_neg() const noexcept
     {
-        return to_strict(overflowing_neg(), panic_type::neg);
+        return to_strict(overflowing_neg(), detail::panic_type::neg);
     }
 
     /**
@@ -1509,7 +1509,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_pow(const integer<detail::u32> exp) const noexcept
     {
-        return to_strict(overflowing_pow(exp), panic_type::mul);
+        return to_strict(overflowing_pow(exp), detail::panic_type::mul);
     }
 
     /**
@@ -1519,7 +1519,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_shl(const integer<detail::u32> rhs) const noexcept
     {
-        return to_strict(overflowing_shl(rhs), panic_type::shl);
+        return to_strict(overflowing_shl(rhs), detail::panic_type::shl);
     }
 
     /**
@@ -1529,7 +1529,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     strict_shr(const integer<detail::u32> rhs) const noexcept
     {
-        return to_strict(overflowing_shr(rhs), panic_type::shr);
+        return to_strict(overflowing_shr(rhs), detail::panic_type::shr);
     }
 
     /**
@@ -1720,7 +1720,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_rem(const integer rhs) const noexcept
     {
-        panic_if(rhs == 0, panic_type::rem_zero);
+        detail::panic_if(rhs == 0, detail::panic_type::rem_zero);
 
         if constexpr (tag::is_signed)
         {
@@ -1739,7 +1739,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_rem_euclid(const integer rhs) const noexcept
     {
-        panic_if(rhs == 0, panic_type::rem_zero);
+        detail::panic_if(rhs == 0, detail::panic_type::rem_zero);
 
         if constexpr (tag::is_signed)
         {
@@ -2279,7 +2279,7 @@ template<integer_tag Tag> class integer final
         {
             if constexpr (is_strict_math)
             {
-                ztd::panic("next power of two overflow");
+                detail::panic_if(true, detail::panic_type::next_power);
             }
             else
             {
@@ -2405,7 +2405,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     clamp(const integer min, const integer max) const noexcept
     {
-        ztd::panic_if(min > max, "min must be less than or equal to max");
+        detail::panic_if(min > max, detail::panic_type::min_max);
         return unchecked_create(std::clamp(value_, min.value_, max.value_));
     }
 
@@ -2538,9 +2538,9 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr divmod_result<integer>
     strict_divmod(const integer rhs) const noexcept
     {
-        panic_if(rhs == 0, panic_type::div_zero);
+        detail::panic_if(rhs == 0, detail::panic_type::div_zero);
         auto [q, r, overflow] = overflowing_divmod(rhs);
-        panic_if(overflow, panic_type::div);
+        detail::panic_if(overflow, detail::panic_type::div);
         return divmod_result{q, r};
     }
 
@@ -2578,8 +2578,8 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<detail::u32>
     ilog(const integer base) const noexcept
     {
-        ztd::panic_if(*this <= 0, "argument of integer logarithm must be positive");
-        ztd::panic_if(base < 2, "base of integer logarithm must be at least 2");
+        detail::panic_if(*this <= 0, detail::panic_type::log_argument);
+        detail::panic_if(base < 2, detail::panic_type::log_base);
 
         using U = std::make_unsigned_t<value_type>;
         const U b = static_cast<U>(base.value_);
@@ -2601,7 +2601,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer<detail::u32>
     ilog2() const noexcept
     {
-        ztd::panic_if(*this <= 0, "argument of integer logarithm must be positive");
+        detail::panic_if(*this <= 0, detail::panic_type::log_argument);
 
         auto u = static_cast<std::make_unsigned_t<value_type>>(value_);
         return integer<detail::u32>::unchecked_create(std::bit_width(u) - 1);
@@ -2666,7 +2666,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     isqrt() const noexcept
     {
-        ztd::panic_if(*this < 0, "argument of integer square root cannot be negative");
+        detail::panic_if(*this < 0, detail::panic_type::sqrt_argument);
 
         using U = std::make_unsigned_t<value_type>;
         U r = 0;
@@ -2731,7 +2731,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_next_multiple_of(const integer rhs) const noexcept
     {
-        panic_if(rhs == 0, panic_type::rem_zero);
+        detail::panic_if(rhs == 0, detail::panic_type::rem_zero);
 
         if constexpr (tag::is_signed)
         {
@@ -2769,7 +2769,7 @@ template<integer_tag Tag> class integer final
         const auto result = overflowing_next_multiple_of(rhs);
         if constexpr (is_strict_math)
         {
-            return to_strict(result, panic_type::add);
+            return to_strict(result, detail::panic_type::add);
         }
         else
         {
@@ -2872,68 +2872,13 @@ template<integer_tag Tag> class integer final
 #endif
 
   private:
-    enum class panic_type : std::uint8_t
-    {
-        add,
-        sub,
-        mul,
-        div,
-        div_zero,
-        rem,
-        rem_zero,
-        neg,
-        shr,
-        shl,
-        convert,
-    };
-
-    [[noreturn, gnu::cold, gnu::noinline]] static void
-    panic_impl(const panic_type e) noexcept
-    {
-        switch (e)
-        {
-            case panic_type::add:
-                ztd::panic("attempt to add with overflow");
-            case panic_type::sub:
-                ztd::panic("attempt to subtract with overflow");
-            case panic_type::mul:
-                ztd::panic("attempt to multiply with overflow");
-            case panic_type::div:
-                ztd::panic("attempt to divide with overflow");
-            case panic_type::div_zero:
-                ztd::panic("attempt to divide by zero");
-            case panic_type::rem:
-                ztd::panic("attempt to calculate the remainder with overflow");
-            case panic_type::rem_zero:
-                ztd::panic("attempt to calculate the remainder with a divisor of zero");
-            case panic_type::neg:
-                ztd::panic("attempt to negate with overflow");
-            case panic_type::shr:
-                ztd::panic("attempt to shift right with overflow");
-            case panic_type::shl:
-                ztd::panic("attempt to shift left with overflow");
-            case panic_type::convert:
-                ztd::panic("attempt to create integer overflows");
-        }
-        std::unreachable();
-    }
-
-    static constexpr void
-    panic_if(const bool cond, const panic_type t) noexcept
-    {
-        if (cond) [[unlikely]]
-        {
-            panic_impl(t);
-        }
-    }
-
     template<is_builtin_integer T>
     [[nodiscard]] static constexpr value_type
     convert(const T rhs) noexcept
     {
         if constexpr (!is_lossless_convertible<T, value_type> && is_strict_math)
         {
-            panic_if(!std::in_range<value_type>(rhs), panic_type::convert);
+            detail::panic_if(!std::in_range<value_type>(rhs), detail::panic_type::convert);
         }
         return static_cast<value_type>(rhs);
     }
@@ -2949,9 +2894,9 @@ template<integer_tag Tag> class integer final
     }
 
     [[nodiscard]] static constexpr integer
-    to_strict(const overflow_result<integer> r, const panic_type t) noexcept
+    to_strict(const overflow_result<integer> r, const detail::panic_type t) noexcept
     {
-        panic_if(r.overflow, t);
+        detail::panic_if(r.overflow, t);
         return r.value;
     }
 
@@ -2963,11 +2908,11 @@ template<integer_tag Tag> class integer final
 
     template<is_builtin_integer T>
     [[nodiscard]] static constexpr integer<detail::u32>
-    shift_amount(const T n, [[maybe_unused]] const panic_type t) noexcept
+    shift_amount(const T n, [[maybe_unused]] const detail::panic_type t) noexcept
     {
         if constexpr (is_strict_math)
         {
-            panic_if(std::cmp_less(n, 0), t);
+            detail::panic_if(std::cmp_less(n, 0), t);
             return integer<detail::u32>::unchecked_create(std::saturating_cast<std::uint32_t>(n));
         }
         else
@@ -2988,7 +2933,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr overflow_result<integer>
     overflowing_div_impl(const integer rhs) const noexcept
     {
-        panic_if(rhs == 0, panic_type::div_zero);
+        detail::panic_if(rhs == 0, detail::panic_type::div_zero);
 
         if constexpr (tag::is_signed)
         {

@@ -19,11 +19,10 @@
 
 #include <algorithm>
 #include <array>
-#include <format>
-#include <ranges>
-#include <span>
 #include <string_view>
 #include <vector>
+
+#include <cstddef>
 
 #include "types.hxx"
 
@@ -221,7 +220,7 @@ partition(std::string_view str, std::string_view sep) noexcept
     const auto pos = sep.empty() ? std::string_view::npos : str.find(sep);
     if (pos == std::string_view::npos)
     {
-        return {str, std::string_view{}, std::string_view{}};
+        return {str, {}, {}};
     }
     return {str.substr(0, pos), str.substr(pos, sep.size()), str.substr(pos + sep.size())};
 }
@@ -242,12 +241,7 @@ partition(std::string_view str, std::string_view sep) noexcept
 [[nodiscard]] constexpr std::array<std::string_view, 3>
 partition(std::string_view str, char sep) noexcept
 {
-    const auto pos = str.find(sep);
-    if (pos == std::string_view::npos)
-    {
-        return {str, std::string_view{}, std::string_view{}};
-    }
-    return {str.substr(0, pos), str.substr(pos, 1), str.substr(pos + 1)};
+    return partition(str, std::string_view{&sep, 1});
 }
 
 /**
@@ -269,7 +263,7 @@ rpartition(std::string_view str, std::string_view sep) noexcept
     const auto pos = sep.empty() ? std::string_view::npos : str.rfind(sep);
     if (pos == std::string_view::npos)
     {
-        return {std::string_view{}, std::string_view{}, str};
+        return {{{}, {}, str}};
     }
     return {str.substr(0, pos), str.substr(pos, sep.size()), str.substr(pos + sep.size())};
 }
@@ -290,12 +284,7 @@ rpartition(std::string_view str, std::string_view sep) noexcept
 [[nodiscard]] constexpr std::array<std::string_view, 3>
 rpartition(std::string_view str, char sep) noexcept
 {
-    const auto pos = str.rfind(sep);
-    if (pos == std::string_view::npos)
-    {
-        return {std::string_view{}, std::string_view{}, str};
-    }
-    return {str.substr(0, pos), str.substr(pos, 1), str.substr(pos + 1)};
+    return rpartition(str, std::string_view{&sep, 1});
 }
 
 /**

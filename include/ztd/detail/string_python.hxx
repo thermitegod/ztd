@@ -1140,43 +1140,16 @@ splitlines(std::string_view str, bool keepends = false) noexcept
  * The original string is returned if width is less than or equal to
  * string length.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 zfill(std::string_view str, ztd::usize width) noexcept
 {
-    if (str.size() >= width)
+    std::string result(str);
+    const std::size_t w = width.data();
+    if (w > str.size())
     {
-        return std::string(str);
+        const std::size_t sign = str.starts_with('+') || str.starts_with('-') ? 1 : 0;
+        result.insert(sign, w - str.size(), '0');
     }
-
-    const usize w = width.as<usize>() - usize::saturating_create(str.size());
-
-    std::string result;
-    result.reserve(w.data());
-    if (str.empty())
-    {
-        result.append(w.data(), '0');
-    }
-    else
-    {
-        if (str.at(0) == '+')
-        {
-            result.append("+");
-            result.append(w.data(), '0');
-            result.append(str, 1);
-        }
-        else if (str.at(0) == '-')
-        {
-            result.append("-");
-            result.append(w.data(), '0');
-            result.append(str, 1);
-        }
-        else
-        {
-            result.append(w.data(), '0');
-            result.append(str);
-        }
-    }
-
     return result;
 }
 } // namespace ztd

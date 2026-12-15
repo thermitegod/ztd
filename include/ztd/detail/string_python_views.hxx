@@ -32,6 +32,13 @@ namespace ztd::views
 namespace detail
 {
 [[nodiscard]] constexpr std::size_t
+split_limit(ztd::i32 maxsplit) noexcept
+{
+    const auto value = maxsplit.data();
+    return value < 0 ? std::string_view::npos : static_cast<std::size_t>(value);
+}
+
+[[nodiscard]] constexpr std::size_t
 line_break_size(std::string_view str) noexcept
 {
     if (str.starts_with("\r\n"))
@@ -76,26 +83,23 @@ line_break_size(std::string_view str) noexcept
 [[nodiscard]] constexpr std::vector<std::string_view>
 split(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i32) noexcept
 {
-    if (str.empty() || sep.empty() || maxsplit == 0_i32)
+    if (str.empty() || sep.empty())
     {
         return {str};
     }
 
     std::vector<std::string_view> result;
-    auto remaining = str;
-    while (maxsplit < 0_i32 || result.size() < maxsplit)
+    for (auto left = detail::split_limit(maxsplit); left != 0; --left)
     {
-        const auto pos = remaining.find(sep);
+        const auto pos = str.find(sep);
         if (pos == std::string_view::npos)
         {
             break;
         }
-
-        result.emplace_back(remaining.substr(0, pos));
-        remaining.remove_prefix(pos + sep.size());
+        result.push_back(str.substr(0, pos));
+        str.remove_prefix(pos + sep.size());
     }
-
-    result.emplace_back(remaining);
+    result.push_back(str);
     return result;
 }
 
@@ -121,27 +125,23 @@ split(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i3
 [[nodiscard]] constexpr std::vector<std::string_view>
 rsplit(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i32) noexcept
 {
-    if (str.empty() || sep.empty() || maxsplit == 0_i32)
+    if (str.empty() || sep.empty())
     {
         return {str};
     }
 
     std::vector<std::string_view> result;
-    auto end = str.size();
-
-    while (maxsplit < 0_i32 || result.size() < maxsplit)
+    for (auto left = detail::split_limit(maxsplit); left != 0; --left)
     {
-        const auto pos = str.substr(0, end).rfind(sep);
+        const auto pos = str.rfind(sep);
         if (pos == std::string_view::npos)
         {
             break;
         }
-
-        result.emplace_back(str.substr(pos + sep.size(), end - pos - sep.size()));
-        end = pos;
+        result.push_back(str.substr(pos + sep.size()));
+        str = str.substr(0, pos);
     }
-
-    result.emplace_back(str.substr(0, end));
+    result.push_back(str);
     std::ranges::reverse(result);
     return result;
 }

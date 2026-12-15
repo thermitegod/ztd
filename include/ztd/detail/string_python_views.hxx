@@ -202,6 +202,66 @@ strip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
 }
 
 /**
+ * @brief remove_prefix
+ *
+ * @param[in] str The string to be parsed for a given prefix
+ * @param[in] prefix The string prefix
+ *
+ * @return If the string starts with the prefix string, return
+ * the string without the prefix. Otherwise, return the original string.
+ */
+[[nodiscard]] constexpr std::string_view
+remove_prefix(std::string_view str, std::string_view prefix) noexcept
+{
+    return str.starts_with(prefix) ? str.substr(prefix.size()) : str;
+}
+
+/**
+ * @brief remove_prefix
+ *
+ * @param[in] str The string to be parsed for a given prefix
+ * @param[in] prefix The string prefix
+ *
+ * @return If the string starts with the prefix string, return
+ * the string without the prefix. Otherwise, return the original string.
+ */
+[[nodiscard]] constexpr std::string_view
+remove_prefix(std::string_view str, char prefix) noexcept
+{
+    return str.starts_with(prefix) ? str.substr(1) : str;
+}
+
+/**
+ * @brief remove_suffix
+ *
+ * @param[in] str The string to be parsed for a given suffix
+ * @param[in] suffix The string suffix
+ *
+ * @return If the string ends with the suffix string, return
+ * the string without the suffix. Otherwise, return the original string.
+ */
+[[nodiscard]] constexpr std::string_view
+remove_suffix(std::string_view str, std::string_view suffix) noexcept
+{
+    return str.ends_with(suffix) ? str.substr(0, str.size() - suffix.size()) : str;
+}
+
+/**
+ * @brief remove_suffix
+ *
+ * @param[in] str The string to be parsed for a given suffix
+ * @param[in] suffix The string suffix
+ *
+ * @return If the string ends with the suffix string, return
+ * the string without the suffix. Otherwise, return the original string.
+ */
+[[nodiscard]] constexpr std::string_view
+remove_suffix(std::string_view str, char suffix) noexcept
+{
+    return str.ends_with(suffix) ? str.substr(0, str.size() - 1) : str;
+}
+
+/**
  * @brief partition, non owning view.
  *
  * - Split the string at the first occurrence of sep

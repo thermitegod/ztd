@@ -76,12 +76,10 @@ random(const T min = std::numeric_limits<T>::lowest(),
  * @brief random - get a random bool
  * @return a random bool
  */
-template<typename T>
+template<std::same_as<bool> T>
 [[nodiscard]] inline T
 random() noexcept
-    requires(std::same_as<T, bool>)
 {
-    static thread_local std::bernoulli_distribution dist(0.5);
-    return dist(detail::rng());
+    return (detail::rng()() & 1u) != 0;
 }
 } // namespace ztd

@@ -32,6 +32,7 @@
 #include <cstdint>
 
 #include "ascii.hxx"
+#include "string_python_views.hxx"
 #include "types.hxx"
 
 /**
@@ -333,36 +334,28 @@ upper(std::string_view str) noexcept
  * the first count occurrences are replaced. If count is not
  * specified or -1, then all occurrences are replaced.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 replace(std::string_view str, std::string_view str_old, std::string_view str_new,
         ztd::i32 count = -1_i32) noexcept
 {
-    if (str.empty() || str_old.empty() || count == 0_i32)
+    if (str_old.empty())
     {
         return std::string(str);
     }
 
     std::string result;
     result.reserve(str.size());
-
-    std::size_t pos = 0;
-    ztd::i32 replaced = 0;
-
-    while (pos < str.size())
+    for (auto left = views::detail::split_limit(count); left != 0; --left)
     {
-        const auto found = str.find(str_old, pos);
-        if (found == std::string_view::npos || (count > 0_i32 && replaced >= count))
+        const auto pos = str.find(str_old);
+        if (pos == std::string_view::npos)
         {
             break;
         }
-
-        result.append(str.substr(pos, found - pos));
-        result.append(str_new);
-        pos = found + str_old.size();
-        replaced += 1;
+        result.append(str.substr(0, pos)).append(str_new);
+        str.remove_prefix(pos + str_old.size());
     }
-
-    result.append(str.substr(pos));
+    result.append(str);
     return result;
 }
 

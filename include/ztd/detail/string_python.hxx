@@ -98,6 +98,18 @@
 
 namespace ztd
 {
+namespace detail
+{
+[[nodiscard]] constexpr std::string
+pad(std::string_view str, std::size_t left, std::size_t right, char fillchar) noexcept
+{
+    std::string result;
+    result.reserve(left + str.size() + right);
+    result.append(left, fillchar).append(str).append(right, fillchar);
+    return result;
+}
+} // namespace detail
+
 /**
  * @brief split
  *
@@ -384,24 +396,13 @@ capitalize(std::string_view str) noexcept
  * string is returned if width is less than or equal to the strings
  * length.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 center(std::string_view str, ztd::u32 width, char fillchar = ' ') noexcept
 {
-    if (str.size() >= width)
-    {
-        return std::string(str);
-    }
-
-    const ztd::usize size = width.as<usize>() - usize::saturating_create(str.size());
-    const ztd::usize pad_l = size / 2_usize;
-    const ztd::usize pad_r = size - pad_l;
-
-    std::string result;
-    result.reserve(size.data());
-    result.append(pad_l.data(), fillchar);
-    result.append(str);
-    result.append(pad_r.data(), fillchar);
-    return result;
+    const std::size_t w = width.data();
+    const std::size_t total = w > str.size() ? w - str.size() : 0;
+    const std::size_t left = (total / 2) + (total & w & 1);
+    return detail::pad(str, left, total - left, fillchar);
 }
 
 /**
@@ -889,21 +890,11 @@ swapcase(std::string_view str) noexcept
  * The original string is returned if width is less than or equal
  * to the strings length.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 ljust(std::string_view str, ztd::usize width, char fillchar = ' ') noexcept
 {
-    if (str.size() >= width)
-    {
-        return std::string(str);
-    }
-
-    const usize w = width - str.size();
-
-    std::string result;
-    result.reserve(w.data());
-    result.append(str);
-    result.append(w.data(), fillchar);
-    return result;
+    const std::size_t w = width.data();
+    return detail::pad(str, 0, w > str.size() ? w - str.size() : 0, fillchar);
 }
 
 /**
@@ -917,21 +908,11 @@ ljust(std::string_view str, ztd::usize width, char fillchar = ' ') noexcept
  * The original string is returned if width is less than or equal
  * to the string length.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 rjust(std::string_view str, ztd::usize width, char fillchar = ' ') noexcept
 {
-    if (str.size() >= width)
-    {
-        return std::string(str);
-    }
-
-    const usize w = width - str.size();
-
-    std::string result;
-    result.reserve(w.data());
-    result.append(w.data(), fillchar);
-    result.append(str);
-    return result;
+    const std::size_t w = width.data();
+    return detail::pad(str, w > str.size() ? w - str.size() : 0, 0, fillchar);
 }
 
 /**

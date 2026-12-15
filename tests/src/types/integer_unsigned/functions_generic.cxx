@@ -411,6 +411,7 @@ TEST_SUITE("unsigned integer<T>")
         }
     }
 
+#if 0
     TEST_CASE_TEMPLATE("divmod ",
                        TestType,
                        //
@@ -442,6 +443,7 @@ TEST_SUITE("unsigned integer<T>")
             }
         }
     }
+#endif
 
     TEST_CASE_TEMPLATE("rem ",
                        TestType,

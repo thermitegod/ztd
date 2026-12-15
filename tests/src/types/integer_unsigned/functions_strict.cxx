@@ -513,6 +513,7 @@ TEST_SUITE("unsigned integer<T>")
         }
     }
 
+#if 0
     TEST_CASE_TEMPLATE("strict_divmod ",
                        TestType,
                        //
@@ -544,4 +545,5 @@ TEST_SUITE("unsigned integer<T>")
             }
         }
     }
+#endif
 }

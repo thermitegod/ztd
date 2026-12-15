@@ -29,7 +29,6 @@
 #include <optional>
 #include <ranges>
 #include <string_view>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -40,6 +39,7 @@
 #include "../panic.hxx"
 #include "../random.hxx"
 #include "integer_type.hxx"
+#include "results.hxx"
 
 #if defined(MIN)
 #undef MIN
@@ -51,12 +51,6 @@
 
 namespace ztd
 {
-template<typename T> struct overflow_result final
-{
-    T value;
-    bool overflow;
-};
-
 template<integer_tag Tag> class integer final
 {
     static constexpr bool is_strict_math = std::same_as<detail::default_math, detail::math_strict>;
@@ -2507,7 +2501,7 @@ template<integer_tag Tag> class integer final
      * @param[in] rhs The denominator
      * @return The quotient and remainder of a division
      */
-    [[nodiscard]] constexpr std::tuple<integer, integer>
+    [[nodiscard]] constexpr divmod_result<integer>
     divmod(const integer rhs) const noexcept
     {
         return {*this / rhs, *this % rhs};
@@ -2519,7 +2513,7 @@ template<integer_tag Tag> class integer final
      * @return The quotient and remainder of a division, or std::nullopt
      * if a overflow, underflow, or other error occured.
      */
-    [[nodiscard]] constexpr std::optional<std::tuple<integer, integer>>
+    [[nodiscard]] constexpr std::optional<divmod_result<integer>>
     checked_divmod(const integer rhs) const noexcept
     {
         if (rhs == 0)
@@ -2532,7 +2526,7 @@ template<integer_tag Tag> class integer final
         {
             return std::nullopt;
         }
-        return std::make_tuple(q, r);
+        return divmod_result{q, r};
     }
 
     /**
@@ -2541,13 +2535,13 @@ template<integer_tag Tag> class integer final
      * @return The quotient and remainder of a division, will panic on any overflow,
      * underflow, or any other error that occured.
      */
-    [[nodiscard]] constexpr std::tuple<integer, integer>
+    [[nodiscard]] constexpr divmod_result<integer>
     strict_divmod(const integer rhs) const noexcept
     {
         panic_if(rhs == 0, panic_type::div_zero);
         auto [q, r, overflow] = overflowing_divmod(rhs);
         panic_if(overflow, panic_type::div);
-        return std::make_tuple(q, r);
+        return divmod_result{q, r};
     }
 
     /**
@@ -2556,11 +2550,11 @@ template<integer_tag Tag> class integer final
      * @return The quotient and remainder of a division, If an overflow would occurred the
      * wrapped values is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer, integer>
+    [[nodiscard]] constexpr divmod_result<integer>
     wrapping_divmod(const integer rhs) const noexcept
     {
         auto [q, r, _] = overflowing_divmod(rhs);
-        return std::make_tuple(q, r);
+        return divmod_result{q, r};
     }
 
     /**
@@ -2569,12 +2563,12 @@ template<integer_tag Tag> class integer final
      * @return The quotient and remainder of a division, If an overflow would occurred the
      * wrapped values is returned.
      */
-    [[nodiscard]] constexpr std::tuple<integer, integer, bool>
+    [[nodiscard]] constexpr overflowing_divmod_result<integer>
     overflowing_divmod(const integer rhs) const noexcept
     {
         auto [q, q_overflow] = overflowing_div(rhs);
         auto [r, r_overflow] = overflowing_rem(rhs);
-        return {q, r, q_overflow || r_overflow};
+        return overflowing_divmod_result{q, r, q_overflow || r_overflow};
     }
 
     /**

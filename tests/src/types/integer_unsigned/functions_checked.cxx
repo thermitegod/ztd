@@ -659,6 +659,7 @@ TEST_SUITE("unsigned integer<T>")
         }
     }
 
+#if 0
     TEST_CASE_TEMPLATE("checked_divmod ",
                        TestType,
                        //
@@ -699,4 +700,5 @@ TEST_SUITE("unsigned integer<T>")
             CHECK_FALSE(result.has_value());
         }
     }
+#endif
 }

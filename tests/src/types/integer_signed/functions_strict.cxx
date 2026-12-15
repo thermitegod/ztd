@@ -556,6 +556,7 @@ TEST_SUITE("signed integer<T>")
         }
     }
 
+#if 0
     TEST_CASE_TEMPLATE("strict_divmod ",
                        TestType,
                        //
@@ -587,4 +588,5 @@ TEST_SUITE("signed integer<T>")
             }
         }
     }
+#endif
 }

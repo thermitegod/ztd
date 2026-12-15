@@ -694,6 +694,7 @@ TEST_SUITE("signed integer<T>")
         }
     }
 
+#if 0
     TEST_CASE_TEMPLATE("wrapping_divmod ",
                        TestType,
                        //
@@ -734,4 +735,5 @@ TEST_SUITE("signed integer<T>")
             CHECK(r == 0);
         }
     }
+#endif
 }

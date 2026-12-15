@@ -107,6 +107,18 @@ namespace ztd
 {
 namespace detail
 {
+[[nodiscard]] constexpr std::vector<std::string>
+owned(const std::vector<std::string_view>& parts) noexcept
+{
+    return {parts.begin(), parts.end()};
+}
+
+[[nodiscard]] constexpr std::array<std::string, 3>
+owned(const std::array<std::string_view, 3>& parts) noexcept
+{
+    return {std::string(parts[0]), std::string(parts[1]), std::string(parts[2])};
+}
+
 [[nodiscard]] constexpr std::string
 pad(std::string_view str, std::size_t left, std::size_t right, char fillchar) noexcept
 {
@@ -145,27 +157,7 @@ all(std::string_view str, std::function_ref<bool(char) const noexcept> predicate
 [[nodiscard]] constexpr std::vector<std::string>
 split(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i32) noexcept
 {
-    if (str.empty() || sep.empty() || maxsplit == 0_i32)
-    {
-        return {std::string(str)};
-    }
-
-    std::vector<std::string> result;
-    auto remaining = str;
-    while (maxsplit < 0_i32 || result.size() < maxsplit)
-    {
-        const auto pos = remaining.find(sep);
-        if (pos == std::string_view::npos)
-        {
-            break;
-        }
-
-        result.emplace_back(remaining.substr(0, pos));
-        remaining.remove_prefix(pos + sep.size());
-    }
-
-    result.emplace_back(remaining);
-    return result;
+    return detail::owned(views::split(str, sep, maxsplit));
 }
 
 /**
@@ -190,29 +182,7 @@ split(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i3
 [[nodiscard]] constexpr std::vector<std::string>
 rsplit(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i32) noexcept
 {
-    if (str.empty() || sep.empty() || maxsplit == 0_i32)
-    {
-        return {std::string(str)};
-    }
-
-    std::vector<std::string> result;
-    auto end = str.size();
-
-    while (maxsplit < 0_i32 || result.size() < maxsplit)
-    {
-        const auto pos = str.substr(0, end).rfind(sep);
-        if (pos == std::string_view::npos)
-        {
-            break;
-        }
-
-        result.emplace_back(str.substr(pos + sep.size(), end - pos - sep.size()));
-        end = pos;
-    }
-
-    result.emplace_back(str.substr(0, end));
-    std::ranges::reverse(result);
-    return result;
+    return detail::owned(views::rsplit(str, sep, maxsplit));
 }
 
 /**
@@ -747,8 +717,7 @@ rjust(std::string_view str, ztd::usize width, char fillchar = ' ') noexcept
 [[nodiscard]] constexpr std::string
 lstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
 {
-    const auto pos = str.find_first_not_of(chars);
-    return pos == std::string_view::npos ? std::string{} : std::string(str.substr(pos));
+    return std::string(views::lstrip(str, chars));
 }
 
 /**
@@ -766,8 +735,7 @@ lstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
 [[nodiscard]] constexpr std::string
 rstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
 {
-    const auto pos = str.find_last_not_of(chars);
-    return pos == std::string_view::npos ? std::string{} : std::string(str.substr(0, pos + 1));
+    return std::string(views::rstrip(str, chars));
 }
 
 /**
@@ -785,12 +753,7 @@ rstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
 [[nodiscard]] constexpr std::string
 strip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
 {
-    const auto first = str.find_first_not_of(chars);
-    if (first == std::string_view::npos)
-    {
-        return {};
-    }
-    return std::string(str.substr(first, str.find_last_not_of(chars) - first + 1));
+    return std::string(views::strip(str, chars));
 }
 
 /**
@@ -803,14 +766,10 @@ strip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
  * the string without the prefix. Otherwise, return a copy of the
  * original string.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 remove_prefix(std::string_view str, std::string_view prefix) noexcept
 {
-    if (!str.starts_with(prefix))
-    {
-        return std::string(str);
-    }
-    return std::string(str.substr(prefix.size()));
+    return std::string(views::remove_prefix(str, prefix));
 }
 
 /**
@@ -823,14 +782,10 @@ remove_prefix(std::string_view str, std::string_view prefix) noexcept
  * the string without the prefix. Otherwise, return a copy of the
  * original string.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 remove_prefix(std::string_view str, char prefix) noexcept
 {
-    if (!str.starts_with(prefix))
-    {
-        return std::string(str);
-    }
-    return std::string(str.substr(1));
+    return std::string(views::remove_prefix(str, prefix));
 }
 
 /**
@@ -843,14 +798,10 @@ remove_prefix(std::string_view str, char prefix) noexcept
  * the string without the suffix. Otherwise, return a copy of the
  * original string.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 remove_suffix(std::string_view str, std::string_view suffix) noexcept
 {
-    if (!str.ends_with(suffix))
-    {
-        return std::string(str);
-    }
-    return std::string(str.substr(0, str.size() - suffix.size()));
+    return std::string(views::remove_suffix(str, suffix));
 }
 
 /**
@@ -863,14 +814,10 @@ remove_suffix(std::string_view str, std::string_view suffix) noexcept
  * the string without the suffix. Otherwise, return a copy of the
  * original string.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 remove_suffix(std::string_view str, char suffix) noexcept
 {
-    if (!str.ends_with(suffix))
-    {
-        return std::string(str);
-    }
-    return std::string(str.substr(0, str.size() - 1));
+    return std::string(views::remove_suffix(str, suffix));
 }
 
 /**
@@ -889,14 +836,7 @@ remove_suffix(std::string_view str, char suffix) noexcept
 [[nodiscard]] constexpr std::array<std::string, 3>
 partition(std::string_view str, std::string_view sep) noexcept
 {
-    const auto pos = sep.empty() ? std::string_view::npos : str.find(sep);
-    if (pos == std::string_view::npos)
-    {
-        return {std::string(str), std::string{}, std::string{}};
-    }
-    return {std::string(str.substr(0, pos)),
-            std::string(sep),
-            std::string(str.substr(pos + sep.size()))};
+    return detail::owned(views::partition(str, sep));
 }
 
 /**
@@ -915,12 +855,7 @@ partition(std::string_view str, std::string_view sep) noexcept
 [[nodiscard]] constexpr std::array<std::string, 3>
 partition(std::string_view str, char sep) noexcept
 {
-    const auto pos = str.find(sep);
-    if (pos == std::string_view::npos)
-    {
-        return {std::string(str), std::string{}, std::string{}};
-    }
-    return {std::string(str.substr(0, pos)), std::string(1, sep), std::string(str.substr(pos + 1))};
+    return detail::owned(views::partition(str, sep));
 }
 
 /**
@@ -939,14 +874,7 @@ partition(std::string_view str, char sep) noexcept
 [[nodiscard]] constexpr std::array<std::string, 3>
 rpartition(std::string_view str, std::string_view sep) noexcept
 {
-    const auto pos = sep.empty() ? std::string_view::npos : str.rfind(sep);
-    if (pos == std::string_view::npos)
-    {
-        return {std::string{}, std::string{}, std::string(str)};
-    }
-    return {std::string(str.substr(0, pos)),
-            std::string(sep),
-            std::string(str.substr(pos + sep.size()))};
+    return detail::owned(views::rpartition(str, sep));
 }
 
 /**
@@ -965,12 +893,7 @@ rpartition(std::string_view str, std::string_view sep) noexcept
 [[nodiscard]] constexpr std::array<std::string, 3>
 rpartition(std::string_view str, char sep) noexcept
 {
-    const auto pos = str.rfind(sep);
-    if (pos == std::string_view::npos)
-    {
-        return {std::string{}, std::string{}, std::string(str)};
-    }
-    return {std::string(str.substr(0, pos)), std::string(1, sep), std::string(str.substr(pos + 1))};
+    return detail::owned(views::rpartition(str, sep));
 }
 
 /**
@@ -985,112 +908,10 @@ rpartition(std::string_view str, char sep) noexcept
  * line boundaries. Line breaks are not included in the resulting
  * list unless keepends is given and true
  */
-[[nodiscard]] inline std::vector<std::string>
+[[nodiscard]] constexpr std::vector<std::string>
 splitlines(std::string_view str, bool keepends = false) noexcept
 {
-    if (str.empty())
-    {
-        return {};
-    }
-
-    auto utf8_next = [str](std::size_t& index) noexcept -> char32_t
-    {
-        char32_t codepoint = 0;
-        const auto c = static_cast<char32_t>(str[index]);
-        if (c < 0x80)
-        { // 1-byte character
-            codepoint = c;
-            index += 1;
-        }
-        else if ((c >> 5) == 0x6)
-        { // 2-byte character
-            codepoint = static_cast<char32_t>((c & 0x1f) << 6);
-            codepoint |= static_cast<char32_t>((str[index + 1] & 0x3f));
-            index += 2;
-        }
-        else if ((c >> 4) == 0xe)
-        { // 3-byte character
-            codepoint = static_cast<char32_t>((c & 0xf) << 12);
-            codepoint |= static_cast<char32_t>((str[index + 1] & 0x3f) << 6);
-            codepoint |= static_cast<char32_t>((str[index + 2] & 0x3f));
-            index += 3;
-        }
-        else if ((c >> 3) == 0x1e)
-        { // 4-byte character
-            codepoint = static_cast<char32_t>((c & 0x7) << 18);
-            codepoint |= static_cast<char32_t>((str[index + 1] & 0x3f) << 12);
-            codepoint |= static_cast<char32_t>((str[index + 2] & 0x3f) << 6);
-            codepoint |= static_cast<char32_t>((str[index + 3] & 0x3f));
-            index += 4;
-        }
-        return codepoint;
-    };
-
-    std::vector<std::string> result;
-
-    bool is_crlf = false;
-    std::string substr;
-    std::size_t index = 0;
-    while (index < str.size())
-    {
-        const char32_t codepoint = utf8_next(index);
-
-        switch (codepoint)
-        {
-            case 0x000d: // Carriage Return
-            {
-                // Special Case
-                // Carriage Return + Line Feed
-                auto i = index;
-                if (i < str.size())
-                {
-                    const auto next_codepoint = utf8_next(i);
-                    if (next_codepoint == '\n')
-                    {
-                        index = i;
-
-                        is_crlf = true;
-                    }
-                }
-            }
-                [[fallthrough]];
-            case 0x000a: // Line Feed
-            case 0x000c: // Form Feed
-            case 0x000b: // Vertical Tabulation
-            case 0x001c: // File Separator
-            case 0x001d: // Group Separator
-            case 0x001e: // Record Separator
-            case 0x0085: // Next Line (C1 Control Code)
-            case 0x2028: // Line Separator
-            case 0x2029: // Paragraph Separator
-            {
-                if (keepends)
-                {
-                    if (is_crlf)
-                    {
-                        substr += '\r';
-                        substr += '\n';
-                    }
-                    else
-                    {
-                        substr += static_cast<std::string::value_type>(codepoint);
-                    }
-                }
-                result.push_back(substr);
-                substr.clear();
-                break;
-            }
-            default:
-                substr += static_cast<std::string::value_type>(codepoint);
-                break;
-        }
-    }
-    if (!substr.empty())
-    {
-        result.push_back(substr);
-    }
-
-    return result;
+    return detail::owned(views::splitlines(str, keepends));
 }
 
 /**

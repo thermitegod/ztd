@@ -17,19 +17,39 @@
 
 #pragma once
 
+#include <algorithm>
+#include <concepts>
 #include <functional>
 #include <memory>
 #include <mutex>
 #include <shared_mutex>
+#include <string>
+#include <string_view>
+#include <type_traits>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
-#include "panic.hxx"
+#include <cstddef>
 
 // Based on <https://gist.github.com/reyoung/87f230ebc0dfc242ad90>
 
 namespace ztd
 {
+namespace detail
+{
+struct string_hash
+{
+    using is_transparent = void;
+
+    [[nodiscard]] std::size_t
+    operator()(std::string_view str) const noexcept
+    {
+        return std::hash<std::string_view>{}(str);
+    }
+};
+} // namespace detail
+
 /**
  * Smart Pointer Key-Value Cache
  *
@@ -44,139 +64,151 @@ namespace ztd
  */
 template<typename KType, typename VType> class smart_cache final
 {
+    static constexpr bool string_key = std::same_as<KType, std::string>;
+
+    using hasher = std::conditional_t<string_key, detail::string_hash, std::hash<KType>>;
+    using lookup_type = std::conditional_t<string_key, std::string_view, const KType&>;
+
   public:
     smart_cache() = default;
     smart_cache(const smart_cache&) = delete;
     smart_cache& operator=(const smart_cache&) = delete;
-    smart_cache(smart_cache&&) noexcept = delete;
-    smart_cache& operator=(smart_cache&&) noexcept = delete;
+    smart_cache(smart_cache&&) = delete;
+    smart_cache& operator=(smart_cache&&) = delete;
     ~smart_cache() = default;
 
     // Element access
 
     [[nodiscard]] std::shared_ptr<VType>
-    at(const KType& key) const noexcept
+    at(lookup_type key) const noexcept
     {
-        std::shared_lock lock(lock_);
+        const std::shared_lock lock(mutex_);
 
-        auto it = storage_.find(key);
-        if (it != storage_.end())
-        {
-            return it->second.lock();
-        }
-        return nullptr;
+        const auto it = storage_.find(key);
+        return it != storage_.end() ? it->second.ref.lock() : nullptr;
     }
 
     // Lookup
 
-    [[nodiscard]] auto
-    count(const KType& key) const noexcept
+    [[nodiscard]] bool
+    contains(lookup_type key) const noexcept
     {
-        std::shared_lock lock(lock_);
+        const std::shared_lock lock(mutex_);
 
-        return storage_.count(key);
+        const auto it = storage_.find(key);
+        return it != storage_.end() && !it->second.ref.expired();
     }
 
-    [[nodiscard]] bool
-    contains(const KType& key) const noexcept
+    [[nodiscard]] std::size_t
+    count(lookup_type key) const noexcept
     {
-        std::shared_lock lock(lock_);
-
-        auto it = storage_.find(key);
-        if (it != storage_.end())
-        {
-            return (it->second.lock() != nullptr);
-        }
-        return false;
+        return contains(key) ? 1 : 0;
     }
 
     [[nodiscard]] std::vector<KType>
     keys() const noexcept
     {
-        std::shared_lock lock(lock_);
+        const std::shared_lock lock(mutex_);
 
-        std::vector<KType> keys;
-        for (const auto& [key, val] : storage_)
+        std::vector<KType> result;
+        result.reserve(storage_.size());
+        for (const auto& [key, entry] : storage_)
         {
-            if (val.lock() != nullptr)
+            if (!entry.ref.expired())
             {
-                keys.emplace_back(key);
+                result.push_back(key);
             }
         }
-        return keys;
+        return result;
     }
 
     [[nodiscard]] std::vector<std::shared_ptr<VType>>
     items() const noexcept
     {
-        std::shared_lock lock(lock_);
+        std::vector<std::shared_ptr<VType>> result;
 
-        std::vector<std::shared_ptr<VType>> items;
-        for (const auto& [key, val] : storage_)
+        const std::shared_lock lock(mutex_);
+        result.reserve(storage_.size());
+        for (const auto& [key, entry] : storage_)
         {
-            auto shared_ptr = val.lock();
-            if (shared_ptr != nullptr)
+            if (auto value = entry.ref.lock())
             {
-                items.emplace_back(shared_ptr);
+                result.push_back(std::move(value));
             }
         }
-        return items;
+        return result;
     }
 
     // Modifiers
 
+    template<std::invocable F>
     [[nodiscard]] std::shared_ptr<VType>
-    create(const KType& key, std::copyable_function<std::shared_ptr<VType>()> creator,
-           const bool keep_internal_reference = false)
+    create(lookup_type key, F&& creator, const bool keep_internal_reference = false)
+        requires(std::convertible_to<std::invoke_result_t<F>, std::shared_ptr<VType>>)
     {
-        std::unique_lock lock(lock_);
+        std::shared_ptr<VType> value;
+
+        const std::unique_lock lock(mutex_);
 
         auto it = storage_.find(key);
         if (it != storage_.end())
         {
-            if (auto ret_val = it->second.lock(); ret_val != nullptr)
+            value = it->second.ref.lock();
+        }
+
+        if (!value)
+        {
+            try
             {
-                return ret_val;
-            } // else fall through because it is a weak_ptr cache.
-        }
+                value = std::invoke(std::forward<F>(creator));
+            }
+            catch (...)
+            {
+                return nullptr;
+            }
+            if (!value)
+            {
+                return nullptr;
+            }
 
-        std::shared_ptr<VType> shared_ptr;
-        try
-        {
-            shared_ptr = creator();
+            if (it != storage_.end())
+            {
+                it->second.ref = value;
+            }
+            else
+            {
+                prune();
+                it = storage_.emplace(KType(key), entry_type{value, nullptr}).first;
+            }
         }
-        catch (...)
-        {
-            return nullptr;
-        }
-
-        std::shared_ptr<VType> ret_val(shared_ptr);
-        storage_.insert_or_assign(key, ret_val);
 
         if (keep_internal_reference)
         {
-            storage_permanent_.insert_or_assign(key, ret_val);
+            it->second.pinned = value;
         }
-
-        return ret_val;
+        return value;
     }
 
     void
     clear() noexcept
     {
-        std::unique_lock lock(lock_);
+        storage_type discarded;
 
-        storage_permanent_.clear();
-        storage_.clear();
+        const std::unique_lock lock(mutex_);
+        discarded.swap(storage_);
     }
 
     void
-    erase(const KType& key) noexcept
+    erase(lookup_type key) noexcept
     {
-        std::unique_lock lock(lock_);
+        std::shared_ptr<VType> discarded;
 
-        storage_permanent_.erase(key);
-        storage_.erase(key);
+        const std::unique_lock lock(mutex_);
+        if (const auto it = storage_.find(key); it != storage_.end())
+        {
+            discarded = std::move(it->second.pinned);
+            storage_.erase(it);
+        }
     }
 
     // Capacity
@@ -184,40 +216,42 @@ template<typename KType, typename VType> class smart_cache final
     [[nodiscard]] bool
     empty() const noexcept
     {
-        std::shared_lock lock(lock_);
+        const std::shared_lock lock(mutex_);
 
-        for (const auto& [key, val] : storage_)
-        {
-            if (val.lock() != nullptr)
-            {
-                return false;
-            }
-        }
-        return true;
+        return std::ranges::all_of(storage_, is_expired);
     }
 
-    [[nodiscard]] auto
+    [[nodiscard]] std::size_t
     size() const noexcept
     {
-        std::shared_lock lock(lock_);
+        const std::shared_lock lock(mutex_);
 
-        std::size_t count = 0;
-        for (const auto& [key, val] : storage_)
-        {
-            if (val.lock() != nullptr)
-            {
-                count += 1;
-            }
-        }
-        return count;
+        return storage_.size() -
+               static_cast<std::size_t>(std::ranges::count_if(storage_, is_expired));
     }
 
   private:
-    mutable std::shared_mutex lock_;
+    struct entry_type final
+    {
+        std::weak_ptr<VType> ref;
+        std::shared_ptr<VType> pinned;
+    };
 
-    std::unordered_map<KType, std::weak_ptr<VType>> storage_;
-    // This is only used to hold a reference to prevent an object from being deleted
-    // when no one else holds a reference.
-    std::unordered_map<KType, std::shared_ptr<VType>> storage_permanent_;
+    using storage_type = std::unordered_map<KType, entry_type, hasher, std::equal_to<>>;
+
+    static bool
+    is_expired(const storage_type::value_type& item) noexcept
+    {
+        return item.second.ref.expired();
+    }
+
+    void
+    prune()
+    {
+        std::erase_if(storage_, is_expired);
+    }
+
+    mutable std::shared_mutex mutex_;
+    storage_type storage_;
 };
 } // namespace ztd

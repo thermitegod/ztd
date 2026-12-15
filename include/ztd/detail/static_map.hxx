@@ -19,10 +19,15 @@
 
 #include <algorithm>
 #include <array>
+#include <concepts>
 #include <initializer_list>
 #include <ranges>
 #include <stdexcept>
 #include <utility>
+
+#include <cstddef>
+
+#include "panic.hxx"
 
 // https://www.youtube.com/watch?v=INn3xa4pMfg
 
@@ -31,41 +36,98 @@ namespace ztd
 template<typename KType, typename VType, std::size_t Size> class static_map final
 {
   public:
-    constexpr explicit static_map(std::initializer_list<std::pair<KType, VType>> l) noexcept
-        : data_{}
+    using key_type = KType;
+    using mapped_type = VType;
+    using value_type = std::pair<KType, VType>;
+    using size_type = std::size_t;
+    using const_iterator = std::array<value_type, Size>::const_iterator;
+
+    constexpr explicit static_map(std::initializer_list<value_type> items) noexcept
     {
-        std::ranges::copy(l, data_.begin());
-        // needs to be sorted for std::ranges::binary_search
-        std::ranges::sort(data_, {}, &std::pair<KType, VType>::first);
+        assign(items);
     }
 
-    constexpr static_map() = delete;
-    constexpr static_map(const static_map&) = default;
-    constexpr static_map(static_map&&) noexcept = default;
-    constexpr static_map& operator=(const static_map&) = delete;
-    constexpr static_map& operator=(static_map&&) noexcept = delete;
-    ~static_map() = default;
+    template<std::ranges::sized_range R>
+        requires std::convertible_to<std::ranges::range_reference_t<R>, value_type>
+    constexpr explicit static_map(R&& items) noexcept
+    {
+        assign(items);
+    }
+
+    static_map() = delete;
 
     template<typename Self>
     [[nodiscard]] constexpr auto&&
     at(this Self&& self, const KType& key)
     {
-        auto it = std::ranges::lower_bound(self.data_, key, {}, &std::pair<KType, VType>::first);
-        if (it != std::ranges::end(self.data_) && it->first == key)
+        const auto it = std::ranges::lower_bound(self.data_, key, {}, &value_type::first);
+        if (it == std::ranges::end(self.data_) || it->first != key)
         {
-            return (it->second);
+            throw std::out_of_range("static_map: key not found");
         }
-        throw std::out_of_range("Key not found");
+        return std::forward_like<Self>(it->second);
+    }
+
+    [[nodiscard]] constexpr const_iterator
+    find(const KType& key) const noexcept
+    {
+        const auto it = std::ranges::lower_bound(data_, key, {}, &value_type::first);
+        return it != data_.end() && it->first == key ? it : data_.end();
     }
 
     [[nodiscard]] constexpr bool
     contains(const KType& key) const noexcept
     {
-        return std::ranges::binary_search(data_, key, {}, &std::pair<KType, VType>::first);
+        return std::ranges::binary_search(data_, key, {}, &value_type::first);
+    }
+
+    [[nodiscard]] constexpr size_type
+    count(const KType& key) const noexcept
+    {
+        return contains(key) ? 1 : 0;
+    }
+
+    [[nodiscard]] constexpr const_iterator
+    begin() const noexcept
+    {
+        return data_.begin();
+    }
+    [[nodiscard]] constexpr const_iterator
+    end() const noexcept
+    {
+        return data_.end();
+    }
+
+    [[nodiscard]] constexpr bool
+    empty() const noexcept
+    {
+        return Size == 0;
+    }
+
+    [[nodiscard]] constexpr size_type
+    size() const noexcept
+    {
+        return Size;
     }
 
   private:
-    std::array<std::pair<KType, VType>, Size> data_;
+    constexpr void
+    assign(const auto& items) noexcept
+    {
+        ztd::panic_if(std::ranges::size(items) != Size,
+                      "expected {} items, got {}",
+                      Size,
+                      std::ranges::size(items));
+
+        std::ranges::copy(items, data_.begin());
+
+        std::ranges::sort(data_, {}, &value_type::first);
+
+        ztd::panic_if(std::ranges::adjacent_find(data_, {}, &value_type::first) != data_.end(),
+                      "duplicate key");
+    }
+
+    std::array<value_type, Size> data_{};
 };
 
 template<typename KType, typename VType, std::size_t Size>

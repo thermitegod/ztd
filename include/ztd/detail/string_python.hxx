@@ -224,70 +224,36 @@ rsplit(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i
  * @return A string which is the concatenation of the strings in vec, with sep
  * inserted between each element.
  */
+template<std::ranges::forward_range R = std::initializer_list<std::string_view>>
 [[nodiscard]] constexpr std::string
-join(std::span<const std::string> span, std::string_view sep) noexcept
+join(R&& parts, std::string_view sep) noexcept
+    requires(std::convertible_to<std::ranges::range_reference_t<R>, std::string_view>)
 {
-    if (span.empty())
+    std::size_t size = 0;
+    std::size_t count = 0;
+    for (auto&& part : parts)
     {
-        return {};
+        size += std::string_view(part).size();
+        ++count;
     }
 
-    const auto size =
-        std::ranges::fold_left(span,
-                               std::size_t{0},
-                               [](std::size_t n, const auto& s) { return n + s.size(); });
-
     std::string result;
-    result.reserve(size + (span.size() - 1) * sep.size());
-
-    auto first = true;
-    for (const auto& s : span)
+    if (count == 0)
     {
-        if (!std::exchange(first, false))
+        return result;
+    }
+    result.reserve(size + ((count - 1) * sep.size()));
+
+    bool first = true;
+    for (auto&& part : parts)
+    {
+        if (!first)
         {
             result.append(sep);
         }
-        result.append(s);
+        first = false;
+        result.append(std::string_view(part));
     }
-
-    return result;
-}
-
-/**
- * @brief join
- *
- * @param[in] span a span of strings to be joined together
- * @param[in] sep separator to be used between elements in the string
- *
- * @return A string which is the concatenation of the strings in vec, with sep
- * inserted between each element.
- */
-[[nodiscard]] constexpr std::string
-join(std::span<const std::string_view> span, std::string_view sep) noexcept
-{
-    if (span.empty())
-    {
-        return {};
-    }
-
-    const auto size =
-        std::ranges::fold_left(span,
-                               std::size_t{0},
-                               [](std::size_t n, const auto s) { return n + s.size(); });
-
-    std::string result;
-    result.reserve(size + (span.size() - 1) * sep.size());
-
-    auto first = true;
-    for (const auto s : span)
-    {
-        if (!std::exchange(first, false))
-        {
-            result.append(sep);
-        }
-        result.append(s);
-    }
-
     return result;
 }
 

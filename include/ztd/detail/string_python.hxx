@@ -19,13 +19,19 @@
 
 #include <algorithm>
 #include <array>
-#include <format>
+#include <concepts>
+#include <functional>
+#include <initializer_list>
 #include <ranges>
 #include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include <cstddef>
+#include <cstdint>
+
+#include "ascii.hxx"
 #include "types.hxx"
 
 /**
@@ -107,6 +113,12 @@ pad(std::string_view str, std::size_t left, std::size_t right, char fillchar) no
     result.reserve(left + str.size() + right);
     result.append(left, fillchar).append(str).append(right, fillchar);
     return result;
+}
+
+[[nodiscard]] constexpr bool
+all(std::string_view str, std::function_ref<bool(char) const noexcept> predicate) noexcept
+{
+    return !str.empty() && std::ranges::all_of(str, predicate);
 }
 } // namespace detail
 
@@ -285,14 +297,11 @@ join(std::span<const std::string_view> span, std::string_view sep) noexcept
  *
  * @return A copy of the string with all the cased characters converted to lowercase.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 lower(std::string_view str) noexcept
 {
-    std::string result(str.size(), 0);
-    std::ranges::transform(str,
-                           result.begin(),
-                           [](const auto& c)
-                           { return static_cast<std::string::value_type>(std::tolower(c)); });
+    std::string result(str);
+    std::ranges::transform(result, result.begin(), to_ascii_lowercase);
     return result;
 }
 
@@ -303,14 +312,11 @@ lower(std::string_view str) noexcept
  *
  * @return A copy of the string with all the cased characters converted to uppercase.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 upper(std::string_view str) noexcept
 {
-    std::string result(str.size(), 0);
-    std::ranges::transform(str,
-                           result.begin(),
-                           [](const auto& c)
-                           { return static_cast<std::string::value_type>(std::toupper(c)); });
+    std::string result(str);
+    std::ranges::transform(result, result.begin(), to_ascii_uppercase);
     return result;
 }
 
@@ -368,18 +374,13 @@ replace(std::string_view str, std::string_view str_old, std::string_view str_new
  * @return A copy of the string with its first character
  * capitalized and the rest lowercased.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 capitalize(std::string_view str) noexcept
 {
-    if (str.empty())
-    {
-        return std::string(str);
-    }
-
     auto result = ztd::lower(str);
-    if (std::isalpha(result[0]))
+    if (!result.empty())
     {
-        result[0] = static_cast<std::string::value_type>(std::toupper(result[0]));
+        result.front() = to_ascii_uppercase(result.front());
     }
     return result;
 }
@@ -563,17 +564,10 @@ expandtabs(std::string_view str, ztd::u32 tabsize = 8_u32) noexcept
  * @return True if all characters in the string are alphanumeric
  * and there is at least one character, otherwise flase.
  */
-[[nodiscard]] inline bool
+[[nodiscard]] constexpr bool
 isalnum(std::string_view str) noexcept
 {
-    if (str.empty())
-    {
-        return false;
-    }
-    return std::ranges::all_of(str.cbegin(),
-                               str.cend(),
-                               [](const auto& c)
-                               { return !(std::isalpha(c) == 0 && std::isdigit(c) == 0); });
+    return detail::all(str, is_ascii_alphanumeric);
 }
 
 /**
@@ -584,19 +578,12 @@ isalnum(std::string_view str) noexcept
  * @return True if all characters in the string are alphabetic and
  * there is at least one character, False otherwise.
  */
-[[nodiscard]] inline bool
+[[nodiscard]] constexpr bool
 isalpha(std::string_view str) noexcept
 {
-    if (str.empty())
-    {
-        return false;
-    }
-    return std::ranges::all_of(str.cbegin(),
-                               str.cend(),
-                               [](const auto& c) { return !(std::isalpha(c) == 0); });
+    return detail::all(str, is_ascii_alphabetic);
 }
 
-#if 0
 /**
  * @brief isascii
  *
@@ -606,22 +593,11 @@ isalpha(std::string_view str) noexcept
  * the string are ASCII, False otherwise. ASCII characters have
  * code points in the range U+0000-U+007F.
  */
-[[nodiscard]] inline bool
-isascii( std::string_view str) noexcept
+[[nodiscard]] constexpr bool
+isascii(std::string_view str) noexcept
 {
-    if (str.empty())
-        return true;
-
-    for (const auto& c : str)
-    {
-        // unsigned char ch = static_cast<int>(str.at(i));
-        const u64 ch = static_cast<u64>(c);
-        if (ch > 127)
-            return false;
-    }
-    return true;
+    return std::ranges::all_of(str, is_ascii);
 }
-#endif
 
 /**
  * @brief isdecimal
@@ -632,16 +608,10 @@ isascii( std::string_view str) noexcept
  * and there is at least one character, False otherwise. Decimal characters
  * are those that can be used to form numbers in base 10.
  */
-[[nodiscard]] inline bool
+[[nodiscard]] constexpr bool
 isdecimal(std::string_view str) noexcept
 {
-    if (str.empty())
-    {
-        return false;
-    }
-    return std::ranges::all_of(str.cbegin(),
-                               str.cend(),
-                               [](const auto& c) { return !(std::isdigit(c) == 0); });
+    return detail::all(str, is_ascii_digit);
 }
 
 /**
@@ -652,7 +622,11 @@ isdecimal(std::string_view str) noexcept
  * @return True if all characters in the string are digits
  * and there is at least one character, False otherwise.
  */
-static inline const auto& isdigit = isdecimal;
+[[nodiscard]] constexpr bool
+isdigit(std::string_view str) noexcept
+{
+    return ztd::isdecimal(str);
+}
 
 /**
  * @brief islower
@@ -663,17 +637,11 @@ static inline const auto& isdigit = isdecimal;
  * lowercase and there is at least one cased character,
  * False otherwise.
  */
-[[nodiscard]] inline bool
+[[nodiscard]] constexpr bool
 islower(std::string_view str) noexcept
 {
-    if (str.empty())
-    {
-        return false;
-    }
-    return std::ranges::all_of(str.cbegin(),
-                               str.cend(),
-                               [](const auto& c)
-                               { return !(std::isalpha(c) != 0 && std::islower(c) == 0); });
+    return std::ranges::any_of(str, is_ascii_lowercase) &&
+           std::ranges::none_of(str, is_ascii_uppercase);
 }
 
 /**
@@ -686,7 +654,11 @@ islower(std::string_view str) noexcept
  * Numeric characters include digit characters, and all
  * characters that have the Unicode numeric value property.
  */
-static inline const auto& isnumeric = isdecimal;
+[[nodiscard]] constexpr bool
+isnumeric(std::string_view str) noexcept
+{
+    return ztd::isdecimal(str);
+}
 
 /**
  * @brief isupper
@@ -697,17 +669,11 @@ static inline const auto& isnumeric = isdecimal;
  * uppercase and there is at least one cased character,
  * False otherwise.
  */
-[[nodiscard]] inline bool
+[[nodiscard]] constexpr bool
 isupper(std::string_view str) noexcept
 {
-    if (str.empty())
-    {
-        return false;
-    }
-    return std::ranges::all_of(str.cbegin(),
-                               str.cend(),
-                               [](const auto& c)
-                               { return !(std::isalpha(c) != 0 && std::isupper(c) == 0); });
+    return std::ranges::any_of(str, is_ascii_uppercase) &&
+           std::ranges::none_of(str, is_ascii_lowercase);
 }
 
 /**
@@ -719,16 +685,10 @@ isupper(std::string_view str) noexcept
  * in the string and there is at least one character,
  * False otherwise.
  */
-[[nodiscard]] inline bool
+[[nodiscard]] constexpr bool
 isspace(std::string_view str) noexcept
 {
-    if (str.empty())
-    {
-        return false;
-    }
-    return std::ranges::all_of(str.cbegin(),
-                               str.cend(),
-                               [](const auto& c) { return !(std::isspace(c) == 0); });
+    return detail::all(str, is_ascii_whitespace);
 }
 
 /**
@@ -741,46 +701,22 @@ isspace(std::string_view str) noexcept
  * characters may only follow uncased characters and lowercase
  * characters only cased ones. Return False otherwise.
  */
-[[nodiscard]] inline bool
+[[nodiscard]] constexpr bool
 istitle(std::string_view str) noexcept
 {
-    if (str.empty())
-    {
-        return false;
-    }
-
-    bool word_start = true;
+    bool cased = false;
     bool inside_word = false;
-
-    for (const auto& c : str)
+    for (const char c : str)
     {
-        if (std::isalpha(c) != 0)
+        const bool alpha = is_ascii_alphabetic(c);
+        if (alpha && is_ascii_uppercase(c) == inside_word)
         {
-            inside_word = true;
-
-            if (word_start)
-            {
-                if (std::isupper(c) == 0)
-                {
-                    return false;
-                }
-            }
-            else
-            {
-                if (std::islower(c) == 0)
-                {
-                    return false;
-                }
-            }
+            return false;
         }
-        else
-        {
-            inside_word = false;
-        }
-
-        word_start = !inside_word;
+        cased = cased || alpha;
+        inside_word = alpha;
     }
-    return true;
+    return cased;
 }
 
 /**
@@ -792,45 +728,15 @@ istitle(std::string_view str) noexcept
  * start with an uppercase character and the remaining
  * characters are lowercase.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 title(std::string_view str) noexcept
 {
-    if (str.empty())
-    {
-        return {};
-    }
-
-    bool word_start = true;
+    std::string result(str);
     bool inside_word = false;
-
-    std::string result;
-    result.reserve(str.size());
-    for (const auto& c : str)
+    for (char& c : result)
     {
-        if (std::isalpha(c) != 0)
-        {
-            inside_word = true;
-
-            if (word_start && std::isupper(c) == 0)
-            {
-                result += static_cast<std::string::value_type>(std::toupper(c));
-            }
-            else if (!word_start && std::islower(c) == 0)
-            {
-                result += static_cast<std::string::value_type>(std::tolower(c));
-            }
-            else
-            {
-                result += c;
-            }
-        }
-        else
-        {
-            inside_word = false;
-            result += c;
-        }
-
-        word_start = !inside_word;
+        c = inside_word ? to_ascii_lowercase(c) : to_ascii_uppercase(c);
+        inside_word = is_ascii_alphabetic(c);
     }
     return result;
 }
@@ -844,37 +750,13 @@ title(std::string_view str) noexcept
  * to lowercase and vice versa. Note that it is not necessarily
  * true that swapcase(swapcase(s)) == s.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 swapcase(std::string_view str) noexcept
 {
-    if (str.empty())
+    std::string result(str);
+    for (char& c : result)
     {
-        return {};
-    }
-
-    std::string result;
-    result.reserve(str.size());
-    for (const auto& c : str)
-    {
-        if (std::isalpha(c) != 0)
-        {
-            if (std::isupper(c) != 0)
-            {
-                result += static_cast<std::string::value_type>(std::tolower(c));
-            }
-            else if (std::islower(c) != 0)
-            {
-                result += static_cast<std::string::value_type>(std::toupper(c));
-            }
-            else
-            {
-                result += c;
-            }
-        }
-        else
-        {
-            result += c;
-        }
+        c = is_ascii_uppercase(c) ? to_ascii_lowercase(c) : to_ascii_uppercase(c);
     }
     return result;
 }

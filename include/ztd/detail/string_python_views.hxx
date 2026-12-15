@@ -199,12 +199,7 @@ rstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
 [[nodiscard]] constexpr std::string_view
 strip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
 {
-    const auto first = str.find_first_not_of(chars);
-    if (first == std::string_view::npos)
-    {
-        return {};
-    }
-    return str.substr(first, str.find_last_not_of(chars) - first + 1);
+    return rstrip(lstrip(str, chars), chars);
 }
 
 /**

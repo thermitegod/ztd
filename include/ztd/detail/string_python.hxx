@@ -526,33 +526,28 @@ count(std::string_view str, char find, usize start,
  * unimplemented. Any other character is copied unchanged and the current column
  * is incremented by one regardless of how the character is represented when printed.
  */
-[[nodiscard]] inline std::string
+[[nodiscard]] constexpr std::string
 expandtabs(std::string_view str, ztd::u32 tabsize = 8_u32) noexcept
 {
-    std::string result;
+    const std::size_t size = tabsize.data();
 
-    u32 current_column = 0_u32;
-    for (const auto& c : str)
+    std::string result;
+    result.reserve(str.size());
+    std::size_t column = 0;
+    for (const char c : str)
     {
         if (c == '\t')
         {
-            const u32 spaces = tabsize - (current_column % tabsize);
-
-            result.append(spaces.data(), ' ');
-            current_column += spaces;
-        }
-        else if (c == '\n' || c == '\r')
-        {
-            result.push_back(c);
-            current_column = 0_u32;
+            const std::size_t spaces = size == 0 ? 0 : size - (column % size);
+            result.append(spaces, ' ');
+            column += spaces;
         }
         else
         {
             result.push_back(c);
-            current_column += 1_u32;
+            column = (c == '\n' || c == '\r') ? 0 : column + 1;
         }
     }
-
     return result;
 }
 

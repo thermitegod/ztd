@@ -17,6 +17,7 @@
 
 #include <format>
 #include <optional>
+#include <ranges>
 
 #include <doctest/doctest.h>
 

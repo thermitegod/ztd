@@ -15,6 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <ranges>
+
 #include <doctest/doctest.h>
 
 #include "ztd/detail/types.hxx"

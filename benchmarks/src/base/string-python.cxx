@@ -20,10 +20,11 @@
 #include <string_view>
 #include <vector>
 
-#include <benchmark/benchmark.h>
-
 #include "src/utils.hxx"
+
 #include "ztd/ztd.hxx"
+
+#include <benchmark/benchmark.h>
 
 /**
  *

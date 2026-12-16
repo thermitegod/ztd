@@ -15,10 +15,11 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <benchmark/benchmark.h>
 #include <glibmm.h>
 
 #include "ztd/ztd.hxx"
+
+#include <benchmark/benchmark.h>
 
 #define HASH_FILENAME
 #define GLIB_CHECKSUM

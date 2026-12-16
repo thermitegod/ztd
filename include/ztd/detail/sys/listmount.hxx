@@ -142,7 +142,7 @@ class listmount
         return ids_.end();
     }
 
-    [[nodiscard]] std::vector<ztd::statmount>
+    [[deprecated]] [[nodiscard]] std::vector<ztd::statmount>
     statmounts() const noexcept
     {
         std::vector<ztd::statmount> statmounts;

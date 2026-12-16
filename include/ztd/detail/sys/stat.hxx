@@ -18,6 +18,7 @@
 #pragma once
 
 #include <array>
+#include <chrono>
 #include <expected>
 #include <filesystem>
 #include <string>
@@ -424,8 +425,7 @@ class statx
     [[nodiscard]] std::chrono::system_clock::time_point
     atime() const noexcept
     {
-        return std::chrono::system_clock::from_time_t(statx_.stx_atime.tv_sec) +
-               std::chrono::nanoseconds(statx_.stx_atime.tv_nsec);
+        return to_time_point(statx_.stx_atime);
     }
 
     /**
@@ -434,8 +434,7 @@ class statx
     [[nodiscard]] std::chrono::system_clock::time_point
     btime() const noexcept
     {
-        return std::chrono::system_clock::from_time_t(statx_.stx_btime.tv_sec) +
-               std::chrono::nanoseconds(statx_.stx_btime.tv_nsec);
+        return to_time_point(statx_.stx_btime);
     }
 
     /**
@@ -444,8 +443,7 @@ class statx
     [[nodiscard]] std::chrono::system_clock::time_point
     ctime() const noexcept
     {
-        return std::chrono::system_clock::from_time_t(statx_.stx_ctime.tv_sec) +
-               std::chrono::nanoseconds(statx_.stx_ctime.tv_nsec);
+        return to_time_point(statx_.stx_ctime);
     }
 
     /**
@@ -454,8 +452,7 @@ class statx
     [[nodiscard]] std::chrono::system_clock::time_point
     mtime() const noexcept
     {
-        return std::chrono::system_clock::from_time_t(statx_.stx_mtime.tv_sec) +
-               std::chrono::nanoseconds(statx_.stx_mtime.tv_nsec);
+        return to_time_point(statx_.stx_mtime);
     }
 
     // File type
@@ -605,6 +602,14 @@ class statx
     friend class lstat;
 
     explicit statx(struct ::statx s) noexcept : statx_(s) {}
+
+    [[nodiscard]] static std::chrono::system_clock::time_point
+    to_time_point(const struct ::statx_timestamp& ts) noexcept
+    {
+        return std::chrono::system_clock::time_point{
+            duration_cast<std::chrono::system_clock::duration>(
+                std::chrono::seconds{ts.tv_sec} + std::chrono::nanoseconds{ts.tv_nsec})};
+    }
 
     /**
      * @brief flags_set

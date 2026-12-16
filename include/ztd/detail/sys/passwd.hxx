@@ -17,21 +17,18 @@
 
 #pragma once
 
-#include <algorithm>
 #include <expected>
 #include <filesystem>
-#include <memory>
-#include <new>
 #include <string_view>
 #include <system_error>
-#include <vector>
+#include <utility>
 
-#include <cstddef>
-
-#include <fcntl.h>
-#include <pwd.h>
 #include <sys/types.h>
+
+#include <pwd.h>
 #include <unistd.h>
+
+#include "nss.hxx"
 
 namespace ztd
 {
@@ -46,121 +43,31 @@ class passwd final
     ~passwd() = default;
 
     [[nodiscard]] static std::expected<passwd, std::error_code>
-    create(uid_t uid) noexcept
+    create(const uid_t uid) noexcept
     {
-        const auto sysconf_size = sysconf(_SC_GETPW_R_SIZE_MAX);
-
-        const std::size_t buffer_size =
-            sysconf_size > 0 ? static_cast<std::size_t>(sysconf_size) : 1024uz;
-        constexpr std::size_t max_buffer_size = 10uz * 1024uz * 1024uz;
-
-        try
-        {
-            auto result = std::make_unique<struct ::passwd>();
-            std::vector<std::byte> buffer(buffer_size);
-
-            for (;;)
-            {
-                struct ::passwd* tmp = nullptr;
-
-                const auto ret = getpwuid_r(uid,
-                                            result.get(),
-                                            reinterpret_cast<char*>(buffer.data()),
-                                            buffer.size(),
-                                            &tmp);
-
-                if (std::errc{ret} == std::errc::result_out_of_range)
-                {
-                    if (buffer.size() >= max_buffer_size)
-                    {
-                        return std::unexpected(
-                            std::make_error_code(std::errc::result_out_of_range));
-                    }
-
-                    buffer.resize(std::min(buffer.size() * 2, max_buffer_size));
-                    continue;
-                }
-
-                if (ret != 0)
-                {
-                    return std::unexpected(std::error_code(ret, std::generic_category()));
-                }
-
-                if (tmp == nullptr)
-                {
-                    return std::unexpected(std::make_error_code(std::errc::bad_message));
-                }
-
-                return passwd(std::move(result), std::move(buffer));
-            }
-        }
-        catch (const std::bad_alloc&)
-        {
-            return std::unexpected(std::make_error_code(std::errc::not_enough_memory));
-        }
-        catch (const std::length_error&)
-        {
-            return std::unexpected(std::make_error_code(std::errc::value_too_large));
-        }
+        return detail::nss_lookup<struct ::passwd>(
+                   _SC_GETPW_R_SIZE_MAX,
+                   [uid](struct ::passwd* entry,
+                         char* buffer,
+                         std::size_t size,
+                         struct ::passwd** found)
+                   { return getpwuid_r(uid, entry, buffer, size, found); })
+            .transform([](auto&& data) { return passwd(std::forward<decltype(data)>(data)); });
     }
 
     [[nodiscard]] static std::expected<passwd, std::error_code>
-    create(std::string_view name) noexcept
+    create(const std::string_view name) noexcept
     {
-        const auto sysconf_size = sysconf(_SC_GETPW_R_SIZE_MAX);
-
-        const std::size_t buffer_size =
-            sysconf_size > 0 ? static_cast<std::size_t>(sysconf_size) : 1024uz;
-        constexpr std::size_t max_buffer_size = 10uz * 1024uz * 1024uz;
-
-        try
-        {
-            auto result = std::make_unique<struct ::passwd>();
-            std::vector<std::byte> buffer(buffer_size);
-
-            for (;;)
-            {
-                struct ::passwd* tmp = nullptr;
-
-                const auto ret = getpwnam_r(name.data(),
-                                            result.get(),
-                                            reinterpret_cast<char*>(buffer.data()),
-                                            buffer.size(),
-                                            &tmp);
-
-                if (std::errc{ret} == std::errc::result_out_of_range)
-                {
-                    if (buffer.size() >= max_buffer_size)
-                    {
-                        return std::unexpected(
-                            std::make_error_code(std::errc::result_out_of_range));
-                    }
-
-                    buffer.resize(std::min(buffer.size() * 2, max_buffer_size));
-                    continue;
-                }
-
-                if (ret != 0)
-                {
-                    return std::unexpected(std::error_code(ret, std::generic_category()));
-                }
-
-                if (tmp == nullptr)
-                {
-                    return std::unexpected(std::make_error_code(std::errc::bad_message));
-                }
-
-                return passwd(std::move(result), std::move(buffer));
-            }
-        }
-        catch (const std::bad_alloc&)
-        {
-            return std::unexpected(std::make_error_code(std::errc::not_enough_memory));
-        }
-        catch (const std::length_error&)
-        {
-            return std::unexpected(std::make_error_code(std::errc::value_too_large));
-        }
+        return detail::nss_lookup_name<struct ::passwd>(
+                   _SC_GETPW_R_SIZE_MAX,
+                   name,
+                   [](const char* name_c,
+                      struct ::passwd* entry,
+                      char* buffer,
+                      std::size_t size,
+                      struct ::passwd** found)
+                   { return getpwnam_r(name_c, entry, buffer, size, found); })
+            .transform([](auto&& data) { return passwd(std::forward<decltype(data)>(data)); });
     }
 
     /**
@@ -169,7 +76,7 @@ class passwd final
     [[nodiscard]] std::string_view
     name() const noexcept
     {
-        return result_->pw_name;
+        return detail::nss_view(data_.entry.pw_name);
     }
 
     /**
@@ -178,7 +85,7 @@ class passwd final
     [[nodiscard]] std::string_view
     password() const noexcept
     {
-        return result_->pw_passwd;
+        return detail::nss_view(data_.entry.pw_passwd);
     }
 
     /**
@@ -187,7 +94,7 @@ class passwd final
     [[nodiscard]] uid_t
     uid() const noexcept
     {
-        return result_->pw_uid;
+        return data_.entry.pw_uid;
     }
 
     /**
@@ -196,7 +103,7 @@ class passwd final
     [[nodiscard]] gid_t
     gid() const noexcept
     {
-        return result_->pw_gid;
+        return data_.entry.pw_gid;
     }
 
     /**
@@ -205,7 +112,7 @@ class passwd final
     [[nodiscard]] std::string_view
     gecos() const noexcept
     {
-        return result_->pw_gecos;
+        return detail::nss_view(data_.entry.pw_gecos);
     }
 
     /**
@@ -214,7 +121,7 @@ class passwd final
     [[nodiscard]] std::filesystem::path
     home() const noexcept
     {
-        return result_->pw_dir;
+        return detail::nss_view(data_.entry.pw_dir);
     }
 
     /**
@@ -223,17 +130,12 @@ class passwd final
     [[nodiscard]] std::string_view
     shell() const noexcept
     {
-        return result_->pw_shell;
+        return detail::nss_view(data_.entry.pw_shell);
     }
 
   private:
-    explicit passwd(std::unique_ptr<struct ::passwd>&& result,
-                    std::vector<std::byte>&& buffer) noexcept
-        : result_(std::move(result)), buffer_(std::move(buffer))
-    {
-    }
+    explicit passwd(detail::nss_entry<struct ::passwd>&& data) noexcept : data_(std::move(data)) {}
 
-    std::unique_ptr<struct ::passwd> result_{nullptr};
-    std::vector<std::byte> buffer_;
+    detail::nss_entry<struct ::passwd> data_;
 };
 } // namespace ztd

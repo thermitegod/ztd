@@ -17,20 +17,18 @@
 
 #pragma once
 
-#include <algorithm>
 #include <expected>
-#include <memory>
-#include <new>
 #include <string_view>
 #include <system_error>
+#include <utility>
 #include <vector>
 
-#include <cstddef>
-
-#include <fcntl.h>
-#include <grp.h>
 #include <sys/types.h>
+
+#include <grp.h>
 #include <unistd.h>
+
+#include "nss.hxx"
 
 namespace ztd
 {
@@ -45,121 +43,31 @@ class group final
     ~group() = default;
 
     [[nodiscard]] static std::expected<group, std::error_code>
-    create(gid_t gid) noexcept
+    create(const gid_t gid) noexcept
     {
-        const auto sysconf_size = sysconf(_SC_GETGR_R_SIZE_MAX);
-
-        const std::size_t buffer_size =
-            sysconf_size > 0 ? static_cast<std::size_t>(sysconf_size) : 1024uz;
-        constexpr std::size_t max_buffer_size = 10uz * 1024uz * 1024uz;
-
-        try
-        {
-            auto result = std::make_unique<struct ::group>();
-            std::vector<std::byte> buffer(buffer_size);
-
-            for (;;)
-            {
-                struct ::group* tmp = nullptr;
-
-                const auto ret = getgrgid_r(gid,
-                                            result.get(),
-                                            reinterpret_cast<char*>(buffer.data()),
-                                            buffer.size(),
-                                            &tmp);
-
-                if (std::errc{ret} == std::errc::result_out_of_range)
-                {
-                    if (buffer.size() >= max_buffer_size)
-                    {
-                        return std::unexpected(
-                            std::make_error_code(std::errc::result_out_of_range));
-                    }
-
-                    buffer.resize(std::min(buffer.size() * 2, max_buffer_size));
-                    continue;
-                }
-
-                if (ret != 0)
-                {
-                    return std::unexpected(std::error_code(ret, std::generic_category()));
-                }
-
-                if (tmp == nullptr)
-                {
-                    return std::unexpected(std::make_error_code(std::errc::bad_message));
-                }
-
-                return group(std::move(result), std::move(buffer));
-            }
-        }
-        catch (const std::bad_alloc&)
-        {
-            return std::unexpected(std::make_error_code(std::errc::not_enough_memory));
-        }
-        catch (const std::length_error&)
-        {
-            return std::unexpected(std::make_error_code(std::errc::value_too_large));
-        }
+        return detail::nss_lookup<struct ::group>(
+                   _SC_GETGR_R_SIZE_MAX,
+                   [gid](struct ::group* entry,
+                         char* buffer,
+                         std::size_t size,
+                         struct ::group** found)
+                   { return getgrgid_r(gid, entry, buffer, size, found); })
+            .transform([](auto&& data) { return group(std::forward<decltype(data)>(data)); });
     }
 
     [[nodiscard]] static std::expected<group, std::error_code>
-    create(std::string_view name) noexcept
+    create(const std::string_view name) noexcept
     {
-        const auto sysconf_size = sysconf(_SC_GETGR_R_SIZE_MAX);
-
-        const std::size_t buffer_size =
-            sysconf_size > 0 ? static_cast<std::size_t>(sysconf_size) : 1024uz;
-        constexpr std::size_t max_buffer_size = 10uz * 1024uz * 1024uz;
-
-        try
-        {
-            auto result = std::make_unique<struct ::group>();
-            std::vector<std::byte> buffer(buffer_size);
-
-            for (;;)
-            {
-                struct ::group* tmp = nullptr;
-
-                const auto ret = getgrnam_r(name.data(),
-                                            result.get(),
-                                            reinterpret_cast<char*>(buffer.data()),
-                                            buffer.size(),
-                                            &tmp);
-
-                if (std::errc{ret} == std::errc::result_out_of_range)
-                {
-                    if (buffer.size() >= max_buffer_size)
-                    {
-                        return std::unexpected(
-                            std::make_error_code(std::errc::result_out_of_range));
-                    }
-
-                    buffer.resize(std::min(buffer.size() * 2, max_buffer_size));
-                    continue;
-                }
-
-                if (ret != 0)
-                {
-                    return std::unexpected(std::error_code(ret, std::generic_category()));
-                }
-
-                if (tmp == nullptr)
-                {
-                    return std::unexpected(std::make_error_code(std::errc::bad_message));
-                }
-
-                return group(std::move(result), std::move(buffer));
-            }
-        }
-        catch (const std::bad_alloc&)
-        {
-            return std::unexpected(std::make_error_code(std::errc::not_enough_memory));
-        }
-        catch (const std::length_error&)
-        {
-            return std::unexpected(std::make_error_code(std::errc::value_too_large));
-        }
+        return detail::nss_lookup_name<struct ::group>(
+                   _SC_GETGR_R_SIZE_MAX,
+                   name,
+                   [](const char* name_c,
+                      struct ::group* entry,
+                      char* buffer,
+                      std::size_t size,
+                      struct ::group** found)
+                   { return getgrnam_r(name_c, entry, buffer, size, found); })
+            .transform([](auto&& data) { return group(std::forward<decltype(data)>(data)); });
     }
 
     /**
@@ -168,7 +76,7 @@ class group final
     [[nodiscard]] std::string_view
     name() const noexcept
     {
-        return result_->gr_name;
+        return detail::nss_view(data_.entry.gr_name);
     }
 
     /**
@@ -177,7 +85,7 @@ class group final
     [[nodiscard]] std::string_view
     password() const noexcept
     {
-        return result_->gr_passwd;
+        return detail::nss_view(data_.entry.gr_passwd);
     }
 
     /**
@@ -186,7 +94,7 @@ class group final
     [[nodiscard]] gid_t
     gid() const noexcept
     {
-        return result_->gr_gid;
+        return data_.entry.gr_gid;
     }
 
     /**
@@ -197,12 +105,12 @@ class group final
     {
         std::vector<std::string_view> members;
 
-        if (!result_ || result_->gr_mem == nullptr)
+        if (data_.entry.gr_mem == nullptr)
         {
             return members;
         }
 
-        for (char** member = result_->gr_mem; *member != nullptr; ++member)
+        for (char** member = data_.entry.gr_mem; *member != nullptr; ++member)
         {
             members.emplace_back(*member);
         }
@@ -210,13 +118,8 @@ class group final
     }
 
   private:
-    explicit group(std::unique_ptr<struct ::group>&& result,
-                   std::vector<std::byte>&& buffer) noexcept
-        : result_(std::move(result)), buffer_(std::move(buffer))
-    {
-    }
+    explicit group(detail::nss_entry<struct ::group>&& data) noexcept : data_(std::move(data)) {}
 
-    std::unique_ptr<struct ::group> result_{nullptr};
-    std::vector<std::byte> buffer_;
+    detail::nss_entry<struct ::group> data_;
 };
 } // namespace ztd

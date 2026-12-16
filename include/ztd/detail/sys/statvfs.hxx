@@ -24,10 +24,8 @@
 #include <cerrno>
 #include <cstdint>
 
-#include <fcntl.h>
 #include <sys/statvfs.h>
 #include <sys/types.h>
-#include <unistd.h>
 
 namespace ztd
 {
@@ -44,8 +42,7 @@ struct statvfs
     create(const std::filesystem::path& path) noexcept
     {
         struct ::statvfs tmp{};
-        auto result = ::statvfs(path.c_str(), &tmp);
-        if (result != 0)
+        if (::statvfs(path.c_str(), &tmp) != 0)
         {
             return std::unexpected(std::error_code(errno, std::generic_category()));
         }
@@ -161,7 +158,7 @@ struct statvfs
     }
 
   private:
-    statvfs(struct ::statvfs s) noexcept : statvfs_(s) {}
+    explicit statvfs(const struct ::statvfs& s) noexcept : statvfs_(s) {}
 
     struct ::statvfs statvfs_;
 };

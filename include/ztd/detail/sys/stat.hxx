@@ -611,26 +611,12 @@ class statx
                 std::chrono::seconds{ts.tv_sec} + std::chrono::nanoseconds{ts.tv_nsec})};
     }
 
-    /**
-     * @brief flags_set
-     *
-     * @param[in] v a bitmask
-     * @param[in] flags bitmask flags
-     *
-     * @return True if the flags bitmask is set in the bitmask
-     */
-    [[nodiscard]] [[gnu::always_inline]] static constexpr bool
-    flags_set(std::uint64_t v, std::uint64_t flags) noexcept
-    {
-        return (~v & flags) == 0;
-    }
-
     // if an attribute is both supported and set
     [[nodiscard]] constexpr bool
     has_attribute(const std::uint64_t attribute) const noexcept
     {
-        return flags_set(statx_.stx_attributes_mask, attribute) &&
-               flags_set(statx_.stx_attributes, attribute);
+        return (statx_.stx_attributes_mask & attribute) == attribute &&
+               (statx_.stx_attributes & attribute) == attribute;
     }
 
     // The inode block count for a file/directory is in units of

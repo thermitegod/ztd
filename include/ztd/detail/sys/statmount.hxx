@@ -30,10 +30,12 @@
 #include <cstdint>
 #include <cstring>
 
-#include <linux/mount.h>
-#include <linux/types.h>
 #include <sys/syscall.h>
 #include <sys/sysmacros.h>
+
+#include <linux/mount.h>
+#include <linux/types.h>
+
 #include <unistd.h>
 
 namespace ztd

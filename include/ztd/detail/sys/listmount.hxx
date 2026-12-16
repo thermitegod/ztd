@@ -28,8 +28,10 @@
 #include <cstddef>
 #include <cstdint>
 
-#include <linux/mount.h>
 #include <sys/syscall.h>
+
+#include <linux/mount.h>
+
 #include <unistd.h>
 
 #include "statmount.hxx"
@@ -81,14 +83,14 @@ class listmount
                 }
 
                 const auto count = static_cast<std::size_t>(result);
-                if (count == 0uz)
-                {
-                    break;
-                }
-
                 ids.insert(ids.end(),
                            batch.begin(),
                            batch.begin() + static_cast<std::ptrdiff_t>(count));
+
+                if (count < batch.size())
+                {
+                    break;
+                }
 
                 // uses pagination, continue after the last mount id
                 req.param = batch[count - 1uz];

@@ -27,10 +27,11 @@
 #include <cerrno>
 #include <cstdint>
 
-#include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
 #include <sys/types.h>
+
+#include <fcntl.h>
 #include <unistd.h>
 
 namespace ztd
@@ -55,9 +56,7 @@ class statx
     create(const std::filesystem::path& path,
            const symlink follow_symlinks = symlink::follow) noexcept
     {
-        constexpr std::uint32_t mask = STATX_BASIC_STATS | STATX_BTIME | STATX_MNT_ID_UNIQUE;
-
-        return create(path, mask, follow_symlinks);
+        return create(path, default_mask, follow_symlinks);
     }
 
     [[nodiscard]] static std::expected<statx, std::error_code>
@@ -66,21 +65,14 @@ class statx
     {
         const auto flags = follow_symlinks == symlink::follow ? 0 : AT_SYMLINK_NOFOLLOW;
 
-        struct ::statx tmp{};
-        auto result = ::statx(-1, path.c_str(), flags, mask, &tmp);
-        if (result != 0)
-        {
-            return std::unexpected(std::error_code(errno, std::generic_category()));
-        }
-        return statx(tmp);
+        return query(AT_FDCWD, path, flags, mask)
+            .transform([](const struct ::statx& s) { return statx(s); });
     }
 
     [[nodiscard]] static std::expected<statx, std::error_code>
     create(const std::int32_t fd, const symlink follow_symlinks = symlink::follow) noexcept
     {
-        constexpr std::uint32_t mask = STATX_BASIC_STATS | STATX_BTIME | STATX_MNT_ID_UNIQUE;
-
-        return create(fd, mask, follow_symlinks);
+        return create(fd, default_mask, follow_symlinks);
     }
 
     [[nodiscard]] static std::expected<statx, std::error_code>
@@ -89,13 +81,8 @@ class statx
     {
         const auto flags = follow_symlinks == symlink::follow ? 0 : AT_SYMLINK_NOFOLLOW;
 
-        struct ::statx tmp{};
-        auto result = ::statx(fd, nullptr, AT_EMPTY_PATH | flags, mask, &tmp);
-        if (result != 0)
-        {
-            return std::unexpected(std::error_code(errno, std::generic_category()));
-        }
-        return statx(tmp);
+        return query(fd, "", AT_EMPTY_PATH | flags, mask)
+            .transform([](const struct ::statx& s) { return statx(s); });
     }
 
     /**
@@ -597,11 +584,23 @@ class statx
         return has_attribute(STATX_ATTR_WRITE_ATOMIC);
     }
 
-  private:
-    friend class stat;
-    friend class lstat;
+  protected:
+    static constexpr std::uint32_t default_mask =
+        STATX_BASIC_STATS | STATX_BTIME | STATX_MNT_ID_UNIQUE;
 
-    explicit statx(struct ::statx s) noexcept : statx_(s) {}
+    explicit statx(const struct ::statx& s) noexcept : statx_(s) {}
+
+    [[nodiscard]] static std::expected<struct ::statx, std::error_code>
+    query(const std::int32_t dirfd, const std::filesystem::path& path, const std::int32_t flags,
+          const std::uint32_t mask) noexcept
+    {
+        struct ::statx tmp{};
+        if (::statx(dirfd, path.c_str(), flags, mask, &tmp) != 0)
+        {
+            return std::unexpected(std::error_code(errno, std::generic_category()));
+        }
+        return tmp;
+    }
 
     [[nodiscard]] static std::chrono::system_clock::time_point
     to_time_point(const struct ::statx_timestamp& ts) noexcept
@@ -639,48 +638,31 @@ class stat : public statx
     [[nodiscard]] static std::expected<stat, std::error_code>
     create(const std::filesystem::path& path) noexcept
     {
-        constexpr std::uint32_t mask = STATX_BASIC_STATS | STATX_BTIME | STATX_MNT_ID_UNIQUE;
-
-        return create(path, mask);
+        return create(path, default_mask);
     }
 
     [[nodiscard]] static std::expected<stat, std::error_code>
     create(const std::filesystem::path& path, const std::uint32_t mask) noexcept
     {
-        struct ::statx tmp{};
-        auto result = ::statx(-1, path.c_str(), 0, mask, &tmp);
-        if (result != 0)
-        {
-            return std::unexpected(std::error_code(errno, std::generic_category()));
-        }
-        return stat(tmp);
+        return query(AT_FDCWD, path, 0, mask)
+            .transform([](const struct ::statx& s) { return stat(s); });
     }
 
     [[nodiscard]] static std::expected<stat, std::error_code>
-    create(const std::int32_t fd, const symlink follow_symlinks = symlink::follow) noexcept
+    create(const std::int32_t fd) noexcept
     {
-        constexpr std::uint32_t mask = STATX_BASIC_STATS | STATX_BTIME | STATX_MNT_ID_UNIQUE;
-
-        return create(fd, mask, follow_symlinks);
+        return create(fd, default_mask);
     }
 
     [[nodiscard]] static std::expected<stat, std::error_code>
-    create(const std::int32_t fd, const std::uint32_t mask,
-           const symlink follow_symlinks = symlink::follow) noexcept
+    create(const std::int32_t fd, const std::uint32_t mask) noexcept
     {
-        const auto flags = follow_symlinks == symlink::follow ? 0 : AT_SYMLINK_NOFOLLOW;
-
-        struct ::statx tmp{};
-        auto result = ::statx(fd, nullptr, AT_EMPTY_PATH | flags, mask, &tmp);
-        if (result != 0)
-        {
-            return std::unexpected(std::error_code(errno, std::generic_category()));
-        }
-        return stat(tmp);
+        return query(fd, "", AT_EMPTY_PATH, mask)
+            .transform([](const struct ::statx& s) { return stat(s); });
     }
 
   private:
-    explicit stat(struct ::statx s) noexcept : statx(s) {}
+    explicit stat(const struct ::statx& s) noexcept : statx(s) {}
 };
 
 class lstat : public statx
@@ -696,47 +678,30 @@ class lstat : public statx
     [[nodiscard]] static std::expected<lstat, std::error_code>
     create(const std::filesystem::path& path) noexcept
     {
-        constexpr std::uint32_t mask = STATX_BASIC_STATS | STATX_BTIME | STATX_MNT_ID_UNIQUE;
-
-        return create(path, mask);
+        return create(path, default_mask);
     }
 
     [[nodiscard]] static std::expected<lstat, std::error_code>
     create(const std::filesystem::path& path, const std::uint32_t mask) noexcept
     {
-        struct ::statx tmp{};
-        auto result = ::statx(-1, path.c_str(), AT_SYMLINK_NOFOLLOW, mask, &tmp);
-        if (result != 0)
-        {
-            return std::unexpected(std::error_code(errno, std::generic_category()));
-        }
-        return lstat(tmp);
+        return query(AT_FDCWD, path, AT_SYMLINK_NOFOLLOW, mask)
+            .transform([](const struct ::statx& s) { return lstat(s); });
     }
 
     [[nodiscard]] static std::expected<lstat, std::error_code>
-    create(const std::int32_t fd, const symlink follow_symlinks = symlink::follow) noexcept
+    create(const std::int32_t fd) noexcept
     {
-        constexpr std::uint32_t mask = STATX_BASIC_STATS | STATX_BTIME | STATX_MNT_ID_UNIQUE;
-
-        return create(fd, mask, follow_symlinks);
+        return create(fd, default_mask);
     }
 
     [[nodiscard]] static std::expected<lstat, std::error_code>
-    create(const std::int32_t fd, const std::uint32_t mask,
-           const symlink follow_symlinks = symlink::follow) noexcept
+    create(const std::int32_t fd, const std::uint32_t mask) noexcept
     {
-        const auto flags = follow_symlinks == symlink::follow ? 0 : AT_SYMLINK_NOFOLLOW;
-
-        struct ::statx tmp{};
-        auto result = ::statx(fd, nullptr, AT_EMPTY_PATH | flags, mask, &tmp);
-        if (result != 0)
-        {
-            return std::unexpected(std::error_code(errno, std::generic_category()));
-        }
-        return lstat(tmp);
+        return query(fd, "", AT_EMPTY_PATH | AT_SYMLINK_NOFOLLOW, mask)
+            .transform([](const struct ::statx& s) { return lstat(s); });
     }
 
   private:
-    explicit lstat(struct ::statx s) noexcept : statx(s) {}
+    explicit lstat(const struct ::statx& s) noexcept : statx(s) {}
 };
 } // namespace ztd

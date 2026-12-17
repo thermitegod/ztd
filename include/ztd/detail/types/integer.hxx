@@ -2104,19 +2104,16 @@ template<integer_tag Tag> class integer final
     next_power_of_two() const noexcept
         requires(tag::is_unsigned)
     {
-        auto x = checked_next_power_of_two();
-        if (!x)
+        if constexpr (is_strict_math)
         {
-            if constexpr (is_strict_math)
-            {
-                detail::panic_if(true, detail::panic_type::next_power);
-            }
-            else
-            {
-                return unchecked_create(0);
-            }
+            const auto x = checked_next_power_of_two();
+            detail::panic_if(!x, detail::panic_type::next_power);
+            return *x;
         }
-        return *x;
+        else
+        {
+            return wrapping_next_power_of_two();
+        }
     }
 
     /**

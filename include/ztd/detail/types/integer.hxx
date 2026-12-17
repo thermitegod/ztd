@@ -2884,4 +2884,43 @@ struct std::numeric_limits<ztd::integer<Tag>> : std::numeric_limits<typename Tag
     {
         return min();
     }
+
+    static constexpr ztd::integer<Tag>
+    epsilon() noexcept
+    {
+        return {};
+    }
+
+    static constexpr ztd::integer<Tag>
+    round_error() noexcept
+    {
+        return {};
+    }
+
+    static constexpr ztd::integer<Tag>
+    infinity() noexcept
+    {
+        return {};
+    }
+
+    static constexpr ztd::integer<Tag>
+    quiet_NaN() noexcept
+    {
+        return {};
+    }
+
+    static constexpr ztd::integer<Tag>
+    signaling_NaN() noexcept
+    {
+        return {};
+    }
+
+    static constexpr ztd::integer<Tag>
+    denorm_min() noexcept
+    {
+        return {};
+    }
+
+    static constexpr bool is_modulo =
+        std::same_as<ztd::detail::default_math, ztd::detail::math_wrapping>;
 };

@@ -956,12 +956,7 @@ template<integer_tag Tag> class integer final
     saturating_abs() const noexcept
         requires(tag::is_signed)
     {
-        auto x = checked_abs();
-        if (!x)
-        {
-            return MAX();
-        }
-        return *x;
+        return to_saturating(overflowing_abs());
     }
 
     /**
@@ -1074,12 +1069,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     saturating_div_down(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_div_down(rhs);
-        if (overflow)
-        {
-            return MAX();
-        }
-        return result;
+        return to_saturating(overflowing_div_down(rhs));
     }
 
     /**
@@ -1090,12 +1080,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     saturating_div_up(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_div_up(rhs);
-        if (overflow)
-        {
-            return MAX();
-        }
-        return result;
+        return to_saturating(overflowing_div_up(rhs));
     }
 
     /**
@@ -1106,12 +1091,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     saturating_div_floor(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_div_floor(rhs);
-        if (overflow)
-        {
-            return MAX();
-        }
-        return result;
+        return to_saturating(overflowing_div_floor(rhs));
     }
 
     /**
@@ -1122,12 +1102,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     saturating_div_ceil(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_div_ceil(rhs);
-        if (overflow)
-        {
-            return MAX();
-        }
-        return result;
+        return to_saturating(overflowing_div_ceil(rhs));
     }
 
     /**
@@ -1139,12 +1114,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     saturating_div_euclid(const integer rhs) const noexcept
     {
-        auto [result, overflow] = overflowing_div_euclid(rhs);
-        if (overflow)
-        {
-            return MAX();
-        }
-        return result;
+        return to_saturating(overflowing_div_euclid(rhs));
     }
 
     /**
@@ -2747,6 +2717,12 @@ template<integer_tag Tag> class integer final
             return std::nullopt;
         }
         return r.value;
+    }
+
+    [[nodiscard]] static constexpr integer
+    to_saturating(const overflow_result<integer> r) noexcept
+    {
+        return r.overflow ? MAX() : r.value;
     }
 
     [[nodiscard]] static constexpr integer

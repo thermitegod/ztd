@@ -481,14 +481,7 @@ template<integer_tag Tag> class integer final
     abs() const noexcept
         requires(tag::is_signed)
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_abs();
-        }
-        else
-        {
-            return wrapping_abs();
-        }
+        return to_mode(overflowing_abs(), detail::panic_type::neg);
     }
 
     /**
@@ -498,14 +491,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     add(const integer rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_add(rhs);
-        }
-        else
-        {
-            return wrapping_add(rhs);
-        }
+        return to_mode(overflowing_add(rhs), detail::panic_type::add);
     }
 
     /**
@@ -516,14 +502,7 @@ template<integer_tag Tag> class integer final
     add_signed(const signed_t rhs) const noexcept
         requires(tag::is_unsigned)
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_add_signed(rhs);
-        }
-        else
-        {
-            return wrapping_add_signed(rhs);
-        }
+        return to_mode(overflowing_add_signed(rhs), detail::panic_type::add);
     }
 
     /**
@@ -534,14 +513,7 @@ template<integer_tag Tag> class integer final
     add_unsigned(const unsigned_t rhs) const noexcept
         requires(tag::is_signed)
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_add_unsigned(rhs);
-        }
-        else
-        {
-            return wrapping_add_unsigned(rhs);
-        }
+        return to_mode(overflowing_add_unsigned(rhs), detail::panic_type::add);
     }
 
     /**
@@ -551,14 +523,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     sub(const integer rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_sub(rhs);
-        }
-        else
-        {
-            return wrapping_sub(rhs);
-        }
+        return to_mode(overflowing_sub(rhs), detail::panic_type::sub);
     }
 
     /**
@@ -569,14 +534,7 @@ template<integer_tag Tag> class integer final
     sub_signed(const signed_t rhs) const noexcept
         requires(tag::is_unsigned)
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_sub_signed(rhs);
-        }
-        else
-        {
-            return wrapping_sub_signed(rhs);
-        }
+        return to_mode(overflowing_sub_signed(rhs), detail::panic_type::sub);
     }
 
     /**
@@ -587,14 +545,7 @@ template<integer_tag Tag> class integer final
     sub_unsigned(const unsigned_t rhs) const noexcept
         requires(tag::is_signed)
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_sub_unsigned(rhs);
-        }
-        else
-        {
-            return wrapping_sub_unsigned(rhs);
-        }
+        return to_mode(overflowing_sub_unsigned(rhs), detail::panic_type::sub);
     }
 
     /**
@@ -604,14 +555,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     mul(const integer rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_mul(rhs);
-        }
-        else
-        {
-            return wrapping_mul(rhs);
-        }
+        return to_mode(overflowing_mul(rhs), detail::panic_type::mul);
     }
 
     /**
@@ -621,14 +565,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     div(const integer rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_div(rhs);
-        }
-        else
-        {
-            return wrapping_div(rhs);
-        }
+        return to_mode(overflowing_div(rhs), detail::panic_type::div);
     }
 
     /**
@@ -640,14 +577,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     div_down(const integer rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_div_down(rhs);
-        }
-        else
-        {
-            return wrapping_div_down(rhs);
-        }
+        return to_mode(overflowing_div_down(rhs), detail::panic_type::div);
     }
 
     /**
@@ -657,14 +587,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     div_up(const integer rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_div_up(rhs);
-        }
-        else
-        {
-            return wrapping_div_up(rhs);
-        }
+        return to_mode(overflowing_div_up(rhs), detail::panic_type::div);
     }
 
     /**
@@ -674,14 +597,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     div_floor(const integer rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_div_floor(rhs);
-        }
-        else
-        {
-            return wrapping_div_floor(rhs);
-        }
+        return to_mode(overflowing_div_floor(rhs), detail::panic_type::div);
     }
 
     /**
@@ -691,14 +607,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     div_ceil(const integer rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_div_ceil(rhs);
-        }
-        else
-        {
-            return wrapping_div_ceil(rhs);
-        }
+        return to_mode(overflowing_div_ceil(rhs), detail::panic_type::div);
     }
 
     /**
@@ -710,14 +619,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     div_euclid(const integer rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_div_euclid(rhs);
-        }
-        else
-        {
-            return wrapping_div_euclid(rhs);
-        }
+        return to_mode(overflowing_div_euclid(rhs), detail::panic_type::div);
     }
 
     /**
@@ -748,14 +650,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     rem(const integer rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_rem(rhs);
-        }
-        else
-        {
-            return wrapping_rem(rhs);
-        }
+        return to_mode(overflowing_rem(rhs), detail::panic_type::rem);
     }
 
     /**
@@ -765,14 +660,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     rem_euclid(const integer rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_rem_euclid(rhs);
-        }
-        else
-        {
-            return wrapping_rem_euclid(rhs);
-        }
+        return to_mode(overflowing_rem_euclid(rhs), detail::panic_type::rem);
     }
 
     /**
@@ -782,14 +670,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     neg() const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_neg();
-        }
-        else
-        {
-            return wrapping_neg();
-        }
+        return to_mode(overflowing_neg(), detail::panic_type::neg);
     }
 
     /**
@@ -799,14 +680,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     pow(const integer<detail::u32> exp) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_pow(exp);
-        }
-        else
-        {
-            return wrapping_pow(exp);
-        }
+        return to_mode(overflowing_pow(exp), detail::panic_type::mul);
     }
 
     /**
@@ -816,14 +690,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     shl(const integer<detail::u32> rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_shl(rhs);
-        }
-        else
-        {
-            return wrapping_shl(rhs);
-        }
+        return to_mode(overflowing_shl(rhs), detail::panic_type::shl);
     }
 
     /**
@@ -833,14 +700,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     shr(const integer<detail::u32> rhs) const noexcept
     {
-        if constexpr (is_strict_math)
-        {
-            return strict_shr(rhs);
-        }
-        else
-        {
-            return wrapping_shr(rhs);
-        }
+        return to_mode(overflowing_shr(rhs), detail::panic_type::shr);
     }
 
     /**
@@ -2766,15 +2626,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     next_multiple_of(const integer rhs) const noexcept
     {
-        const auto result = overflowing_next_multiple_of(rhs);
-        if constexpr (is_strict_math)
-        {
-            return to_strict(result, detail::panic_type::add);
-        }
-        else
-        {
-            return to_wrapping(result);
-        }
+        return to_mode(overflowing_next_multiple_of(rhs), detail::panic_type::add);
     }
 
     /**
@@ -2881,6 +2733,16 @@ template<integer_tag Tag> class integer final
             detail::panic_if(!std::in_range<value_type>(rhs), detail::panic_type::convert);
         }
         return static_cast<value_type>(rhs);
+    }
+
+    [[nodiscard]] static constexpr integer
+    to_mode(const overflow_result<integer> r, [[maybe_unused]] const detail::panic_type t) noexcept
+    {
+        if constexpr (is_strict_math)
+        {
+            detail::panic_if(r.overflow, t);
+        }
+        return r.value;
     }
 
     [[nodiscard]] static constexpr std::optional<integer>

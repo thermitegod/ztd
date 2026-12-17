@@ -2193,10 +2193,7 @@ template<integer_tag Tag> class integer final
     template<typename T>
     [[nodiscard]] constexpr T
     as() const noexcept
-        requires requires {
-            typename T::tag;
-            typename T::value_type;
-        }
+        requires(std::same_as<T, integer<typename T::tag>>)
     {
         return T::unchecked_create(static_cast<T::value_type>(value_));
     }
@@ -2208,10 +2205,7 @@ template<integer_tag Tag> class integer final
     template<typename T>
     [[nodiscard]] constexpr T
     as_saturate() const noexcept
-        requires requires {
-            typename T::tag;
-            typename T::value_type;
-        }
+        requires(std::same_as<T, integer<typename T::tag>>)
     {
         return T::unchecked_create(std::saturating_cast<typename T::value_type>(value_));
     }

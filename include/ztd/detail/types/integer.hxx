@@ -2111,7 +2111,7 @@ template<integer_tag Tag> class integer final
      */
     [[nodiscard]] constexpr integer
     swap_bytes() const noexcept
-    { // TODO - tests
+    {
         return unchecked_create(std::byteswap(value_));
     }
 

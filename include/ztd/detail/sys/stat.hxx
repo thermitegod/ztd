@@ -36,14 +36,16 @@
 
 namespace ztd
 {
+enum class symlink_mode : std::uint8_t
+{
+    follow,    // equivalent to using ztd::stat()
+    no_follow, // equivalent to using ztd::lstat()
+};
+
 class statx
 {
   public:
-    enum class symlink : std::uint8_t
-    {
-        follow,    // equivalent to using ztd::stat()
-        no_follow, // equivalent to using ztd::lstat()
-    };
+    using symlink [[deprecated("help: use ztd::symlink_mode")]] = symlink_mode;
 
     statx() = delete;
     statx(const statx&) = default;
@@ -54,32 +56,33 @@ class statx
 
     [[nodiscard]] static std::expected<statx, std::error_code>
     create(const std::filesystem::path& path,
-           const symlink follow_symlinks = symlink::follow) noexcept
+           const symlink_mode follow_symlinks = symlink_mode::follow) noexcept
     {
         return create(path, default_mask, follow_symlinks);
     }
 
     [[nodiscard]] static std::expected<statx, std::error_code>
     create(const std::filesystem::path& path, const std::uint32_t mask,
-           const symlink follow_symlinks = symlink::follow) noexcept
+           const symlink_mode follow_symlinks = symlink_mode::follow) noexcept
     {
-        const auto flags = follow_symlinks == symlink::follow ? 0 : AT_SYMLINK_NOFOLLOW;
+        const auto flags = follow_symlinks == symlink_mode::follow ? 0 : AT_SYMLINK_NOFOLLOW;
 
         return query(AT_FDCWD, path, flags, mask)
             .transform([](const struct ::statx& s) { return statx(s); });
     }
 
     [[nodiscard]] static std::expected<statx, std::error_code>
-    create(const std::int32_t fd, const symlink follow_symlinks = symlink::follow) noexcept
+    create(const std::int32_t fd,
+           const symlink_mode follow_symlinks = symlink_mode::follow) noexcept
     {
         return create(fd, default_mask, follow_symlinks);
     }
 
     [[nodiscard]] static std::expected<statx, std::error_code>
     create(const std::int32_t fd, const std::uint32_t mask,
-           const symlink follow_symlinks = symlink::follow) noexcept
+           const symlink_mode follow_symlinks = symlink_mode::follow) noexcept
     {
-        const auto flags = follow_symlinks == symlink::follow ? 0 : AT_SYMLINK_NOFOLLOW;
+        const auto flags = follow_symlinks == symlink_mode::follow ? 0 : AT_SYMLINK_NOFOLLOW;
 
         return query(fd, "", AT_EMPTY_PATH | flags, mask)
             .transform([](const struct ::statx& s) { return statx(s); });

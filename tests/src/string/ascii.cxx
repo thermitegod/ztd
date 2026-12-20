@@ -21,7 +21,7 @@
 
 #include <cstddef>
 
-#include "ztd/detail/ascii.hxx"
+#include "ztd/detail/string/ascii.hxx"
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>

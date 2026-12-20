@@ -166,7 +166,6 @@ endforeach
 
 sources = files(
     #base
-    'src/base/ascii.cxx',
     'src/base/divmod.cxx',
     'src/base/from-string.cxx',
     # 'src/base/fuse.cxx',
@@ -191,15 +190,18 @@ sources = files(
     'src/stopwatch/stopwatch.cxx',
     'src/stopwatch/clock/manual.cxx',
 
-    # python like
-    'src/base/string-python/ascii.cxx',
-    'src/base/string-python/case.cxx',
-    'src/base/string-python/count.cxx',
-    'src/base/string-python/justify.cxx',
-    'src/base/string-python/partition.cxx',
-    'src/base/string-python/split.cxx',
-    'src/base/string-python/strip.cxx',
-    'src/base/string-python/transform.cxx',
+    # string
+    'src/string/ascii.cxx',
+
+    # python string
+    'src/string/python/ascii.cxx',
+    'src/string/python/case.cxx',
+    'src/string/python/count.cxx',
+    'src/string/python/justify.cxx',
+    'src/string/python/partition.cxx',
+    'src/string/python/split.cxx',
+    'src/string/python/strip.cxx',
+    'src/string/python/transform.cxx',
 
     # byte
     'src/byte/byte.cxx',

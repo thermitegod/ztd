@@ -31,9 +31,9 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "../types.hxx"
 #include "ascii.hxx"
-#include "string_python_views.hxx"
-#include "types.hxx"
+#include "python-views.hxx"
 
 /**
  * https://docs.python.org/3/library/stdtypes.html#string-methods

@@ -22,7 +22,7 @@
 
 #include <cstdint>
 
-#include "ztd/detail/string_python.hxx"
+#include "ztd/detail/string/python.hxx"
 
 #include <catch2/catch_template_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>

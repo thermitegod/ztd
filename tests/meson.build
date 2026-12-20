@@ -203,6 +203,14 @@ sources = files(
     'src/string/python/strip.cxx',
     'src/string/python/transform.cxx',
 
+    # rust like string
+    'src/string/rust/case.cxx',
+    'src/string/rust/match.cxx',
+    'src/string/rust/pattern.cxx',
+    'src/string/rust/split.cxx',
+    'src/string/rust/strip.cxx',
+    'src/string/rust/transform.cxx',
+
     # byte
     'src/byte/byte.cxx',
     'src/byte/literals.cxx',

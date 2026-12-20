@@ -29,6 +29,8 @@
 #include "./detail/stopwatch/stopwatch.hxx"
 #include "./detail/string/python-views.hxx"
 #include "./detail/string/python.hxx"
+#include "./detail/string/rust-views.hxx"
+#include "./detail/string/rust.hxx"
 #include "./detail/string_random.hxx"
 #include "./detail/sys/group.hxx"
 #include "./detail/sys/listmount.hxx"

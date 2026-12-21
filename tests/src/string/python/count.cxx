@@ -25,7 +25,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-TEST_CASE("count", "[string]")
+TEST_CASE("count", "[python][string]")
 {
     const auto [str, find, wanted] =
         GENERATE(table<std::string_view, std::string_view, std::uint64_t>({
@@ -34,18 +34,18 @@ TEST_CASE("count", "[string]")
             {"aaaa", "aa", 2},
             {"zaaazaaaz", "w", 0},
             {"", "a", 0},
-            {"abc", "", 0},
+            {"abc", "", 4},
         }));
     CAPTURE(str, find);
 
-    CHECK(ztd::count(str, find) == ztd::u64{wanted});
+    CHECK(ztd::python::count(str, find) == ztd::u64{wanted});
     if (find.size() == 1)
     {
-        CHECK(ztd::count(str, find[0]) == ztd::u64{wanted});
+        CHECK(ztd::python::count(str, find[0]) == ztd::u64{wanted});
     }
 }
 
-TEST_CASE("count range", "[string]")
+TEST_CASE("count range", "[python][string]")
 {
     const auto [str, find, start, end, wanted] = GENERATE(
         table<std::string_view, std::string_view, std::size_t, std::size_t, std::uint64_t>({
@@ -61,15 +61,16 @@ TEST_CASE("count range", "[string]")
         }));
     CAPTURE(str, find, start, end);
 
-    CHECK(ztd::count(str, find, ztd::usize{start}, ztd::usize{end}) == ztd::u64{wanted});
+    CHECK(ztd::python::count(str, find, ztd::usize{start}, ztd::usize{end}) == ztd::u64{wanted});
     if (find.size() == 1)
     {
-        CHECK(ztd::count(str, find[0], ztd::usize{start}, ztd::usize{end}) == ztd::u64{wanted});
+        CHECK(ztd::python::count(str, find[0], ztd::usize{start}, ztd::usize{end}) ==
+              ztd::u64{wanted});
     }
 }
 
-TEST_CASE("count default end", "[string]")
+TEST_CASE("count default end", "[python][string]")
 {
-    CHECK(ztd::count("aaaa", "a", 1_usize) == 3_u64);
-    CHECK(ztd::count("aaaa", 'a', 10_usize) == 0_u64);
+    CHECK(ztd::python::count("aaaa", "a", 1_usize) == 3_u64);
+    CHECK(ztd::python::count("aaaa", 'a', 10_usize) == 0_u64);
 }

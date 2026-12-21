@@ -22,7 +22,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-namespace
+namespace test
 {
 struct expected
 {
@@ -35,11 +35,11 @@ struct expected
     bool title{false};
     bool space{false};
 };
-} // namespace
+} // namespace test
 
-TEST_CASE("predicates", "[string]")
+TEST_CASE("predicates", "[python][string]")
 {
-    const auto e = GENERATE(values<expected>({
+    const auto e = GENERATE(values<test::expected>({
         {.str = ""},
         {.str = "string", .alnum = true, .alpha = true, .lower = true},
         {.str = "STRING", .alnum = true, .alpha = true, .upper = true},
@@ -57,24 +57,24 @@ TEST_CASE("predicates", "[string]")
     }));
     CAPTURE(e.str);
 
-    CHECK(ztd::isalnum(e.str) == e.alnum);
-    CHECK(ztd::isalpha(e.str) == e.alpha);
-    CHECK(ztd::isdecimal(e.str) == e.decimal);
-    CHECK(ztd::isdigit(e.str) == e.decimal);
-    CHECK(ztd::isnumeric(e.str) == e.decimal);
-    CHECK(ztd::islower(e.str) == e.lower);
-    CHECK(ztd::isupper(e.str) == e.upper);
-    CHECK(ztd::istitle(e.str) == e.title);
-    CHECK(ztd::isspace(e.str) == e.space);
+    CHECK(ztd::python::isalnum(e.str) == e.alnum);
+    CHECK(ztd::python::isalpha(e.str) == e.alpha);
+    CHECK(ztd::python::isdecimal(e.str) == e.decimal);
+    CHECK(ztd::python::isdigit(e.str) == e.decimal);
+    CHECK(ztd::python::isnumeric(e.str) == e.decimal);
+    CHECK(ztd::python::islower(e.str) == e.lower);
+    CHECK(ztd::python::isupper(e.str) == e.upper);
+    CHECK(ztd::python::istitle(e.str) == e.title);
+    CHECK(ztd::python::isspace(e.str) == e.space);
 }
 
-TEST_CASE("isascii", "[string]")
+TEST_CASE("isascii", "[python][string]")
 {
-    for (int i = 0; i < 256; ++i)
+    for (std::int32_t i = 0; i < 256; ++i)
     {
         const char c = static_cast<char>(i);
         CAPTURE(i);
-        CHECK(ztd::isascii({&c, 1}) == (i < 128));
+        CHECK(ztd::python::isascii({&c, 1}) == (i < 128));
     }
-    CHECK(ztd::isascii(""));
+    CHECK(ztd::python::isascii(""));
 }

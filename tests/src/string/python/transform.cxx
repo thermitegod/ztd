@@ -27,23 +27,23 @@
 #include <catch2/catch_template_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-TEMPLATE_TEST_CASE("join", "[string]", std::string, std::string_view)
+TEMPLATE_TEST_CASE("join", "[python][string]", std::string, std::string_view)
 {
     const std::vector<TestType> vec{"a", "b", "c"};
 
-    CHECK(ztd::join(vec, " | ") == "a | b | c");
-    CHECK(ztd::join(vec, "") == "abc");
-    CHECK(ztd::join(std::vector<TestType>{}, ",").empty());
-    CHECK(ztd::join(std::vector<TestType>{"a"}, ",") == "a");
+    CHECK(ztd::python::join(vec, " | ") == "a | b | c");
+    CHECK(ztd::python::join(vec, "") == "abc");
+    CHECK(ztd::python::join(std::vector<TestType>{}, ",").empty());
+    CHECK(ztd::python::join(std::vector<TestType>{"a"}, ",") == "a");
 }
 
-TEST_CASE("join ranges", "[string]")
+TEST_CASE("join ranges", "[python][string]")
 {
-    CHECK(ztd::join({"a", "b"}, ",") == "a,b");
-    CHECK(ztd::join(std::array{"a", "b"}, ",") == "a,b");
+    CHECK(ztd::python::join({"a", "b"}, ",") == "a,b");
+    CHECK(ztd::python::join(std::array{"a", "b"}, ",") == "a,b");
 }
 
-TEST_CASE("replace", "[string]")
+TEST_CASE("replace", "[python][string]")
 {
     const auto [str, from, to, count, wanted] = GENERATE(
         table<std::string_view, std::string_view, std::string_view, std::int32_t, std::string_view>(
@@ -56,15 +56,18 @@ TEST_CASE("replace", "[string]")
                 {"foo foo foo", "foo", "baz", 500, "baz baz baz"},
                 {"foo foo foo", "foo", "", -1, "  "},
                 {"foo", "fooo", "baz", -1, "foo"},
-                {"foo", "", "baz", -1, "foo"},
+                {"foo", "", "baz", -1, "bazfbazobazobaz"},
+                {"abc", "", "-", 2, "-a-bc"},
+                {"abc", "", "-", 0, "abc"},
+                {"", "", "-", -1, "-"},
                 {"", "foo", "baz", -1, ""},
             }));
     CAPTURE(str, from, to, count);
 
-    CHECK(ztd::replace(str, from, to, ztd::i32{count}) == wanted);
+    CHECK(ztd::python::replace(str, from, to, ztd::i32{count}) == wanted);
 }
 
-TEST_CASE("expandtabs", "[string]")
+TEST_CASE("expandtabs", "[python][string]")
 {
     const auto [str, tabsize, wanted] =
         GENERATE(table<std::string_view, std::uint32_t, std::string_view>({
@@ -77,5 +80,5 @@ TEST_CASE("expandtabs", "[string]")
         }));
     CAPTURE(str, tabsize);
 
-    CHECK(ztd::expandtabs(str, ztd::u32{tabsize}) == wanted);
+    CHECK(ztd::python::expandtabs(str, ztd::u32{tabsize}) == wanted);
 }

@@ -23,9 +23,8 @@
 
 #include "ztd/detail/string/python.hxx"
 
-namespace utils
+namespace test::python
 {
-// TODO
 #define UTILS_FORWARD(ns, name)                                                                    \
     static constexpr auto name(auto... args)                                                       \
     {                                                                                              \
@@ -47,14 +46,17 @@ namespace utils
         UTILS_FORWARD(ns, remove_suffix)                                                           \
     };
 
-UTILS_API(owning, ::ztd)
-UTILS_API(viewing, ::ztd::views)
+UTILS_API(owning, ::ztd::python)
+UTILS_API(viewing, ::ztd::python::views)
 
 #undef UTILS_API
 #undef UTILS_FORWARD
 
+using pair = std::pair<std::string_view, std::string_view>;
+using parts = std::vector<std::string_view>;
+
 [[nodiscard]] inline std::string
-with_sep(std::string_view str, std::string_view sep)
+with_sep(std::string_view str, std::string_view sep) noexcept
 {
     std::string result;
     for (const char c : str)
@@ -72,13 +74,13 @@ with_sep(std::string_view str, std::string_view sep)
 }
 
 [[nodiscard]] inline std::vector<std::string>
-with_sep(const std::vector<std::string_view>& parts, std::string_view sep)
+with_sep(const std::vector<std::string_view>& values, std::string_view sep) noexcept
 {
     std::vector<std::string> result;
-    for (const auto part : parts)
+    for (const auto part : values)
     {
         result.push_back(with_sep(part, sep));
     }
     return result;
 }
-} // namespace utils
+} // namespace test::python

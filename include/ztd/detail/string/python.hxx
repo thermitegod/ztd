@@ -20,10 +20,10 @@
 #include <algorithm>
 #include <array>
 #include <concepts>
-#include <functional>
 #include <initializer_list>
+#include <optional>
 #include <ranges>
-#include <span>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -33,7 +33,9 @@
 
 #include "../types.hxx"
 #include "ascii.hxx"
+#include "pattern.hxx"
 #include "python-views.hxx"
+#include "rust.hxx"
 
 /**
  * https://docs.python.org/3/library/stdtypes.html#string-methods
@@ -46,8 +48,7 @@
  * expandtabs    - Full
  * isalnum       - Full
  * isalpha       - Full
- * isascii       - Disabled
- *                 - llvm libc++ has a macro with the same name
+ * isascii       - Full
  * isdecimal     - Full
  * isdigit       - Partial
  *                 - Only supports base10
@@ -62,19 +63,11 @@
  * lower         - Full
  * lstrip        - Full
  * partition     - Full
- *                 - Note, for empty 'sep', Python throws ValueError, We return {"str", "", ""}
  * remove_prefix - Full
  * remove_suffix - Full
  * replace       - Full
- *                 - WONTFIX, a empty 'str_old' does not cause 'str_new' to be
- *                   inserted between every character in 'str', Just returns the
- *                   original string. Python Example below.
- *                      >>> a = ' z '
- *                      >>> a.replace('', 'a')
- *                      'a aza a'
  * rjust         - Full
  * rpartition    - Full
- *                 - Note, for empty 'sep', Python throws ValueError, We return {"", "", "str"}
  * rsplit        - Full
  * rstrip        - Full
  * split         - Full
@@ -103,20 +96,26 @@
  * translate     - No
  */
 
-namespace ztd
+namespace ztd::detail
 {
-namespace detail
-{
-[[nodiscard]] constexpr std::vector<std::string>
-owned(const std::vector<std::string_view>& parts) noexcept
-{
-    return {parts.begin(), parts.end()};
-}
-
 [[nodiscard]] constexpr std::array<std::string, 3>
 owned(const std::array<std::string_view, 3>& parts) noexcept
 {
     return {std::string(parts[0]), std::string(parts[1]), std::string(parts[2])};
+}
+
+[[nodiscard]] constexpr std::size_t
+char_count(std::string_view str) noexcept
+{
+    return static_cast<std::size_t>(
+        std::ranges::count_if(str, [](const char c) { return (c & 0xC0) != 0x80; }));
+}
+
+[[nodiscard]] constexpr std::size_t
+padding(std::size_t width, std::string_view str) noexcept
+{
+    const auto size = char_count(str);
+    return width > size ? width - size : 0;
 }
 
 [[nodiscard]] constexpr std::string
@@ -129,12 +128,20 @@ pad(std::string_view str, std::size_t left, std::size_t right, char fillchar) no
 }
 
 [[nodiscard]] constexpr bool
-all(std::string_view str, std::function_ref<bool(char) const noexcept> predicate) noexcept
+all(std::string_view str, auto predicate) noexcept
 {
     return !str.empty() && std::ranges::all_of(str, predicate);
 }
-} // namespace detail
 
+[[nodiscard]] constexpr bool
+only_case(std::string_view str, auto wanted, auto unwanted) noexcept
+{
+    return std::ranges::any_of(str, wanted) && std::ranges::none_of(str, unwanted);
+}
+} // namespace ztd::detail
+
+namespace ztd::inline python
+{
 /**
  * @brief split
  *
@@ -155,7 +162,8 @@ all(std::string_view str, std::function_ref<bool(char) const noexcept> predicate
  * @return A list of the words in the string, using sep as the delimiting string.
  */
 [[nodiscard]] constexpr std::vector<std::string>
-split(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i32) noexcept
+split(std::string_view str, std::optional<std::string_view> sep = std::nullopt,
+      ztd::i32 maxsplit = -1_i32)
 {
     return detail::owned(views::split(str, sep, maxsplit));
 }
@@ -180,7 +188,8 @@ split(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i3
  * @return A list of the words in the string, using sep as the delimiting string.
  */
 [[nodiscard]] constexpr std::vector<std::string>
-rsplit(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i32) noexcept
+rsplit(std::string_view str, std::optional<std::string_view> sep = std::nullopt,
+       ztd::i32 maxsplit = -1_i32)
 {
     return detail::owned(views::rsplit(str, sep, maxsplit));
 }
@@ -194,26 +203,12 @@ rsplit(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i
  * @return A string which is the concatenation of the strings in vec, with sep
  * inserted between each element.
  */
-template<std::ranges::forward_range R = std::initializer_list<std::string_view>>
+template<std::ranges::input_range R = std::initializer_list<std::string_view>>
 [[nodiscard]] constexpr std::string
 join(R&& parts, std::string_view sep) noexcept
     requires(std::convertible_to<std::ranges::range_reference_t<R>, std::string_view>)
 {
-    std::size_t size = 0;
-    std::size_t count = 0;
-    for (auto&& part : parts)
-    {
-        size += std::string_view(part).size();
-        ++count;
-    }
-
     std::string result;
-    if (count == 0)
-    {
-        return result;
-    }
-    result.reserve(size + ((count - 1) * sep.size()));
-
     bool first = true;
     for (auto&& part : parts)
     {
@@ -237,9 +232,7 @@ join(R&& parts, std::string_view sep) noexcept
 [[nodiscard]] constexpr std::string
 lower(std::string_view str) noexcept
 {
-    std::string result(str);
-    std::ranges::transform(result, result.begin(), to_ascii_lowercase);
-    return result;
+    return rust::to_ascii_lowercase(str);
 }
 
 /**
@@ -252,9 +245,7 @@ lower(std::string_view str) noexcept
 [[nodiscard]] constexpr std::string
 upper(std::string_view str) noexcept
 {
-    std::string result(str);
-    std::ranges::transform(result, result.begin(), to_ascii_uppercase);
-    return result;
+    return rust::to_ascii_uppercase(str);
 }
 
 /**
@@ -274,25 +265,7 @@ upper(std::string_view str) noexcept
 replace(std::string_view str, std::string_view str_old, std::string_view str_new,
         ztd::i32 count = -1_i32) noexcept
 {
-    if (str_old.empty())
-    {
-        return std::string(str);
-    }
-
-    std::string result;
-    result.reserve(str.size());
-    for (auto left = views::detail::split_limit(count); left != 0; --left)
-    {
-        const auto pos = str.find(str_old);
-        if (pos == std::string_view::npos)
-        {
-            break;
-        }
-        result.append(str.substr(0, pos)).append(str_new);
-        str.remove_prefix(pos + str_old.size());
-    }
-    result.append(str);
-    return result;
+    return rust::replacen(str, str_old, str_new, detail::split_limit(count));
 }
 
 /**
@@ -306,10 +279,10 @@ replace(std::string_view str, std::string_view str_old, std::string_view str_new
 [[nodiscard]] constexpr std::string
 capitalize(std::string_view str) noexcept
 {
-    auto result = ztd::lower(str);
+    auto result = lower(str);
     if (!result.empty())
     {
-        result.front() = to_ascii_uppercase(result.front());
+        make_ascii_uppercase(result.front());
     }
     return result;
 }
@@ -330,7 +303,7 @@ capitalize(std::string_view str) noexcept
 center(std::string_view str, ztd::u32 width, char fillchar = ' ') noexcept
 {
     const std::size_t w = width.data();
-    const std::size_t total = w > str.size() ? w - str.size() : 0;
+    const std::size_t total = detail::padding(w, str);
     const std::size_t left = (total / 2) + (total & w & 1);
     return detail::pad(str, left, total - left, fillchar);
 }
@@ -339,81 +312,50 @@ center(std::string_view str, ztd::u32 width, char fillchar = ' ') noexcept
  * @brief count
  *
  * @param[in] str The string to be searched
- * @param[in] find substring to count
+ * @param[in] find char or substring to count
  *
  * @return The number of non-overlapping occurrences of substring sub
- * in the string
+ * in the string. An empty find matches at every character boundary.
  */
+template<detail::string_pattern P>
 [[nodiscard]] constexpr ztd::u64
-count(std::string_view str, std::string_view find) noexcept
+count(std::string_view str, const P& find) noexcept
 {
-    std::uint64_t result = 0;
-    if (!find.empty())
+    if (detail::pattern_size(find) == 0)
     {
-        for (auto pos = str.find(find); pos != std::string_view::npos;
-             pos = str.find(find, pos + find.size()))
-        {
-            ++result;
-        }
+        return detail::char_count(str) + 1;
     }
-    return result;
+    if (str.empty())
+    {
+        return 0_u64;
+    }
+    auto parts = str | std::views::split(detail::as_pattern(find));
+    return std::ranges::distance(parts) - 1;
 }
 
 /**
  * @brief count
  *
  * @param[in] str The string to be searched
- * @param[in] find substring to count
- *
- * @return The number of non-overlapping occurrences of substring sub
- * in the string
- */
-[[nodiscard]] constexpr ztd::u64
-count(std::string_view str, char find) noexcept
-{
-    return static_cast<std::uint64_t>(std::ranges::count(str, find));
-}
-
-/**
- * @brief count
- *
- * @param[in] str The string to be searched
- * @param[in] find substring to count
+ * @param[in] find char or substring to count
  * @param[in] start position to start looking
  * @param[in] end position to stop looking
  *
  * @return The number of non-overlapping occurrences of substring sub
  * in the range of 'start, end'.
  */
+template<detail::string_pattern P>
 [[nodiscard]] constexpr ztd::u64
-count(std::string_view str, std::string_view find, ztd::usize start,
+count(std::string_view str, const P& find, ztd::usize start,
       ztd::usize end = std::string_view::npos) noexcept
 {
     const std::size_t first = start.data();
     const std::size_t last = end.data();
-    if (first >= last || first >= str.size())
+    if (first > last || first > str.size())
     {
         return 0_u64;
     }
-    return ztd::count(str.substr(first, last - first), find);
-}
-
-/**
- * @brief count
- *
- * @param[in] str The string to be searched
- * @param[in] find substring to count
- * @param[in] start position to start looking
- * @param[in] end position to stop looking
- *
- * @return The number of non-overlapping occurrences of substring sub
- * in the range of 'start, end'.
- */
-[[nodiscard]] constexpr ztd::u64
-count(std::string_view str, char find, ztd::usize start,
-      ztd::usize end = std::string_view::npos) noexcept
-{
-    return ztd::count(str, std::string_view{&find, 1}, start, end);
+    return count(str.substr(first, last - first), find);
 }
 
 /**
@@ -432,9 +374,9 @@ count(std::string_view str, char find, ztd::usize start,
  * the character is a tab (\t), one or more space characters are inserted in the
  * result until the current column is equal to the next tab position. (The tab
  * character itself is not copied.) If the character is a newline (\n) or return (\r),
- * it is copied and the current column is reset to zero, this is currently
- * unimplemented. Any other character is copied unchanged and the current column
- * is incremented by one regardless of how the character is represented when printed.
+ * it is copied and the current column is reset to zero. Any other character is
+ * copied unchanged and the current column is incremented by one regardless of
+ * how the character is represented when printed.
  */
 [[nodiscard]] constexpr std::string
 expandtabs(std::string_view str, ztd::u32 tabsize = 8_u32) noexcept
@@ -455,7 +397,7 @@ expandtabs(std::string_view str, ztd::u32 tabsize = 8_u32) noexcept
         else
         {
             result.push_back(c);
-            column = (c == '\n' || c == '\r') ? 0 : column + 1;
+            column = (c == '\n' || c == '\r') ? 0 : column + detail::char_count({&c, 1});
         }
     }
     return result;
@@ -501,7 +443,7 @@ isalpha(std::string_view str) noexcept
 [[nodiscard]] constexpr bool
 isascii(std::string_view str) noexcept
 {
-    return std::ranges::all_of(str, is_ascii);
+    return rust::is_ascii(str);
 }
 
 /**
@@ -530,7 +472,7 @@ isdecimal(std::string_view str) noexcept
 [[nodiscard]] constexpr bool
 isdigit(std::string_view str) noexcept
 {
-    return ztd::isdecimal(str);
+    return isdecimal(str);
 }
 
 /**
@@ -545,8 +487,7 @@ isdigit(std::string_view str) noexcept
 [[nodiscard]] constexpr bool
 islower(std::string_view str) noexcept
 {
-    return std::ranges::any_of(str, is_ascii_lowercase) &&
-           std::ranges::none_of(str, is_ascii_uppercase);
+    return detail::only_case(str, is_ascii_lowercase, is_ascii_uppercase);
 }
 
 /**
@@ -562,7 +503,7 @@ islower(std::string_view str) noexcept
 [[nodiscard]] constexpr bool
 isnumeric(std::string_view str) noexcept
 {
-    return ztd::isdecimal(str);
+    return isdecimal(str);
 }
 
 /**
@@ -577,8 +518,7 @@ isnumeric(std::string_view str) noexcept
 [[nodiscard]] constexpr bool
 isupper(std::string_view str) noexcept
 {
-    return std::ranges::any_of(str, is_ascii_uppercase) &&
-           std::ranges::none_of(str, is_ascii_lowercase);
+    return detail::only_case(str, is_ascii_uppercase, is_ascii_lowercase);
 }
 
 /**
@@ -593,7 +533,7 @@ isupper(std::string_view str) noexcept
 [[nodiscard]] constexpr bool
 isspace(std::string_view str) noexcept
 {
-    return detail::all(str, is_ascii_whitespace);
+    return !str.empty() && detail::lstrip_space(str, detail::is_python_whitespace).empty();
 }
 
 /**
@@ -636,14 +576,7 @@ istitle(std::string_view str) noexcept
 [[nodiscard]] constexpr std::string
 title(std::string_view str) noexcept
 {
-    std::string result(str);
-    bool inside_word = false;
-    for (char& c : result)
-    {
-        c = inside_word ? to_ascii_lowercase(c) : to_ascii_uppercase(c);
-        inside_word = is_ascii_alphabetic(c);
-    }
-    return result;
+    return rust::word_to_titlecase(str);
 }
 
 /**
@@ -680,8 +613,7 @@ swapcase(std::string_view str) noexcept
 [[nodiscard]] constexpr std::string
 ljust(std::string_view str, ztd::usize width, char fillchar = ' ') noexcept
 {
-    const std::size_t w = width.data();
-    return detail::pad(str, 0, w > str.size() ? w - str.size() : 0, fillchar);
+    return detail::pad(str, 0, detail::padding(width.data(), str), fillchar);
 }
 
 /**
@@ -698,8 +630,7 @@ ljust(std::string_view str, ztd::usize width, char fillchar = ' ') noexcept
 [[nodiscard]] constexpr std::string
 rjust(std::string_view str, ztd::usize width, char fillchar = ' ') noexcept
 {
-    const std::size_t w = width.data();
-    return detail::pad(str, w > str.size() ? w - str.size() : 0, 0, fillchar);
+    return detail::pad(str, detail::padding(width.data(), str), 0, fillchar);
 }
 
 /**
@@ -715,7 +646,7 @@ rjust(std::string_view str, ztd::usize width, char fillchar = ' ') noexcept
  * values are stripped.
  */
 [[nodiscard]] constexpr std::string
-lstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
+lstrip(std::string_view str, std::optional<std::string_view> chars = std::nullopt) noexcept
 {
     return std::string(views::lstrip(str, chars));
 }
@@ -733,7 +664,7 @@ lstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
  * values are stripped.
  */
 [[nodiscard]] constexpr std::string
-rstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
+rstrip(std::string_view str, std::optional<std::string_view> chars = std::nullopt) noexcept
 {
     return std::string(views::rstrip(str, chars));
 }
@@ -751,7 +682,7 @@ rstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
  * combinations of its values are stripped.
  */
 [[nodiscard]] constexpr std::string
-strip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
+strip(std::string_view str, std::optional<std::string_view> chars = std::nullopt) noexcept
 {
     return std::string(views::strip(str, chars));
 }
@@ -766,26 +697,11 @@ strip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
  * the string without the prefix. Otherwise, return a copy of the
  * original string.
  */
+template<detail::string_pattern P>
 [[nodiscard]] constexpr std::string
-remove_prefix(std::string_view str, std::string_view prefix) noexcept
+remove_prefix(const std::string_view str, const P& affix) noexcept
 {
-    return std::string(views::remove_prefix(str, prefix));
-}
-
-/**
- * @brief remove_prefix
- *
- * @param[in] str The string to be parsed for a given prefix
- * @param[in] prefix The string prefix
- *
- * @return If the string starts with the prefix string, return
- * the string without the prefix. Otherwise, return a copy of the
- * original string.
- */
-[[nodiscard]] constexpr std::string
-remove_prefix(std::string_view str, char prefix) noexcept
-{
-    return std::string(views::remove_prefix(str, prefix));
+    return std::string{views::remove_prefix(str, affix)};
 }
 
 /**
@@ -798,26 +714,11 @@ remove_prefix(std::string_view str, char prefix) noexcept
  * the string without the suffix. Otherwise, return a copy of the
  * original string.
  */
+template<detail::string_pattern P>
 [[nodiscard]] constexpr std::string
-remove_suffix(std::string_view str, std::string_view suffix) noexcept
+remove_suffix(const std::string_view str, const P& affix) noexcept
 {
-    return std::string(views::remove_suffix(str, suffix));
-}
-
-/**
- * @brief remove_suffix
- *
- * @param[in] str The string to be parsed for a given suffix
- * @param[in] suffix The string suffix
- *
- * @return If the string ends with the suffix string, return
- * the string without the suffix. Otherwise, return a copy of the
- * original string.
- */
-[[nodiscard]] constexpr std::string
-remove_suffix(std::string_view str, char suffix) noexcept
-{
-    return std::string(views::remove_suffix(str, suffix));
+    return std::string{views::remove_suffix(str, affix)};
 }
 
 /**
@@ -832,28 +733,12 @@ remove_suffix(std::string_view str, char suffix) noexcept
  * the separator itself, and the part after the separator. If the
  * separator is not found, return a 3 element array containing the string
  * itself, followed by two empty strings.
+ *
+ * @throws std::invalid_argument if sep is empty.
  */
+template<detail::string_pattern P>
 [[nodiscard]] constexpr std::array<std::string, 3>
-partition(std::string_view str, std::string_view sep) noexcept
-{
-    return detail::owned(views::partition(str, sep));
-}
-
-/**
- * @brief partition
- *
- * - Split the string at the first occurrence of sep
- *
- * @param[in] str The string to be split
- * @param[in] sep string to be split at
- *
- * @return A 3 element array containing the part before the separator,
- * the separator itself, and the part after the separator. If the
- * separator is not found, return a 3 element array containing the string
- * itself, followed by two empty strings.
- */
-[[nodiscard]] constexpr std::array<std::string, 3>
-partition(std::string_view str, char sep) noexcept
+partition(const std::string_view str, const P& sep)
 {
     return detail::owned(views::partition(str, sep));
 }
@@ -870,28 +755,12 @@ partition(std::string_view str, char sep) noexcept
  * the separator itself, and the part after the separator. If the
  * separator is not found, return a 3 element array containing
  * two empty strings, followed by the string itself.
+ *
+ * @throws std::invalid_argument if sep is empty.
  */
+template<detail::string_pattern P>
 [[nodiscard]] constexpr std::array<std::string, 3>
-rpartition(std::string_view str, std::string_view sep) noexcept
-{
-    return detail::owned(views::rpartition(str, sep));
-}
-
-/**
- * @brief rpartition
- *
- * - Split the string at the last occurrence of sep
- *
- * @param[in] str The string to be split
- * @param[in] sep The string to be split at
- *
- * @return A 3 element array containing the part before the separator,
- * the separator itself, and the part after the separator. If the
- * separator is not found, return a 3 element array containing
- * two empty strings, followed by the string itself.
- */
-[[nodiscard]] constexpr std::array<std::string, 3>
-rpartition(std::string_view str, char sep) noexcept
+rpartition(const std::string_view str, const P& sep)
 {
     return detail::owned(views::rpartition(str, sep));
 }
@@ -931,12 +800,8 @@ splitlines(std::string_view str, bool keepends = false) noexcept
 zfill(std::string_view str, ztd::usize width) noexcept
 {
     std::string result(str);
-    const std::size_t w = width.data();
-    if (w > str.size())
-    {
-        const std::size_t sign = str.starts_with('+') || str.starts_with('-') ? 1 : 0;
-        result.insert(sign, w - str.size(), '0');
-    }
+    const std::size_t sign = str.starts_with('+') || str.starts_with('-') ? 1 : 0;
+    result.insert(sign, detail::padding(width.data(), str), '0');
     return result;
 }
-} // namespace ztd
+} // namespace ztd::inline python

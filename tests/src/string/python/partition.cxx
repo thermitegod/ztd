@@ -26,15 +26,15 @@
 #include <catch2/matchers/catch_matchers_range_equals.hpp>
 
 using Catch::Matchers::RangeEquals;
-using triple = std::array<std::string_view, 3>;
 
-TEMPLATE_TEST_CASE("partition", "[string]", utils::owning, utils::viewing)
+TEMPLATE_TEST_CASE("partition", "[python][string]", test::python::owning, test::python::viewing)
 {
+    using triple = std::array<std::string_view, 3>;
+
     const auto [str, sep, first, last] =
         GENERATE(table<std::string_view, std::string_view, triple, triple>({
             {"a$b$c", "$", {"a", "$", "b$c"}, {"a$b", "$", "c"}},
             {"", "$", {"", "", ""}, {"", "", ""}},
-            {"a$b", "", {"a$b", "", ""}, {"", "", "a$b"}},
             {"a$b", "^", {"a$b", "", ""}, {"", "", "a$b"}},
             {"test.tar.tar.test",
              ".tar.",
@@ -55,4 +55,11 @@ TEMPLATE_TEST_CASE("partition", "[string]", utils::owning, utils::viewing)
         CHECK_THAT(TestType::partition(str, sep[0]), RangeEquals(first));
         CHECK_THAT(TestType::rpartition(str, sep[0]), RangeEquals(last));
     }
+}
+
+TEMPLATE_TEST_CASE("partition empty sep", "[python][string]", test::python::owning,
+                   test::python::viewing)
+{
+    CHECK_THROWS_AS(TestType::partition("a$b", ""), std::invalid_argument);
+    CHECK_THROWS_AS(TestType::rpartition("a$b", ""), std::invalid_argument);
 }

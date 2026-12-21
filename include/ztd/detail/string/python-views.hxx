@@ -19,16 +19,18 @@
 
 #include <algorithm>
 #include <array>
+#include <optional>
+#include <stdexcept>
 #include <string_view>
 #include <vector>
 
 #include <cstddef>
 
 #include "../types.hxx"
+#include "pattern.hxx"
+#include "rust-views.hxx"
 
-namespace ztd::views
-{
-namespace detail
+namespace ztd::detail
 {
 [[nodiscard]] constexpr std::size_t
 split_limit(ztd::i32 maxsplit) noexcept
@@ -58,8 +60,23 @@ line_break_size(std::string_view str) noexcept
     }
     return 0;
 }
-} // namespace detail
 
+[[nodiscard]] constexpr std::size_t
+split_parts(ztd::i32 maxsplit) noexcept
+{
+    const auto limit = split_limit(maxsplit);
+    return limit == std::string_view::npos ? limit : limit + 1;
+}
+
+[[nodiscard]] constexpr bool
+is_python_whitespace(const char32_t c) noexcept
+{
+    return is_unicode_whitespace(c) || (c >= U'\x1c' && c <= U'\x1f');
+}
+} // namespace ztd::detail
+
+namespace ztd::inline python::views
+{
 /**
  * @brief split, non owning view.
  *
@@ -80,26 +97,20 @@ line_break_size(std::string_view str) noexcept
  * @return A list of the words in the string, using sep as the delimiting string.
  */
 [[nodiscard]] constexpr std::vector<std::string_view>
-split(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i32) noexcept
+split(std::string_view str, const std::optional<std::string_view> sep = std::nullopt,
+      ztd::i32 maxsplit = -1_i32)
 {
-    if (str.empty() || sep.empty())
+    if (!sep)
     {
-        return {str};
+        return detail::split_space(str,
+                                   detail::split_limit(maxsplit),
+                                   detail::is_python_whitespace);
     }
-
-    std::vector<std::string_view> result;
-    for (auto left = detail::split_limit(maxsplit); left != 0; --left)
+    if (sep->empty())
     {
-        const auto pos = str.find(sep);
-        if (pos == std::string_view::npos)
-        {
-            break;
-        }
-        result.push_back(str.substr(0, pos));
-        str.remove_prefix(pos + sep.size());
+        throw std::invalid_argument("split: empty separator");
     }
-    result.push_back(str);
-    return result;
+    return rust::views::splitn(str, detail::split_parts(maxsplit), *sep);
 }
 
 /**
@@ -122,25 +133,20 @@ split(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i3
  * @return A list of the words in the string, using sep as the delimiting string.
  */
 [[nodiscard]] constexpr std::vector<std::string_view>
-rsplit(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i32) noexcept
+rsplit(std::string_view str, const std::optional<std::string_view> sep = std::nullopt,
+       ztd::i32 maxsplit = -1_i32)
 {
-    if (str.empty() || sep.empty())
+    if (!sep)
     {
-        return {str};
+        return detail::rsplit_space(str,
+                                    detail::split_limit(maxsplit),
+                                    detail::is_python_whitespace);
     }
-
-    std::vector<std::string_view> result;
-    for (auto left = detail::split_limit(maxsplit); left != 0; --left)
+    if (sep->empty())
     {
-        const auto pos = str.rfind(sep);
-        if (pos == std::string_view::npos)
-        {
-            break;
-        }
-        result.push_back(str.substr(pos + sep.size()));
-        str = str.substr(0, pos);
+        throw std::invalid_argument("rsplit: empty separator");
     }
-    result.push_back(str);
+    auto result = rust::views::rsplitn(str, detail::split_parts(maxsplit), *sep);
     std::ranges::reverse(result);
     return result;
 }
@@ -158,10 +164,22 @@ rsplit(std::string_view str, std::string_view sep = "", ztd::i32 maxsplit = -1_i
  * values are stripped.
  */
 [[nodiscard]] constexpr std::string_view
-lstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
+lstrip(std::string_view str, const std::optional<std::string_view> chars = std::nullopt) noexcept
 {
-    const auto pos = str.find_first_not_of(chars);
-    return pos == std::string_view::npos ? std::string_view{} : str.substr(pos);
+    if (!chars)
+    {
+        return detail::lstrip_space(str, detail::is_python_whitespace);
+    }
+    while (!str.empty())
+    {
+        const auto size = detail::decode_utf8(str).size;
+        if (!chars->contains(str.substr(0, size)))
+        {
+            break;
+        }
+        str.remove_prefix(size);
+    }
+    return str;
 }
 
 /**
@@ -177,10 +195,22 @@ lstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
  * values are stripped.
  */
 [[nodiscard]] constexpr std::string_view
-rstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
+rstrip(std::string_view str, const std::optional<std::string_view> chars = std::nullopt) noexcept
 {
-    const auto pos = str.find_last_not_of(chars);
-    return pos == std::string_view::npos ? std::string_view{} : str.substr(0, pos + 1);
+    if (!chars)
+    {
+        return detail::rstrip_space(str, detail::is_python_whitespace);
+    }
+    while (!str.empty())
+    {
+        const auto size = detail::decode_last_utf8(str).size;
+        if (!chars->contains(str.substr(str.size() - size)))
+        {
+            break;
+        }
+        str.remove_suffix(size);
+    }
+    return str;
 }
 
 /**
@@ -196,7 +226,7 @@ rstrip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
  * combinations of its values are stripped.
  */
 [[nodiscard]] constexpr std::string_view
-strip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
+strip(std::string_view str, const std::optional<std::string_view> chars = std::nullopt) noexcept
 {
     return rstrip(lstrip(str, chars), chars);
 }
@@ -204,147 +234,81 @@ strip(std::string_view str, std::string_view chars = " \r\n\t") noexcept
 /**
  * @brief remove_prefix
  *
- * @param[in] str The string to be parsed for a given prefix
- * @param[in] prefix The string prefix
- *
- * @return If the string starts with the prefix string, return
- * the string without the prefix. Otherwise, return the original string.
+ * @return The string without the prefix if it matches;
+ * otherwise, the original string.
  */
+template<detail::string_pattern P>
 [[nodiscard]] constexpr std::string_view
-remove_prefix(std::string_view str, std::string_view prefix) noexcept
+remove_prefix(const std::string_view str, const P& prefix) noexcept
 {
-    return str.starts_with(prefix) ? str.substr(prefix.size()) : str;
-}
-
-/**
- * @brief remove_prefix
- *
- * @param[in] str The string to be parsed for a given prefix
- * @param[in] prefix The string prefix
- *
- * @return If the string starts with the prefix string, return
- * the string without the prefix. Otherwise, return the original string.
- */
-[[nodiscard]] constexpr std::string_view
-remove_prefix(std::string_view str, char prefix) noexcept
-{
-    return str.starts_with(prefix) ? str.substr(1) : str;
+    return rust::views::trim_prefix(str, prefix);
 }
 
 /**
  * @brief remove_suffix
  *
- * @param[in] str The string to be parsed for a given suffix
- * @param[in] suffix The string suffix
- *
- * @return If the string ends with the suffix string, return
- * the string without the suffix. Otherwise, return the original string.
+ * @return The string without the suffix if it matches;
+ * otherwise, the original string.
  */
+template<detail::string_pattern P>
 [[nodiscard]] constexpr std::string_view
-remove_suffix(std::string_view str, std::string_view suffix) noexcept
+remove_suffix(const std::string_view str, const P& suffix) noexcept
 {
-    return str.ends_with(suffix) ? str.substr(0, str.size() - suffix.size()) : str;
+    return rust::views::trim_suffix(str, suffix);
 }
 
 /**
- * @brief remove_suffix
+ * @brief partition
  *
- * @param[in] str The string to be parsed for a given suffix
- * @param[in] suffix The string suffix
+ * Split the string at the first occurrence of sep.
  *
- * @return If the string ends with the suffix string, return
- * the string without the suffix. Otherwise, return the original string.
+ * @return A 3 element array containing the part before the
+ * separator, the separator itself, and the part after it.
+ *
+ * @throws std::invalid_argument if sep is empty.
  */
-[[nodiscard]] constexpr std::string_view
-remove_suffix(std::string_view str, char suffix) noexcept
-{
-    return str.ends_with(suffix) ? str.substr(0, str.size() - 1) : str;
-}
-
-/**
- * @brief partition, non owning view.
- *
- * - Split the string at the first occurrence of sep
- *
- * @param[in] str The string to be split
- * @param[in] sep string to be split at
- *
- * @return A 3 element array containing the part before the separator,
- * the separator itself, and the part after the separator. If the
- * separator is not found, return a 3 element array containing the string
- * itself, followed by two empty strings.
- */
+template<detail::string_pattern P>
 [[nodiscard]] constexpr std::array<std::string_view, 3>
-partition(std::string_view str, std::string_view sep) noexcept
+partition(const std::string_view str, const P& sep)
 {
-    const auto pos = sep.empty() ? std::string_view::npos : str.find(sep);
-    if (pos == std::string_view::npos)
+    const auto size = detail::pattern_size(sep);
+    if (size == 0)
     {
-        return {str, {}, {}};
+        throw std::invalid_argument("partition: empty separator");
     }
-    return {str.substr(0, pos), str.substr(pos, sep.size()), str.substr(pos + sep.size())};
-}
-
-/**
- * @brief partition, non owning view.
- *
- * - Split the string at the first occurrence of sep
- *
- * @param[in] str The string to be split
- * @param[in] sep string to be split at
- *
- * @return A 3 element array containing the part before the separator,
- * the separator itself, and the part after the separator. If the
- * separator is not found, return a 3 element array containing the string
- * itself, followed by two empty strings.
- */
-[[nodiscard]] constexpr std::array<std::string_view, 3>
-partition(std::string_view str, char sep) noexcept
-{
-    return partition(str, std::string_view{&sep, 1});
-}
-
-/**
- * @brief rpartition, non owning view.
- *
- * - Split the string at the last occurrence of sep
- *
- * @param[in] str The string to be split
- * @param[in] sep The string to be split at
- *
- * @return A 3 element array containing the part before the separator,
- * the separator itself, and the part after the separator. If the
- * separator is not found, return a 3 element array containing
- * two empty strings, followed by the string itself.
- */
-[[nodiscard]] constexpr std::array<std::string_view, 3>
-rpartition(std::string_view str, std::string_view sep) noexcept
-{
-    const auto pos = sep.empty() ? std::string_view::npos : str.rfind(sep);
-    if (pos == std::string_view::npos)
+    const auto parts = rust::views::split_once(str, sep);
+    if (!parts)
     {
-        return {{{}, {}, str}};
+        return {str, std::string_view{}, std::string_view{}};
     }
-    return {str.substr(0, pos), str.substr(pos, sep.size()), str.substr(pos + sep.size())};
+    return {parts->first, str.substr(parts->first.size(), size), parts->second};
 }
 
 /**
- * @brief rpartition, non owning view.
+ * @brief rpartition
  *
- * - Split the string at the last occurrence of sep
+ * Split the string at the last occurrence of sep.
  *
- * @param[in] str The string to be split
- * @param[in] sep The string to be split at
+ * @return A 3 element array containing the part before the
+ * separator, the separator itself, and the part after it.
  *
- * @return A 3 element array containing the part before the separator,
- * the separator itself, and the part after the separator. If the
- * separator is not found, return a 3 element array containing
- * two empty strings, followed by the string itself.
+ * @throws std::invalid_argument if sep is empty.
  */
+template<detail::string_pattern P>
 [[nodiscard]] constexpr std::array<std::string_view, 3>
-rpartition(std::string_view str, char sep) noexcept
+rpartition(const std::string_view str, const P& sep)
 {
-    return rpartition(str, std::string_view{&sep, 1});
+    const auto size = detail::pattern_size(sep);
+    if (size == 0)
+    {
+        throw std::invalid_argument("rpartition: empty separator");
+    }
+    const auto parts = rust::views::rsplit_once(str, sep);
+    if (!parts)
+    {
+        return {std::string_view{}, std::string_view{}, str};
+    }
+    return {parts->first, str.substr(parts->first.size(), size), parts->second};
 }
 
 /**
@@ -383,4 +347,4 @@ splitlines(std::string_view str, bool keepends = false) noexcept
     }
     return result;
 }
-} // namespace ztd::views
+} // namespace ztd::inline python::views

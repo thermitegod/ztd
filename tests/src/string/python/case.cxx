@@ -22,7 +22,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-TEST_CASE("case conversion", "[string]")
+TEST_CASE("case conversion", "[python][string]")
 {
     const auto [str, lower, upper, swapped] =
         GENERATE(table<std::string_view, std::string_view, std::string_view, std::string_view>({
@@ -38,12 +38,12 @@ TEST_CASE("case conversion", "[string]")
         }));
     CAPTURE(str);
 
-    CHECK(ztd::lower(str) == lower);
-    CHECK(ztd::upper(str) == upper);
-    CHECK(ztd::swapcase(str) == swapped);
+    CHECK(ztd::python::lower(str) == lower);
+    CHECK(ztd::python::upper(str) == upper);
+    CHECK(ztd::python::swapcase(str) == swapped);
 }
 
-TEST_CASE("capitalize and title", "[string]")
+TEST_CASE("capitalize and title", "[python][string]")
 {
     const auto [str, capitalized, titled] =
         GENERATE(table<std::string_view, std::string_view, std::string_view>({
@@ -54,13 +54,13 @@ TEST_CASE("capitalize and title", "[string]")
         }));
     CAPTURE(str);
 
-    CHECK(ztd::capitalize(str) == capitalized);
-    CHECK(ztd::title(str) == titled);
+    CHECK(ztd::python::capitalize(str) == capitalized);
+    CHECK(ztd::python::title(str) == titled);
 }
 
-TEST_CASE("case constexpr support", "[string]")
+TEST_CASE("case constexpr support", "[python][string]")
 {
-    STATIC_CHECK(ztd::lower("AbC") == "abc");
-    STATIC_CHECK(ztd::upper("AbC") == "ABC");
-    STATIC_CHECK(ztd::title("a bc") == "A Bc");
+    STATIC_CHECK(ztd::python::lower("AbC") == "abc");
+    STATIC_CHECK(ztd::python::upper("AbC") == "ABC");
+    STATIC_CHECK(ztd::python::title("a bc") == "A Bc");
 }

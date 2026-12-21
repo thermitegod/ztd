@@ -22,7 +22,7 @@
 #include <catch2/catch_template_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-TEMPLATE_TEST_CASE("strip", "[string]", utils::owning, utils::viewing)
+TEMPLATE_TEST_CASE("strip", "[python][string]", test::python::owning, test::python::viewing)
 {
     const auto [str, chars, left, right, both] = GENERATE(table<std::string_view,
                                                                 std::string_view,
@@ -43,7 +43,7 @@ TEMPLATE_TEST_CASE("strip", "[string]", utils::owning, utils::viewing)
     CHECK(TestType::strip(str, chars) == both);
 }
 
-TEMPLATE_TEST_CASE("remove affix", "[string]", utils::owning, utils::viewing)
+TEMPLATE_TEST_CASE("remove affix", "[python][string]", test::python::owning, test::python::viewing)
 {
     const auto [str, affix, prefix, suffix] =
         GENERATE(table<std::string_view, std::string_view, std::string_view, std::string_view>({

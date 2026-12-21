@@ -202,6 +202,8 @@ sources = files(
     'src/string/python/split.cxx',
     'src/string/python/strip.cxx',
     'src/string/python/transform.cxx',
+    'src/string/python/unicode.cxx',
+    'src/string/python/whitespace.cxx',
 
     # rust like string
     'src/string/rust/case.cxx',

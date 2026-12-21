@@ -25,7 +25,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-TEST_CASE("justify", "[string]")
+TEST_CASE("justify", "[python][string]")
 {
     const auto [str, width, left, right, centered] = GENERATE(
         table<std::string_view, std::size_t, std::string_view, std::string_view, std::string_view>({
@@ -39,12 +39,12 @@ TEST_CASE("justify", "[string]")
         }));
     CAPTURE(str, width);
 
-    CHECK(ztd::ljust(str, ztd::usize{width}, '-') == left);
-    CHECK(ztd::rjust(str, ztd::usize{width}, '-') == right);
-    CHECK(ztd::center(str, ztd::u32{static_cast<std::uint32_t>(width)}, '-') == centered);
+    CHECK(ztd::python::ljust(str, ztd::usize{width}, '-') == left);
+    CHECK(ztd::python::rjust(str, ztd::usize{width}, '-') == right);
+    CHECK(ztd::python::center(str, ztd::u32{static_cast<std::uint32_t>(width)}, '-') == centered);
 }
 
-TEST_CASE("zfill", "[string]")
+TEST_CASE("zfill", "[python][string]")
 {
     const auto [str, wanted] = GENERATE(table<std::string_view, std::string_view>({
         {"", "000000"},
@@ -59,5 +59,5 @@ TEST_CASE("zfill", "[string]")
     }));
     CAPTURE(str);
 
-    CHECK(ztd::zfill(str, 6_usize) == wanted);
+    CHECK(ztd::python::zfill(str, 6_usize) == wanted);
 }

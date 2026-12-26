@@ -15,10 +15,16 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <array>
 #include <format>
 #include <optional>
 #include <type_traits>
+#include <utility>
 
+#include <cstdint>
+
+#include "utils/family.hxx"
+#include "utils/panic.hxx"
 #include "utils/printing.hxx"
 #include "utils/types.hxx"
 #include "utils/values.hxx"
@@ -30,24 +36,66 @@
 
 namespace test
 {
+__extension__ using wide = __int128;
+
+inline constexpr auto boundary_values = std::to_array<wide>({
+    // 8 bit
+    -129,
+    -128,
+    127,
+    128,
+    255,
+    256,
+    // 16 bit
+    -32769,
+    -32768,
+    32767,
+    32768,
+    65535,
+    65536,
+    // 32 bit
+    -2147483649,
+    -2147483648,
+    2147483647,
+    2147483648,
+    4294967295,
+    4294967296,
+    // 64 bit
+    std::numeric_limits<std::int64_t>::min(),
+    std::numeric_limits<std::int64_t>::max(),
+    static_cast<wide>(std::numeric_limits<std::int64_t>::max()) + 1,
+    std::numeric_limits<std::uint64_t>::max(),
+});
+
 template<typename Integer>
 void
-check_create(const auto& values) noexcept
+check_sources(auto fn) noexcept
 {
     using V = Integer::value_type;
 
-    for (const auto v : values)
+    const auto run = [&](const auto& values)
     {
-        CAPTURE(v);
-        const auto x = Integer::checked_create(v);
-
-        CHECK(x.has_value() == std::in_range<V>(v));
-        if (x)
+        for (const auto v : values)
         {
-            CHECK(*x == Integer(static_cast<V>(v)));
+            CAPTURE(v);
+            fn(v, static_cast<V>(v), std::in_range<V>(v));
         }
-        CHECK(Integer::unchecked_create(v) == Integer(static_cast<V>(v)));
-        CHECK(Integer::saturating_create(v) == Integer(test::saturate<Integer>(v)));
+    };
+
+    run(builtin_edge_values<std::int64_t>());
+    run(builtin_edge_values<std::uint64_t>());
+
+    for (const auto v : boundary_values)
+    {
+        if (v >= std::numeric_limits<std::int64_t>::min() &&
+            v <= std::numeric_limits<std::int64_t>::max())
+        {
+            run(std::array{static_cast<std::int64_t>(v)});
+        }
+        if (v >= 0 && v <= std::numeric_limits<std::uint64_t>::max())
+        {
+            run(std::array{static_cast<std::uint64_t>(v)});
+        }
     }
 }
 } // namespace test
@@ -89,17 +137,26 @@ TEMPLATE_LIST_TEST_CASE("create", "[integer][constructor]", test::integers)
         CHECK(x == 100);
         x = std::uint8_t{7};
         CHECK(x == 7);
-        CHECK(Integer::create(100) == 100);
     }
 
-    SECTION("signed source")
+    SECTION("sources")
     {
-        test::check_create<Integer>(test::builtin_edge_values<std::int64_t>());
-    }
-
-    SECTION("unsigned source")
-    {
-        test::check_create<Integer>(test::builtin_edge_values<std::uint64_t>());
+        test::check_sources<Integer>(
+            [](auto v, auto wrapped, bool fits)
+            {
+                if (fits)
+                {
+                    CHECK(Integer::create(v) == Integer(wrapped));
+                }
+                else if constexpr (test::is_strict)
+                {
+                    CHECK(test::aborts([&] { (void)Integer::create(v); }));
+                }
+                else
+                {
+                    CHECK(Integer::create(v) == Integer(wrapped));
+                }
+            });
     }
 }
 
@@ -108,107 +165,92 @@ TEMPLATE_LIST_TEST_CASE("checked_create", "[integer][constructor]", test::intege
     using Integer = TestType;
     using V = Integer::value_type;
 
-    SECTION("zero")
-    {
-        const auto x = Integer::checked_create(0);
-
-        REQUIRE(x.has_value());
-        CHECK(x.value() == Integer(0));
-    }
-
-    SECTION("basic")
-    {
-        const auto x = Integer::checked_create(100);
-
-        REQUIRE(x.has_value());
-        CHECK(x.value() == Integer(100));
-    }
-
-    SECTION("negative")
-    {
-        const auto x = Integer::checked_create(-100);
-
-        if constexpr (std::is_signed_v<V>)
+    test::check_sources<Integer>(
+        [](auto v, V wrapped, bool fits)
         {
-            REQUIRE(x.has_value());
-            CHECK(x.value() == Integer(-100));
-        }
-        else
-        {
-            CHECK(x == std::nullopt);
-        }
-    }
-}
-
-TEMPLATE_LIST_TEST_CASE("unchecked_create", "[integer][constructor]", test::integers)
-{
-    using Integer = TestType;
-    using V = Integer::value_type;
-
-    SECTION("zero")
-    {
-        CHECK(Integer::unchecked_create(0) == Integer(0));
-    }
-
-    SECTION("basic")
-    {
-        CHECK(Integer::unchecked_create(100) == Integer(100));
-    }
-
-    if constexpr (std::is_signed_v<V>)
-    {
-        SECTION("negative")
-        {
-            CHECK(Integer::unchecked_create(-100) == Integer(-100));
-        }
-    }
+            std::optional<V> expected;
+            if (fits)
+            {
+                expected = wrapped;
+            }
+            test::check_optional<Integer>(Integer::checked_create(v), expected);
+        });
 }
 
 TEMPLATE_LIST_TEST_CASE("strict_create", "[integer][constructor]", test::integers)
 {
     using Integer = TestType;
 
-    SECTION("edge values")
-    {
-        for (const auto v : test::edge_values<Integer>())
+    test::check_sources<Integer>(
+        [](auto v, auto wrapped, bool fits)
         {
-            CAPTURE(+v);
-            CHECK(Integer::strict_create(v) == Integer(v));
-        }
-    }
+            if (fits)
+            {
+                CHECK(Integer::strict_create(v) == Integer(wrapped));
+            }
+            else
+            {
+                CHECK(test::aborts([&] { (void)Integer::strict_create(v); }));
+            }
+        });
+}
 
-    SECTION("constexpr support")
-    {
-        STATIC_REQUIRE(Integer::strict_create(100) == Integer(100));
-    }
+TEMPLATE_LIST_TEST_CASE("overflowing_create", "[integer][constructor]", test::integers)
+{
+    using Integer = TestType;
+
+    test::check_sources<Integer>(
+        [](auto v, auto wrapped, bool fits)
+        {
+            const auto [value, overflow] = Integer::overflowing_create(v);
+
+            CHECK(value == Integer(wrapped));
+            CHECK(overflow == !fits);
+        });
+}
+
+TEMPLATE_LIST_TEST_CASE("wrapping_create", "[integer][constructor]", test::integers)
+{
+    using Integer = TestType;
+
+    test::check_sources<Integer>([](auto v, auto wrapped, bool)
+                                 { CHECK(Integer::wrapping_create(v) == Integer(wrapped)); });
 }
 
 TEMPLATE_LIST_TEST_CASE("saturating_create", "[integer][constructor]", test::integers)
 {
     using Integer = TestType;
-    using V = Integer::value_type;
 
-    SECTION("zero")
-    {
-        CHECK(Integer::saturating_create(0) == Integer(0));
-    }
+    test::check_sources<Integer>(
+        [](auto v, auto, bool)
+        { CHECK(Integer::saturating_create(v) == Integer(test::saturate<Integer>(v))); });
+}
 
-    SECTION("basic")
-    {
-        CHECK(Integer::saturating_create(100) == Integer(100));
-    }
+TEMPLATE_LIST_TEST_CASE("unchecked_create", "[integer][constructor]", test::integers)
+{
+    using Integer = TestType;
 
-    SECTION("negative")
-    {
-        if constexpr (std::is_signed_v<V>)
+    test::check_sources<Integer>(
+        [](auto v, auto wrapped, bool fits)
         {
-            CHECK(Integer::saturating_create(-100) == Integer(-100));
-        }
-        else
-        {
-            CHECK(Integer::saturating_create(-100) == Integer(0));
-        }
-    }
+            if (fits)
+            {
+                CHECK(Integer::unchecked_create(v) == Integer(wrapped));
+            }
+        });
+}
+
+TEMPLATE_LIST_TEST_CASE("create constexpr support", "[integer][constructor]", test::integers)
+{
+    using Integer = TestType;
+
+    STATIC_REQUIRE(Integer::create(100) == 100);
+    STATIC_REQUIRE(*Integer::checked_create(100) == 100);
+    STATIC_REQUIRE(Integer::strict_create(100) == 100);
+    STATIC_REQUIRE(Integer::overflowing_create(100).value == 100);
+    STATIC_REQUIRE(Integer::wrapping_create(100) == 100);
+    STATIC_REQUIRE(Integer::unchecked_create(100) == 100);
+    STATIC_REQUIRE(Integer::saturating_create(100) == 100);
 }
 
 TEMPLATE_LIST_TEST_CASE("from_string_radix", "[integer][constructor]", test::integers)

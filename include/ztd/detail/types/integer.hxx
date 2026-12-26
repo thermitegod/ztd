@@ -101,11 +101,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] static constexpr std::optional<integer>
     checked_create(const T v) noexcept
     {
-        if (!std::in_range<value_type>(v))
-        {
-            return std::nullopt;
-        }
-        return unchecked_create(v);
+        return to_checked(overflowing_create(v));
     }
 
     /**
@@ -118,12 +114,34 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] static constexpr integer
     strict_create(const T v) noexcept
     {
-        detail::panic_if(!std::in_range<value_type>(v), detail::panic_type::convert);
-        return unchecked_create(v);
+        return to_strict(overflowing_create(v), detail::panic_type::convert);
+    }
+
+    /**
+     * @brief overflowing_create
+     * @return the truncated value, and whether v did not fit in this type.
+     */
+    template<is_builtin_integer T>
+    [[nodiscard]] static constexpr overflow_result<integer>
+    overflowing_create(const T v) noexcept
+    {
+        return {integer(static_cast<value_type>(v)), !std::in_range<value_type>(v)};
+    }
+
+    /**
+     * @brief wrapping_create
+     * @return v truncated to this type.
+     */
+    template<is_builtin_integer T>
+    [[nodiscard]] static constexpr integer
+    wrapping_create(const T v) noexcept
+    {
+        return to_wrapping(overflowing_create(v));
     }
 
     /**
      * @brief unchecked_create - Create an integer without bounds checking it first.
+     * UB if v does not fit in this type.
      * @param[in] v Integral to create from
      * @return The integer
      */
@@ -131,7 +149,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] static constexpr integer
     unchecked_create(const T v) noexcept
     {
-        return integer(static_cast<value_type>(v));
+        return to_unchecked(overflowing_create(v));
     }
 
     /**
@@ -397,7 +415,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr integer
     operator~() const noexcept
     {
-        return unchecked_create(~value_);
+        return wrapping_create(~value_);
     }
 
     // bit shift left
@@ -2064,7 +2082,7 @@ template<integer_tag Tag> class integer final
     {
         using U = std::make_unsigned_t<value_type>;
         const auto s = static_cast<std::int32_t>(n.data() % BITS().data());
-        return unchecked_create(std::rotr(static_cast<U>(value_), s));
+        return wrapping_create(std::rotr(static_cast<U>(value_), s));
     }
 
     /**
@@ -2077,7 +2095,7 @@ template<integer_tag Tag> class integer final
     {
         using U = std::make_unsigned_t<value_type>;
         const auto s = static_cast<std::int32_t>(n.data() % BITS().data());
-        return unchecked_create(std::rotl(static_cast<U>(value_), s));
+        return wrapping_create(std::rotl(static_cast<U>(value_), s));
     }
 
     /**
@@ -2097,7 +2115,7 @@ template<integer_tag Tag> class integer final
         u = static_cast<U>(((u >> 1) & m1) | ((u & m1) << 1));
         u = static_cast<U>(((u >> 2) & m2) | ((u & m2) << 2));
         u = static_cast<U>(((u >> 4) & m4) | ((u & m4) << 4));
-        return unchecked_create(std::byteswap(u));
+        return wrapping_create(std::byteswap(u));
     }
 
     /**
@@ -2733,6 +2751,16 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] static constexpr integer
     to_wrapping(const overflow_result<integer> r) noexcept
     {
+        return r.value;
+    }
+
+    [[nodiscard]] static constexpr integer
+    to_unchecked(const overflow_result<integer> r) noexcept
+    {
+        if (r.overflow)
+        {
+            std::unreachable();
+        }
         return r.value;
     }
 

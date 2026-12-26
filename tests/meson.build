@@ -242,7 +242,7 @@ sources_integer = files(
     'src/types/integer/literals.cxx',
     'src/types/integer/operators-arithmetic.cxx',
     'src/types/integer/operators-bitwise.cxx',
-    # 'src/types/integer/panic.cxx', # SLOW
+    'src/types/integer/panic.cxx',
     'src/types/integer/specializations.cxx',
     'src/types/integer/type-traits.cxx',
     'src/types/integer/unary.cxx',

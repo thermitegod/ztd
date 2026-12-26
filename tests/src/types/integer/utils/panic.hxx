@@ -21,6 +21,7 @@
 #include <cstdint>
 #include <cstdio>
 
+#include <sys/prctl.h>
 #include <sys/wait.h>
 
 #include <unistd.h>
@@ -33,6 +34,7 @@ aborts(auto&& fn) noexcept
     const auto pid = ::fork();
     if (pid == 0)
     {
+        ::prctl(PR_SET_DUMPABLE, 0);
         std::signal(SIGABRT, SIG_DFL); // drop Catch2 handler
         if (std::freopen("/dev/null", "w", stderr) == nullptr)
         {

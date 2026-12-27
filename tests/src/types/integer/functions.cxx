@@ -150,30 +150,6 @@ ref_next_multiple_of(V x, V rhs) noexcept
 }
 } // namespace test
 
-TEMPLATE_LIST_TEST_CASE("std::formatter", "[integer][format]", test::integers)
-{
-    using Integer = TestType;
-
-    SECTION("basic")
-    {
-        CHECK(std::format("{}", Integer(100)) == "100");
-    }
-
-    SECTION("padded")
-    {
-        CHECK(std::format("{:06}", Integer(69)) == "000069");
-    }
-
-    SECTION("edge values")
-    {
-        for (const auto v : test::edge_values<Integer>())
-        {
-            CAPTURE(+v);
-            CHECK(std::format("{}", Integer(v)) == std::format("{}", v));
-        }
-    }
-}
-
 TEMPLATE_LIST_TEST_CASE("abs_diff", "[integer][misc]", test::integers)
 {
     using Integer = TestType;

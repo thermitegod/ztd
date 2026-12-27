@@ -23,6 +23,8 @@ template<typename T> struct overflow_result final
 {
     T value;
     bool overflow;
+
+    constexpr bool operator==(const overflow_result&) const = default;
 };
 
 template<typename T> struct overflowing_divmod_result final
@@ -30,11 +32,15 @@ template<typename T> struct overflowing_divmod_result final
     T quotient;
     T remainder;
     bool overflow;
+
+    constexpr bool operator==(const overflowing_divmod_result&) const = default;
 };
 
 template<typename T> struct divmod_result final
 {
     T quotient;
     T remainder;
+
+    constexpr bool operator==(const divmod_result&) const = default;
 };
 } // namespace ztd

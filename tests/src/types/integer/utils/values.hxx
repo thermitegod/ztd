@@ -32,12 +32,14 @@ template<typename V>
 [[nodiscard]] constexpr auto
 builtin_edge_values() noexcept
 {
-    return std::array<V, 6>{std::numeric_limits<V>::min(),
-                            static_cast<V>(-1),
-                            static_cast<V>(0),
-                            static_cast<V>(1),
-                            static_cast<V>(100),
-                            std::numeric_limits<V>::max()};
+    return std::array<V, 6>{
+        std::numeric_limits<V>::min(),
+        static_cast<V>(-1),
+        static_cast<V>(0),
+        static_cast<V>(1),
+        static_cast<V>(100),
+        std::numeric_limits<V>::max(),
+    };
 }
 
 template<typename T>
@@ -53,16 +55,18 @@ template<typename T>
 bit_values() noexcept
 {
     using V = T::value_type;
-    return std::array<V, 10>{std::numeric_limits<V>::min(),
-                             std::numeric_limits<V>::max(),
-                             static_cast<V>(-1),
-                             static_cast<V>(-16),
-                             static_cast<V>(0),
-                             static_cast<V>(1),
-                             static_cast<V>(2),
-                             static_cast<V>(5),
-                             static_cast<V>(0x3a),
-                             static_cast<V>(0x6c)};
+    return std::array<V, 10>{
+        std::numeric_limits<V>::min(),
+        std::numeric_limits<V>::max(),
+        static_cast<V>(-1),
+        static_cast<V>(-16),
+        static_cast<V>(0),
+        static_cast<V>(1),
+        static_cast<V>(2),
+        static_cast<V>(5),
+        static_cast<V>(0x3a),
+        static_cast<V>(0x6c),
+    };
 }
 
 template<typename T>
@@ -70,16 +74,18 @@ template<typename T>
 arithmetic_values() noexcept
 {
     using V = T::value_type;
-    return std::array<V, 10>{std::numeric_limits<V>::min(),
-                             std::numeric_limits<V>::max(),
-                             static_cast<V>(-1),
-                             static_cast<V>(-10),
-                             static_cast<V>(0),
-                             static_cast<V>(1),
-                             static_cast<V>(2),
-                             static_cast<V>(3),
-                             static_cast<V>(10),
-                             static_cast<V>(100)};
+    return std::array<V, 10>{
+        std::numeric_limits<V>::min(),
+        std::numeric_limits<V>::max(),
+        static_cast<V>(-1),
+        static_cast<V>(-10),
+        static_cast<V>(0),
+        static_cast<V>(1),
+        static_cast<V>(2),
+        static_cast<V>(3),
+        static_cast<V>(10),
+        static_cast<V>(100),
+    };
 }
 
 [[nodiscard]] constexpr auto
@@ -94,16 +100,18 @@ shift_values() noexcept
 {
     using V = T::value_type;
     constexpr std::uint32_t bits = sizeof(V) * CHAR_BIT;
-    return std::array<std::uint32_t, 10>{0,
-                                         1,
-                                         2,
-                                         3,
-                                         bits - 1,
-                                         bits,
-                                         bits + 1,
-                                         100,
-                                         129,
-                                         std::numeric_limits<std::uint32_t>::max()};
+    return std::array<std::uint32_t, 10>{
+        0,
+        1,
+        2,
+        3,
+        bits - 1,
+        bits,
+        bits + 1,
+        100,
+        129,
+        std::numeric_limits<std::uint32_t>::max(),
+    };
 }
 
 template<typename T>

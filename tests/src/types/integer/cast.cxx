@@ -64,14 +64,14 @@ TEMPLATE_LIST_TEST_CASE("as", "[integer][as]", test::conversion_pairs)
     }
 }
 
-TEMPLATE_LIST_TEST_CASE("as_saturate", "[integer][as_saturate]", test::conversion_pairs)
+TEMPLATE_LIST_TEST_CASE("as_saturating", "[integer][as_saturating]", test::conversion_pairs)
 {
     using From = TestType::first_type;
     using To = TestType::second_type;
 
     SECTION("in range")
     {
-        auto y = From(100).template as_saturate<To>();
+        auto y = From(100).template as_saturating<To>();
 
         STATIC_REQUIRE(std::same_as<decltype(y), To>);
         CHECK(y == To(100));
@@ -79,7 +79,7 @@ TEMPLATE_LIST_TEST_CASE("as_saturate", "[integer][as_saturate]", test::conversio
 
     SECTION("constexpr support")
     {
-        STATIC_REQUIRE(From(100).template as_saturate<To>() == To(100));
+        STATIC_REQUIRE(From(100).template as_saturating<To>() == To(100));
     }
 
     SECTION("clamping")
@@ -87,7 +87,7 @@ TEMPLATE_LIST_TEST_CASE("as_saturate", "[integer][as_saturate]", test::conversio
         for (const auto v : test::edge_values<From>())
         {
             CAPTURE(+v);
-            CHECK(From(v).template as_saturate<To>() == To(test::saturate<To>(v)));
+            CHECK(From(v).template as_saturating<To>() == To(test::saturate<To>(v)));
         }
     }
 }
@@ -150,6 +150,57 @@ TEMPLATE_LIST_TEST_CASE("cast", "[integer][cast]", test::integers)
             STATIC_REQUIRE(std::same_as<YV, Expected>);
             CHECK(y == Y(static_cast<Expected>(v)));
             CHECK(y.cast_unsigned() == x);
+        }
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE("cast_unsigned variants", "[integer][cast]", test::integer_signed)
+{
+    using Integer = TestType;
+    using Unsigned = Integer::unsigned_t;
+    using U = Unsigned::value_type;
+
+    for (const auto v : test::edge_values<Integer>())
+    {
+        CAPTURE(+v);
+        const auto x = Integer(v);
+        std::optional<U> expected;
+        if (v >= 0)
+        {
+            expected = static_cast<U>(v);
+        }
+
+        test::check_optional<Unsigned>(x.checked_cast_unsigned(), expected);
+        CHECK(x.saturating_cast_unsigned() == Unsigned(expected.value_or(U{0})));
+        if (expected)
+        {
+            CHECK(x.strict_cast_unsigned() == Unsigned(*expected));
+        }
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE("cast_signed variants", "[integer][cast]", test::integer_unsigned)
+{
+    using Integer = TestType;
+    using Signed = Integer::signed_t;
+    using S = Signed::value_type;
+
+    for (const auto v : test::edge_values<Integer>())
+    {
+        CAPTURE(+v);
+        const auto x = Integer(v);
+        std::optional<S> expected;
+        if (std::in_range<S>(v))
+        {
+            expected = static_cast<S>(v);
+        }
+
+        test::check_optional<Signed>(x.checked_cast_signed(), expected);
+        CHECK(x.saturating_cast_signed() ==
+              Signed(expected.value_or(std::numeric_limits<S>::max())));
+        if (expected)
+        {
+            CHECK(x.strict_cast_signed() == Signed(*expected));
         }
     }
 }

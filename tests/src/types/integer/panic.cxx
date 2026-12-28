@@ -104,6 +104,7 @@ TEMPLATE_LIST_TEST_CASE("panic", "[integer][panic]", test::integers)
                 CHECK_PANIC((void)(min / neg));
                 CHECK_PANIC((void)(one << -1));
             }
+            CHECK_PANIC((void)neg.strict_cast_unsigned());
         }
     }
 
@@ -117,6 +118,7 @@ TEMPLATE_LIST_TEST_CASE("panic", "[integer][panic]", test::integers)
             {
                 CHECK_PANIC((void)max.next_power_of_two());
             }
+            CHECK_PANIC((void)max.strict_cast_signed());
         }
         else
         {

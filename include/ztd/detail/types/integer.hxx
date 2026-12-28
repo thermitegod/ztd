@@ -2205,7 +2205,7 @@ template<integer_tag Tag> class integer final
     as() const noexcept
         requires(std::same_as<T, integer<typename T::tag>>)
     {
-        return T::unchecked_create(static_cast<T::value_type>(value_));
+        return T::wrapping_create(value_);
     }
 
     /**
@@ -2214,10 +2214,10 @@ template<integer_tag Tag> class integer final
      */
     template<typename T>
     [[nodiscard]] constexpr T
-    as_saturate() const noexcept
+    as_saturating() const noexcept
         requires(std::same_as<T, integer<typename T::tag>>)
     {
-        return T::unchecked_create(std::saturating_cast<typename T::value_type>(value_));
+        return T::saturating_create(value_);
     }
 
     /**
@@ -2229,11 +2229,7 @@ template<integer_tag Tag> class integer final
     as_checked() const noexcept
         requires(std::same_as<T, integer<typename T::tag>>)
     {
-        if (!std::in_range<typename T::value_type>(value_))
-        {
-            return std::nullopt;
-        }
-        return T::unchecked_create(static_cast<T::value_type>(value_));
+        return T::checked_create(value_);
     }
 
     /**
@@ -2244,7 +2240,7 @@ template<integer_tag Tag> class integer final
     cast_unsigned() const noexcept
         requires(tag::is_signed)
     {
-        return unsigned_t::unchecked_create(static_cast<std::make_unsigned_t<value_type>>(value_));
+        return unsigned_t::wrapping_create(value_);
     }
 
     /**
@@ -2255,7 +2251,73 @@ template<integer_tag Tag> class integer final
     cast_signed() const noexcept
         requires(tag::is_unsigned)
     {
-        return signed_t::unchecked_create(static_cast<std::make_signed_t<value_type>>(value_));
+        return signed_t::wrapping_create(value_);
+    }
+
+    /**
+     * @brief saturating_cast_unsigned
+     * @return self as unsigned, negative values become 0.
+     */
+    [[nodiscard]] constexpr unsigned_t
+    saturating_cast_unsigned() const noexcept
+        requires(tag::is_signed)
+    {
+        return unsigned_t::saturating_create(value_);
+    }
+
+    /**
+     * @brief saturating_cast_signed
+     * @return self as signed, values above the signed MAX become MAX.
+     */
+    [[nodiscard]] constexpr signed_t
+    saturating_cast_signed() const noexcept
+        requires(tag::is_unsigned)
+    {
+        return signed_t::saturating_create(value_);
+    }
+
+    /**
+     * @brief checked_cast_unsigned
+     * @return self as unsigned, or std::nullopt if self is negative.
+     */
+    [[nodiscard]] constexpr std::optional<unsigned_t>
+    checked_cast_unsigned() const noexcept
+        requires(tag::is_signed)
+    {
+        return unsigned_t::checked_create(value_);
+    }
+
+    /**
+     * @brief checked_cast_signed
+     * @return self as signed, or std::nullopt if self does not fit.
+     */
+    [[nodiscard]] constexpr std::optional<signed_t>
+    checked_cast_signed() const noexcept
+        requires(tag::is_unsigned)
+    {
+        return signed_t::checked_create(value_);
+    }
+
+    /**
+     * @brief strict_cast_unsigned
+     * @return self as unsigned, will panic if self is negative.
+     */
+    [[nodiscard]] constexpr unsigned_t
+    strict_cast_unsigned() const noexcept
+        requires(tag::is_signed)
+    {
+        return unsigned_t::strict_create(value_);
+    }
+
+    /**
+     * @brief strict_cast_signed
+     * @return self as signed, will panic if self does not fit.
+     */
+    [[nodiscard]] constexpr signed_t
+    strict_cast_signed() const noexcept
+        requires(tag::is_unsigned)
+    {
+        return signed_t::strict_create(value_);
     }
 
     /**

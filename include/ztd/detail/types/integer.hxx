@@ -2766,11 +2766,12 @@ template<integer_tag Tag> class integer final
 
     template<is_builtin_integer T>
     [[nodiscard]] static constexpr integer<detail::u32>
-    shift_amount(const T n, [[maybe_unused]] const detail::panic_type t) noexcept
+    shift_amount(const T n, const detail::panic_type t) noexcept
     {
+        detail::panic_if(std::cmp_less(n, 0), t);
+
         if constexpr (is_strict_math)
         {
-            detail::panic_if(std::cmp_less(n, 0), t);
             return integer<detail::u32>::unchecked_create(std::saturating_cast<std::uint32_t>(n));
         }
         else

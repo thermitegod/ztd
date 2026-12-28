@@ -2221,6 +2221,22 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief as_checked
+     * @return self casted to type T, or std::nullopt if the value does not fit.
+     */
+    template<typename T>
+    [[nodiscard]] constexpr std::optional<T>
+    as_checked() const noexcept
+        requires(std::same_as<T, integer<typename T::tag>>)
+    {
+        if (!std::in_range<typename T::value_type>(value_))
+        {
+            return std::nullopt;
+        }
+        return T::unchecked_create(static_cast<T::value_type>(value_));
+    }
+
+    /**
      * @brief cast_unsigned
      * @return self casted to a unsigned integer of the same size
      */

@@ -17,8 +17,11 @@
 
 #include <concepts>
 #include <limits>
+#include <optional>
 #include <type_traits>
+#include <utility>
 
+#include "utils/family.hxx"
 #include "utils/printing.hxx"
 #include "utils/types.hxx"
 #include "utils/values.hxx"
@@ -86,6 +89,32 @@ TEMPLATE_LIST_TEST_CASE("as_saturate", "[integer][as_saturate]", test::conversio
             CAPTURE(+v);
             CHECK(From(v).template as_saturate<To>() == To(test::saturate<To>(v)));
         }
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE("as_checked", "[integer][as_checked]", test::conversion_pairs)
+{
+    using From = TestType::first_type;
+    using To = TestType::second_type;
+    using V = To::value_type;
+
+    SECTION("edge values")
+    {
+        for (const auto v : test::edge_values<From>())
+        {
+            CAPTURE(+v);
+            std::optional<V> expected;
+            if (std::in_range<V>(v))
+            {
+                expected = static_cast<V>(v);
+            }
+            test::check_optional<To>(From(v).template as_checked<To>(), expected);
+        }
+    }
+
+    SECTION("constexpr support")
+    {
+        STATIC_REQUIRE(From(100).template as_checked<To>() == To(100));
     }
 }
 

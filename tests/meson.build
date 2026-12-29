@@ -237,6 +237,7 @@ sources_integer = files(
     'src/types/integer/functions-overflowing.cxx',
     'src/types/integer/functions-saturating.cxx',
     'src/types/integer/functions-strict.cxx',
+    'src/types/integer/functions-unchecked.cxx',
     'src/types/integer/functions-wrapping.cxx',
     'src/types/integer/increment.cxx',
     'src/types/integer/literals.cxx',

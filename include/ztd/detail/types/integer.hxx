@@ -1982,6 +1982,98 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief unchecked_add
+     * @return self + rhs. UB on overflow.
+     */
+    [[nodiscard]] constexpr integer
+    unchecked_add(const integer rhs) const noexcept
+    {
+        return to_unchecked(overflowing_add(rhs));
+    }
+
+    /**
+     * @brief unchecked_sub
+     * @return self - rhs. UB on overflow.
+     */
+    [[nodiscard]] constexpr integer
+    unchecked_sub(const integer rhs) const noexcept
+    {
+        return to_unchecked(overflowing_sub(rhs));
+    }
+
+    /**
+     * @brief unchecked_mul
+     * @return self * rhs. UB on overflow.
+     */
+    [[nodiscard]] constexpr integer
+    unchecked_mul(const integer rhs) const noexcept
+    {
+        return to_unchecked(overflowing_mul(rhs));
+    }
+
+    /**
+     * @brief unchecked_neg
+     * @return -self. UB if self is MIN.
+     */
+    [[nodiscard]] constexpr integer
+    unchecked_neg() const noexcept
+        requires(tag::is_signed)
+    {
+        return to_unchecked(overflowing_neg());
+    }
+
+    /**
+     * @brief unchecked_shl
+     * @return self << rhs. UB if rhs >= BITS.
+     */
+    [[nodiscard]] constexpr integer
+    unchecked_shl(const integer<detail::u32> rhs) const noexcept
+    {
+        return to_unchecked(overflowing_shl(rhs));
+    }
+
+    /**
+     * @brief unchecked_shr
+     * @return self >> rhs. UB if rhs >= BITS.
+     */
+    [[nodiscard]] constexpr integer
+    unchecked_shr(const integer<detail::u32> rhs) const noexcept
+    {
+        return to_unchecked(overflowing_shr(rhs));
+    }
+
+    /**
+     * @brief unchecked_shl_exact
+     * @return self << rhs. UB if shl_exact(rhs) would return std::nullopt.
+     */
+    [[nodiscard]] constexpr integer
+    unchecked_shl_exact(const integer<detail::u32> rhs) const noexcept
+    {
+        return to_unchecked(shl_exact(rhs));
+    }
+
+    /**
+     * @brief unchecked_shr_exact
+     * @return self >> rhs. UB if shr_exact(rhs) would return std::nullopt.
+     */
+    [[nodiscard]] constexpr integer
+    unchecked_shr_exact(const integer<detail::u32> rhs) const noexcept
+    {
+        return to_unchecked(shr_exact(rhs));
+    }
+
+    /**
+     * @brief unchecked_div_exact
+     * @return self / rhs. UB if rhs is zero, the division overflows,
+     * or self % rhs != 0.
+     */
+    [[nodiscard]] constexpr integer
+    unchecked_div_exact(const integer rhs) const noexcept
+    {
+        return to_unchecked(checked_div_exact(rhs));
+    }
+
+    /**
      * @brief abs_diff
      * @return the absolute difference between self and rhs
      */
@@ -2910,6 +3002,16 @@ template<integer_tag Tag> class integer final
             std::unreachable();
         }
         return r.value;
+    }
+
+    [[nodiscard]] static constexpr integer
+    to_unchecked(const std::optional<integer> r) noexcept
+    {
+        if (!r)
+        {
+            std::unreachable();
+        }
+        return *r;
     }
 
     template<is_builtin_integer T>

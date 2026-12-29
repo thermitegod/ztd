@@ -667,19 +667,30 @@ template<integer_tag Tag> class integer final
 
     /**
      * @brief div_exact - integer division without remainder
-     * @return self / rhs, return std::nullopt if self % rhs != 0
+     * @return self / rhs, or std::nullopt if self % rhs != 0.
+     * Will panic if rhs is zero or the division overflows.
      */
     [[nodiscard]] constexpr std::optional<integer>
     div_exact(const integer rhs) const noexcept
     {
-        auto result = checked_divmod(rhs);
-        if (!result)
+        const auto q = strict_div(rhs);
+        if (overflowing_rem(rhs).value != 0)
         {
             return std::nullopt;
         }
+        return q;
+    }
 
-        auto [q, r] = *result;
-        if (r != 0)
+    /**
+     * @brief checked_div_exact - Checked integer division without remainder
+     * @return self / rhs, or std::nullopt if rhs is zero, the division
+     * overflows, or self % rhs != 0.
+     */
+    [[nodiscard]] constexpr std::optional<integer>
+    checked_div_exact(const integer rhs) const noexcept
+    {
+        const auto q = checked_div(rhs);
+        if (!q || overflowing_rem(rhs).value != 0)
         {
             return std::nullopt;
         }

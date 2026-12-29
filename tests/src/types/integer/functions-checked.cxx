@@ -192,3 +192,40 @@ TEMPLATE_LIST_TEST_CASE("checked_divmod", "[integer][checked]", test::integers)
         test::check_min_divmod<test::checked, TestType>(op);
     }
 }
+
+TEMPLATE_LIST_TEST_CASE("checked_div_exact", "[integer][checked]", test::integers)
+{
+    using Integer = TestType;
+    using V = Integer::value_type;
+
+    SECTION("table")
+    {
+        for (const auto& row : test::div_rows)
+        {
+            if (!test::fits<V>(row))
+            {
+                continue;
+            }
+
+            CAPTURE(row.x, row.y);
+            std::optional<V> expected;
+            if (row.rem == 0)
+            {
+                expected = static_cast<V>(row.down);
+            }
+            test::check_optional<Integer>(
+                Integer(static_cast<V>(row.x)).checked_div_exact(Integer(static_cast<V>(row.y))),
+                expected);
+        }
+    }
+
+    SECTION("errors")
+    {
+        CHECK_FALSE(Integer(1).checked_div_exact(Integer(0)).has_value());
+
+        if constexpr (std::is_signed_v<V>)
+        {
+            CHECK_FALSE(Integer::MIN().checked_div_exact(Integer(-1)).has_value());
+        }
+    }
+}

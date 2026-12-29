@@ -53,6 +53,7 @@ TEMPLATE_LIST_TEST_CASE("panic", "[integer][panic]", test::integers)
         CHECK_PANIC((void)one.divmod(zero));
         CHECK_PANIC((void)one.strict_divmod(zero));
         CHECK_PANIC((void)one.next_multiple_of(zero));
+        CHECK_PANIC((void)one.div_exact(zero));
     }
 
     SECTION("strict")
@@ -104,6 +105,7 @@ TEMPLATE_LIST_TEST_CASE("panic", "[integer][panic]", test::integers)
                 CHECK_PANIC((void)(min / neg));
                 CHECK_PANIC((void)(one << -1));
             }
+            CHECK_PANIC((void)min.div_exact(neg));
             CHECK_PANIC((void)neg.strict_cast_unsigned());
         }
     }

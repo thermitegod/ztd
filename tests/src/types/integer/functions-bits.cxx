@@ -243,7 +243,6 @@ TEMPLATE_LIST_TEST_CASE("highest_one and lowest_one", "[integer][bits]", test::i
     }
 }
 
-// assumes the amount is a ztd::u32 smaller than the bit width
 TEMPLATE_LIST_TEST_CASE("rotate_left", "[integer][bits]", test::integers)
 {
     test::check_rotate<TestType>([](auto x, auto n) { return x.rotate_left(n); },
@@ -328,6 +327,39 @@ TEMPLATE_LIST_TEST_CASE("swap_bytes", "[integer][bits]", test::integers)
         {
             CAPTURE(+a);
             CHECK(Integer(a).swap_bytes().swap_bytes() == Integer(a));
+        }
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE("shl_exact and shr_exact", "[integer][bits]", test::integers)
+{
+    using Integer = TestType;
+    using V = Integer::value_type;
+
+    constexpr std::uint32_t bits = sizeof(V) * CHAR_BIT;
+
+    for (const auto a : test::pattern_values<Integer>())
+    {
+        for (const auto s : test::shift_values<Integer>())
+        {
+            CAPTURE(+a, s);
+            std::optional<V> left;
+            std::optional<V> right;
+            if (s < bits)
+            {
+                const auto l = static_cast<V>(a << s);
+                if (static_cast<V>(l >> s) == a)
+                {
+                    left = l;
+                }
+                const auto r = static_cast<V>(a >> s);
+                if (static_cast<V>(r << s) == a)
+                {
+                    right = r;
+                }
+            }
+            test::check_optional<Integer>(Integer(a).shl_exact(ztd::u32(s)), left);
+            test::check_optional<Integer>(Integer(a).shr_exact(ztd::u32(s)), right);
         }
     }
 }

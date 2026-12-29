@@ -758,6 +758,49 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief shl_exact
+     * @return self << rhs, or std::nullopt if the shift is not reversible.
+     */
+    [[nodiscard]] constexpr std::optional<integer>
+    shl_exact(const integer<detail::u32> rhs) const noexcept
+    {
+        if (rhs >= BITS())
+        {
+            return std::nullopt;
+        }
+        if constexpr (tag::is_signed)
+        {
+            if (rhs >= leading_zeros() && rhs >= leading_ones())
+            {
+                return std::nullopt;
+            }
+        }
+        else
+        {
+            if (rhs > leading_zeros())
+            {
+                return std::nullopt;
+            }
+        }
+        return wrapping_shl(rhs);
+    }
+
+    /**
+     * @brief shr_exact
+     * @return self >> rhs, or std::nullopt if any one bits would be lost
+     * or rhs >= BITS.
+     */
+    [[nodiscard]] constexpr std::optional<integer>
+    shr_exact(const integer<detail::u32> rhs) const noexcept
+    {
+        if (rhs >= BITS() || rhs > trailing_zeros())
+        {
+            return std::nullopt;
+        }
+        return wrapping_shr(rhs);
+    }
+
+    /**
      * @brief checked_abs - Checked absolute value
      * @return self.abs(), or std::nullopt if a overflow, underflow, or other error occured.
      */

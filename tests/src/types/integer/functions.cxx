@@ -238,6 +238,24 @@ TEMPLATE_LIST_TEST_CASE("clamp", "[integer][misc]", test::integers)
     }
 }
 
+TEMPLATE_LIST_TEST_CASE("clamp_magnitude", "[integer][misc]", test::integer_signed)
+{
+    using Integer = TestType;
+    using V = Integer::value_type;
+    using Unsigned = Integer::unsigned_t;
+
+    for (const auto a : test::arithmetic_values<Integer>())
+    {
+        for (const auto limit : test::arithmetic_values<Unsigned>())
+        {
+            CAPTURE(+a, +limit);
+            const auto wide_limit = static_cast<test::wide>(limit);
+            const auto expected = std::clamp(static_cast<test::wide>(a), -wide_limit, wide_limit);
+            CHECK(Integer(a).clamp_magnitude(Unsigned(limit)) == Integer(static_cast<V>(expected)));
+        }
+    }
+}
+
 TEMPLATE_LIST_TEST_CASE("midpoint", "[integer][misc]", test::integers)
 {
     using Integer = TestType;

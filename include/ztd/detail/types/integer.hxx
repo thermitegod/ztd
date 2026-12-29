@@ -2342,13 +2342,29 @@ template<integer_tag Tag> class integer final
 
     /**
      * @brief clamp
-     * @return self restricted to between (min, max)
+     * @return self restricted to between [min, max]
      */
     [[nodiscard]] constexpr integer
     clamp(const integer min, const integer max) const noexcept
     {
         detail::panic_if(min > max, detail::panic_type::min_max);
         return unchecked_create(std::clamp(value_, min.value_, max.value_));
+    }
+
+    /**
+     * @brief clamp_magnitude
+     * @return self restricted to between [-limit, limit]
+     */
+    [[nodiscard]] constexpr integer
+    clamp_magnitude(const unsigned_t limit) const noexcept
+        requires(tag::is_signed)
+    {
+        if (limit > MAX().cast_unsigned())
+        {
+            return *this;
+        }
+        const auto bound = limit.cast_signed();
+        return clamp(-bound, bound);
     }
 
     /**

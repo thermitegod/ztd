@@ -257,6 +257,17 @@ TEMPLATE_LIST_TEST_CASE("rotate_right", "[integer][bits]", test::integers)
                                  [](auto u, std::int32_t n) { return std::rotr(u, n); });
 }
 
+TEMPLATE_LIST_TEST_CASE("bit_width", "[integer][bits]", test::integer_unsigned)
+{
+    using Integer = TestType;
+
+    for (const auto a : test::pattern_values<Integer>())
+    {
+        CAPTURE(+a);
+        CHECK(Integer(a).bit_width() == ztd::u32(std::bit_width(a)));
+    }
+}
+
 TEMPLATE_LIST_TEST_CASE("reverse_bits", "[integer][bits]", test::integers)
 {
     using Integer = TestType;

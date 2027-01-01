@@ -2285,6 +2285,17 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief bit_width
+     * @return the number of bits needed to represent self, 0 if self is 0.
+     */
+    [[nodiscard]] constexpr integer<detail::u32>
+    bit_width() const noexcept
+        requires(tag::is_unsigned)
+    {
+        return integer<detail::u32>::unchecked_create(std::bit_width(value_));
+    }
+
+    /**
      * @brief reverse_bits
      * @return self with its bits reversed. Reverses the order of bits in the
      * integer. The least significant bit becomes the most significant bit,

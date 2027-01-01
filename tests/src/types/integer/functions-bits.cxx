@@ -364,3 +364,61 @@ TEMPLATE_LIST_TEST_CASE("shl_exact and shr_exact", "[integer][bits]", test::inte
         }
     }
 }
+
+TEMPLATE_LIST_TEST_CASE("unbounded_shl", "[integer][bits]", test::integers)
+{
+    using Integer = TestType;
+    using V = Integer::value_type;
+
+    constexpr std::uint32_t bits = test::bit_constants<V>::bits;
+
+    SECTION("reference")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            for (const auto s : test::shift_values<Integer>())
+            {
+                CAPTURE(+a, s);
+                const auto expected = s < bits ? static_cast<V>(a << s) : V{0};
+                CHECK(Integer(a).unbounded_shl(ztd::u32(s)) == Integer(expected));
+            }
+        }
+    }
+
+    SECTION("constexpr support")
+    {
+        STATIC_REQUIRE(Integer(1).unbounded_shl(ztd::u32(3)) == 8);
+        STATIC_REQUIRE(Integer(1).unbounded_shl(ztd::u32(bits)) == 0);
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE("unbounded_shr", "[integer][bits]", test::integers)
+{
+    using Integer = TestType;
+    using V = Integer::value_type;
+
+    constexpr std::uint32_t bits = test::bit_constants<V>::bits;
+
+    SECTION("reference")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            for (const auto s : test::shift_values<Integer>())
+            {
+                CAPTURE(+a, s);
+                V expected = std::cmp_less(a, 0) ? static_cast<V>(-1) : V{0};
+                if (s < bits)
+                {
+                    expected = static_cast<V>(a >> s);
+                }
+                CHECK(Integer(a).unbounded_shr(ztd::u32(s)) == Integer(expected));
+            }
+        }
+    }
+
+    SECTION("constexpr support")
+    {
+        STATIC_REQUIRE(Integer(16).unbounded_shr(ztd::u32(2)) == 4);
+        STATIC_REQUIRE(Integer(16).unbounded_shr(ztd::u32(bits)) == 0);
+    }
+}

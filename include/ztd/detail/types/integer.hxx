@@ -801,6 +801,45 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief unbounded_shl
+     * @return self << rhs, without bounding the value of rhs. If rhs is larger
+     * or equal to the number of bits in self, the entire value is shifted out,
+     * and 0 is returned.
+     */
+    [[nodiscard]] constexpr integer
+    unbounded_shl(const integer<detail::u32> rhs) const noexcept
+    {
+        if (rhs >= BITS())
+        {
+            return unchecked_create(0);
+        }
+        return wrapping_shl(rhs);
+    }
+
+    /**
+     * @brief unbounded_shr
+     * @return Computes self >> rhs, without bounding the value of rhs. If rhs
+     * is larger or equal to the number of bits in self, the entire value is
+     * shifted out, which yields 0 for a positive number, and -1 for a negative number.
+     */
+    [[nodiscard]] constexpr integer
+    unbounded_shr(const integer<detail::u32> rhs) const noexcept
+    {
+        if (rhs >= BITS())
+        {
+            if constexpr (tag::is_signed)
+            {
+                if (value_ < 0)
+                {
+                    return unchecked_create(-1);
+                }
+            }
+            return unchecked_create(0);
+        }
+        return wrapping_shr(rhs);
+    }
+
+    /**
      * @brief checked_abs - Checked absolute value
      * @return self.abs(), or std::nullopt if a overflow, underflow, or other error occured.
      */

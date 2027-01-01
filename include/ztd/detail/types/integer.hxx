@@ -2610,6 +2610,62 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief widen
+     * @return self as an integer of the same size or larger, preserving its value.
+     */
+    template<typename T>
+    [[nodiscard]] constexpr T
+    widen() const noexcept
+        requires(integer_tags_are_same_sign<tag, typename T::tag> &&
+                 sizeof(typename T::value_type) >= sizeof(value_type))
+    {
+        return T::wrapping_create(value_);
+    }
+
+    /**
+     * @brief truncate
+     * @return self truncated to an integer of the same size or
+     * smaller, preserving the least significant bits.
+     */
+    template<typename T>
+    [[nodiscard]] constexpr T
+    truncate() const noexcept
+        requires(integer_tags_are_same_sign<tag, typename T::tag> &&
+                 sizeof(typename T::value_type) <= sizeof(value_type))
+    {
+        return T::wrapping_create(value_);
+    }
+
+    /**
+     * @brief saturating_truncate
+     * @return self saturated to an integer of the same size or
+     * smaller, saturating at numeric bounds instead of truncating.
+     */
+    template<typename T>
+    [[nodiscard]] constexpr T
+    saturating_truncate() const noexcept
+        requires(integer_tags_are_same_sign<tag, typename T::tag> &&
+                 sizeof(typename T::value_type) <= sizeof(value_type))
+    {
+        return T::saturating_create(value_);
+    }
+
+    /**
+     * @brief checked_truncate
+     * @return self truncated to an integer of the same size or
+     * smaller, returning std::nullopt if the value is outside the
+     * bounds of the smaller type.
+     */
+    template<typename T>
+    [[nodiscard]] constexpr std::optional<T>
+    checked_truncate() const noexcept
+        requires(integer_tags_are_same_sign<tag, typename T::tag> &&
+                 sizeof(typename T::value_type) <= sizeof(value_type))
+    {
+        return T::checked_create(value_);
+    }
+
+    /**
      * @brief max
      * @return the largest value between self and rhs
      */

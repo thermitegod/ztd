@@ -34,6 +34,29 @@
 namespace test
 {
 using conversion_pairs = test::product_t<test::integers, test::integers>;
+template<typename From, typename To>
+concept has_widen = requires(From a) { a.template widen<To>(); };
+
+template<typename From, typename To>
+concept has_truncate = requires(From a) { a.template truncate<To>(); };
+
+template<typename From, typename To>
+concept has_saturating_truncate = requires(From a) { a.template saturating_truncate<To>(); };
+
+template<typename From, typename To>
+concept has_checked_truncate = requires(From a) { a.template checked_truncate<To>(); };
+
+template<typename From, typename To>
+inline constexpr bool same_sign =
+    std::is_signed_v<typename From::value_type> == std::is_signed_v<typename To::value_type>;
+
+template<typename From, typename To>
+inline constexpr bool can_widen =
+    same_sign<From, To> && sizeof(typename To::value_type) >= sizeof(typename From::value_type);
+
+template<typename From, typename To>
+inline constexpr bool can_truncate =
+    same_sign<From, To> && sizeof(typename To::value_type) <= sizeof(typename From::value_type);
 } // namespace test
 
 TEMPLATE_LIST_TEST_CASE("as", "[integer][as]", test::conversion_pairs)
@@ -201,6 +224,84 @@ TEMPLATE_LIST_TEST_CASE("cast_signed variants", "[integer][cast]", test::integer
         if (expected)
         {
             CHECK(x.strict_cast_signed() == Signed(*expected));
+        }
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE("widen", "[integer][cast]", test::conversion_pairs)
+{
+    using From = TestType::first_type;
+    using To = TestType::second_type;
+
+    STATIC_REQUIRE(test::has_widen<From, To> == test::can_widen<From, To>);
+
+    if constexpr (test::can_widen<From, To>)
+    {
+        SECTION("values")
+        {
+            for (const auto v : test::pattern_values<From>())
+            {
+                CAPTURE(+v);
+                CHECK(From(v).template widen<To>() == To(static_cast<To::value_type>(v)));
+            }
+        }
+
+        SECTION("constexpr support")
+        {
+            STATIC_REQUIRE(From(100).template widen<To>() == 100);
+        }
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE("truncate", "[integer][cast]", test::conversion_pairs)
+{
+    using From = TestType::first_type;
+    using To = TestType::second_type;
+    using V = To::value_type;
+
+    STATIC_REQUIRE(test::has_truncate<From, To> == test::can_truncate<From, To>);
+    STATIC_REQUIRE(test::has_saturating_truncate<From, To> == test::can_truncate<From, To>);
+    STATIC_REQUIRE(test::has_checked_truncate<From, To> == test::can_truncate<From, To>);
+
+    if constexpr (test::can_truncate<From, To>)
+    {
+        SECTION("wrapping")
+        {
+            for (const auto v : test::pattern_values<From>())
+            {
+                CAPTURE(+v);
+                CHECK(From(v).template truncate<To>() == To(static_cast<V>(v)));
+            }
+        }
+
+        SECTION("saturating")
+        {
+            for (const auto v : test::pattern_values<From>())
+            {
+                CAPTURE(+v);
+                CHECK(From(v).template saturating_truncate<To>() == To(test::saturate<To>(v)));
+            }
+        }
+
+        SECTION("checked")
+        {
+            for (const auto v : test::pattern_values<From>())
+            {
+                CAPTURE(+v);
+                std::optional<V> expected;
+                if (std::in_range<V>(v))
+                {
+                    expected = static_cast<V>(v);
+                }
+                test::check_optional<To>(From(v).template checked_truncate<To>(), expected);
+            }
+        }
+
+        SECTION("constexpr support")
+        {
+            STATIC_REQUIRE(From(100).template truncate<To>() == 100);
+            STATIC_REQUIRE(From(100).template saturating_truncate<To>() == 100);
+            STATIC_REQUIRE(*From(100).template checked_truncate<To>() == 100);
         }
     }
 }

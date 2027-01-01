@@ -57,6 +57,10 @@ inline constexpr bool is_basic_integer_tag_v<basic_integer_tag<U, F, S>> = true;
 template<typename T>
 concept integer_tag = is_basic_integer_tag_v<T>;
 
+template<typename A, typename B>
+concept integer_tags_are_same_sign =
+    integer_tag<A> && integer_tag<B> && A::is_signed == B::is_signed;
+
 namespace detail
 {
 struct builtin_fixed_width;

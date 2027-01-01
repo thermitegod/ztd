@@ -24,6 +24,9 @@
 #include <climits>
 #include <cstdint>
 
+#include "bits.hxx"
+#include "values.hxx"
+
 namespace test
 {
 template<typename V> struct ref_result
@@ -103,7 +106,7 @@ inline constexpr auto ov_pow = [](auto a, auto e) -> ref_result<decltype(a)>
 inline constexpr auto ov_shl = [](auto a, auto s) -> ref_result<decltype(a)>
 {
     using V = decltype(a);
-    constexpr std::uint32_t bits = sizeof(V) * CHAR_BIT;
+    constexpr std::uint32_t bits = bit_constants<V>::bits;
 
     const V r = static_cast<V>(a << (s % bits));
     return {r, s >= bits, r, s < bits};
@@ -112,7 +115,7 @@ inline constexpr auto ov_shl = [](auto a, auto s) -> ref_result<decltype(a)>
 inline constexpr auto ov_shr = [](auto a, auto s) -> ref_result<decltype(a)>
 {
     using V = decltype(a);
-    constexpr std::uint32_t bits = sizeof(V) * CHAR_BIT;
+    constexpr std::uint32_t bits = bit_constants<V>::bits;
 
     const V r = static_cast<V>(a >> (s % bits));
     return {r, s >= bits, r, s < bits};

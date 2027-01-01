@@ -18,6 +18,7 @@
 #pragma once
 
 #include <array>
+#include <concepts>
 #include <limits>
 #include <type_traits>
 #include <utility>
@@ -25,6 +26,8 @@
 
 #include <climits>
 #include <cstdint>
+
+#include "bits.hxx"
 
 namespace test
 {
@@ -99,7 +102,7 @@ template<typename T>
 shift_values() noexcept
 {
     using V = T::value_type;
-    constexpr std::uint32_t bits = sizeof(V) * CHAR_BIT;
+    constexpr std::uint32_t bits = bit_constants<V>::bits;
     return std::array<std::uint32_t, 10>{
         0,
         1,
@@ -120,7 +123,7 @@ pattern_values() noexcept
 {
     using V = T::value_type;
     using U = std::make_unsigned_t<V>;
-    constexpr std::int32_t bits = sizeof(V) * CHAR_BIT;
+    constexpr std::int32_t bits = bit_constants<V>::bits;
 
     std::vector<V> values;
     for (const auto v : bit_values<T>())

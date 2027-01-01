@@ -23,6 +23,7 @@
 #include <climits>
 #include <cstdint>
 
+#include "utils/bits.hxx"
 #include "utils/family.hxx"
 #include "utils/printing.hxx"
 #include "utils/types.hxx"
@@ -56,7 +57,7 @@ check_rotate(auto op, auto ref) noexcept
     using V = Integer::value_type;
     using U = std::make_unsigned_t<V>;
 
-    constexpr std::int32_t bits = sizeof(V) * CHAR_BIT;
+    constexpr std::int32_t bits = test::bit_constants<V>::bits;
 
     for (const auto a : pattern_values<Integer>())
     {
@@ -172,7 +173,7 @@ TEMPLATE_LIST_TEST_CASE("highest_one and lowest_one", "[integer][bits]", test::i
     using V = Integer::value_type;
     using U = std::make_unsigned_t<V>;
 
-    constexpr std::uint32_t top = sizeof(V) * CHAR_BIT - 1;
+    constexpr std::uint32_t top = test::bit_constants<V>::top;
 
     SECTION("zero")
     {
@@ -261,7 +262,7 @@ TEMPLATE_LIST_TEST_CASE("reverse_bits", "[integer][bits]", test::integers)
     using V = Integer::value_type;
     using U = std::make_unsigned_t<V>;
 
-    constexpr std::int32_t top = sizeof(V) * CHAR_BIT - 1;
+    constexpr std::int32_t top = test::bit_constants<V>::top;
 
     SECTION("reference")
     {
@@ -336,7 +337,7 @@ TEMPLATE_LIST_TEST_CASE("shl_exact and shr_exact", "[integer][bits]", test::inte
     using Integer = TestType;
     using V = Integer::value_type;
 
-    constexpr std::uint32_t bits = sizeof(V) * CHAR_BIT;
+    constexpr std::uint32_t bits = test::bit_constants<V>::bits;
 
     for (const auto a : test::pattern_values<Integer>())
     {

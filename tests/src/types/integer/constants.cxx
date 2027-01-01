@@ -20,8 +20,10 @@
 #include <climits>
 #include <cstdint>
 
+#include "utils/bits.hxx"
 #include "utils/printing.hxx"
 #include "utils/types.hxx"
+#include "utils/values.hxx"
 
 #include "ztd/detail/types.hxx"
 
@@ -46,7 +48,7 @@ TEMPLATE_LIST_TEST_CASE("BITS", "[integer][limits]", test::integers)
 {
     using V = TestType::value_type;
 
-    STATIC_REQUIRE(TestType::BITS() == static_cast<std::uint32_t>(sizeof(V) * CHAR_BIT));
+    STATIC_REQUIRE(TestType::BITS() == test::bit_constants<V>::bits);
 }
 
 TEMPLATE_LIST_TEST_CASE("size", "[integer][limits]", test::integers)

@@ -19,6 +19,7 @@
 
 #include <climits>
 
+#include "utils/bits.hxx"
 #include "utils/printing.hxx"
 #include "utils/types.hxx"
 #include "utils/values.hxx"
@@ -65,7 +66,7 @@ check_bit_shift(auto op, auto assign)
 {
     using V = Integer::value_type;
 
-    constexpr std::int32_t bits = sizeof(V) * CHAR_BIT;
+    constexpr std::int32_t bits = bit_constants<V>::bits;
 
     for (const auto a : bit_values<Integer>())
     {

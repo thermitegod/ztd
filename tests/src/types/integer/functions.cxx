@@ -24,6 +24,7 @@
 #include <utility>
 #include <vector>
 
+#include "utils/bits.hxx"
 #include "utils/family.hxx"
 #include "utils/printing.hxx"
 #include "utils/types.hxx"
@@ -84,7 +85,7 @@ template<typename V>
 [[nodiscard]] std::vector<V>
 power_values() noexcept
 {
-    constexpr std::int32_t bits = sizeof(V) * CHAR_BIT;
+    constexpr std::int32_t bits = bit_constants<V>::bits;
 
     std::vector<V> values{0, std::numeric_limits<V>::max()};
     for (std::int32_t k = 0; k < bits; ++k)
@@ -652,7 +653,7 @@ TEMPLATE_LIST_TEST_CASE("next_power_of_two", "[integer][misc]", test::integer_un
     using Integer = TestType;
     using V = Integer::value_type;
 
-    constexpr auto half = static_cast<V>(V{1} << (sizeof(V) * CHAR_BIT - 1));
+    constexpr auto half = test::bit_constants<V>::half;
 
     for (const auto v : test::power_values<V>())
     {
@@ -672,7 +673,7 @@ TEMPLATE_LIST_TEST_CASE("checked_next_power_of_two", "[integer][misc]", test::in
     using Integer = TestType;
     using V = Integer::value_type;
 
-    constexpr auto half = static_cast<V>(V{1} << (sizeof(V) * CHAR_BIT - 1));
+    constexpr auto half = test::bit_constants<V>::half;
 
     for (const auto v : test::power_values<V>())
     {
@@ -693,7 +694,7 @@ TEMPLATE_LIST_TEST_CASE("wrapping_next_power_of_two", "[integer][misc]", test::i
     using Integer = TestType;
     using V = Integer::value_type;
 
-    constexpr auto half = static_cast<V>(V{1} << (sizeof(V) * CHAR_BIT - 1));
+    constexpr auto half = test::bit_constants<V>::half;
 
     for (const auto v : test::power_values<V>())
     {

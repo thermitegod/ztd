@@ -2776,7 +2776,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr bool
     is_zero() const noexcept
     {
-        return *this == 0;
+        return value_ == 0;
     }
 
     /**
@@ -2786,7 +2786,7 @@ template<integer_tag Tag> class integer final
     [[nodiscard]] constexpr bool
     is_even() const noexcept
     {
-        return *this % 2 == 0;
+        return (value_ & 1) == 0;
     }
 
     /**

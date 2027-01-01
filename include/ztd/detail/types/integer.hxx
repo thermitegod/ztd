@@ -2286,18 +2286,21 @@ template<integer_tag Tag> class integer final
 
     /**
      * @brief reverse_bits
-     * @return self with the order of its bits reversed.
+     * @return self with its bits reversed. Reverses the order of bits in the
+     * integer. The least significant bit becomes the most significant bit,
+     * second least-significant bit becomes second most-significant bit, etc.
      */
     [[nodiscard]] constexpr integer
     reverse_bits() const noexcept
     {
+        // TODO C++29 std::bit_reverse(), or __builtin_bitreverseg
         using U = std::make_unsigned_t<value_type>;
         constexpr U all = static_cast<U>(~U{0});
         constexpr U m1 = static_cast<U>(all / 0x03);
         constexpr U m2 = static_cast<U>(all / 0x05);
         constexpr U m4 = static_cast<U>(all / 0x11);
 
-        U u = static_cast<std::make_unsigned_t<value_type>>(value_);
+        U u = static_cast<U>(value_);
         u = static_cast<U>(((u >> 1) & m1) | ((u & m1) << 1));
         u = static_cast<U>(((u >> 2) & m2) | ((u & m2) << 2));
         u = static_cast<U>(((u >> 4) & m4) | ((u & m4) << 4));

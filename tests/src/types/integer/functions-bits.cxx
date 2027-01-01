@@ -422,3 +422,129 @@ TEMPLATE_LIST_TEST_CASE("unbounded_shr", "[integer][bits]", test::integers)
         STATIC_REQUIRE(Integer(16).unbounded_shr(ztd::u32(bits)) == 0);
     }
 }
+
+TEMPLATE_LIST_TEST_CASE("expand_bits and compress_bits", "[integer][bits]", test::integer_unsigned)
+{
+    using Integer = TestType;
+
+    SECTION("reference")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            for (const auto m : test::pattern_values<Integer>())
+            {
+                CAPTURE(+a, +m);
+                const auto expected = test::ref_bits(a, m);
+
+                CHECK(Integer(a).expand_bits(Integer(m)) == Integer(expected.expanded));
+                CHECK(Integer(a).compress_bits(Integer(m)) == Integer(expected.compressed));
+            }
+        }
+    }
+
+    SECTION("round trip")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            for (const auto m : test::pattern_values<Integer>())
+            {
+                CAPTURE(+a, +m);
+                const auto x = Integer(a);
+                const auto mask = Integer(m);
+                const auto low = Integer::MAX().unbounded_shr(mask.count_zeros());
+
+                CHECK(x.compress_bits(mask).expand_bits(mask) == (x & mask));
+                CHECK(x.expand_bits(mask).compress_bits(mask) == (x & low));
+            }
+        }
+    }
+
+    SECTION("edge masks")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            CAPTURE(+a);
+            const auto x = Integer(a);
+
+            CHECK(x.expand_bits(Integer(0)) == 0);
+            CHECK(x.compress_bits(Integer(0)) == 0);
+            CHECK(x.expand_bits(Integer::MAX()) == x);
+            CHECK(x.compress_bits(Integer::MAX()) == x);
+        }
+    }
+
+    SECTION("constexpr support")
+    {
+        STATIC_REQUIRE(Integer(0b101).expand_bits(Integer(0b1110)) == 0b1010);
+        STATIC_REQUIRE(Integer(0b1010).compress_bits(Integer(0b1110)) == 0b101);
+    }
+}
+
+TEMPLATE_LIST_TEST_CASE("rcompress_bits and rexpand_bits", "[integer][bits]",
+                        test::integer_unsigned)
+{
+    using Integer = TestType;
+
+    SECTION("reference")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            for (const auto m : test::pattern_values<Integer>())
+            {
+                CAPTURE(+a, +m);
+                const auto expected = test::ref_rbits(a, m);
+
+                CHECK(Integer(a).rexpand_bits(Integer(m)) == Integer(expected.expanded));
+                CHECK(Integer(a).rcompress_bits(Integer(m)) == Integer(expected.compressed));
+            }
+        }
+    }
+
+    SECTION("round trip")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            for (const auto m : test::pattern_values<Integer>())
+            {
+                CAPTURE(+a, +m);
+                const auto x = Integer(a);
+                const auto mask = Integer(m);
+                const auto high = Integer::MAX().unbounded_shl(mask.count_zeros());
+
+                CHECK(x.rcompress_bits(mask).rexpand_bits(mask) == (x & mask));
+                CHECK(x.rexpand_bits(mask).rcompress_bits(mask) == (x & high));
+            }
+        }
+    }
+
+    SECTION("edge masks")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            CAPTURE(+a);
+            const auto x = Integer(a);
+
+            CHECK(x.rexpand_bits(Integer(0)) == 0);
+            CHECK(x.rcompress_bits(Integer(0)) == 0);
+            CHECK(x.rexpand_bits(Integer::MAX()) == x);
+            CHECK(x.rcompress_bits(Integer::MAX()) == x);
+        }
+    }
+
+    SECTION("constexpr support")
+    {
+        STATIC_REQUIRE(Integer(5).rexpand_bits(Integer::MAX()) == 5);
+        STATIC_REQUIRE(Integer(5).rcompress_bits(Integer::MAX()) == 5);
+    }
+}
+
+TEST_CASE("compress and expand known values", "[integer][bits]")
+{
+    const auto x = ztd::u8(0b1011'0010);
+    const auto mask = ztd::u8(0b1100'1010);
+
+    CHECK(x.compress_bits(mask) == 0b0000'1001);
+    CHECK(x.expand_bits(mask) == 0b0000'1000);
+    CHECK(x.rcompress_bits(mask) == 0b1001'0000);
+    CHECK(x.rexpand_bits(mask) == 0b1000'1010);
+}

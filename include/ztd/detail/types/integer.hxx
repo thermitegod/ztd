@@ -27,6 +27,7 @@
 #include <limits>
 #include <numeric>
 #include <optional>
+#include <ranges>
 #include <string_view>
 #include <system_error>
 #include <type_traits>
@@ -2301,6 +2302,70 @@ template<integer_tag Tag> class integer final
         u = static_cast<U>(((u >> 2) & m2) | ((u & m2) << 2));
         u = static_cast<U>(((u >> 4) & m4) | ((u & m4) << 4));
         return wrapping_create(std::byteswap(u));
+    }
+
+    /**
+     * @brief expand_bits
+     * @return the low bits of self scattered into the one bit positions of mask.
+     */
+    [[nodiscard]] constexpr integer
+    expand_bits(const integer mask) const noexcept
+        requires(tag::is_unsigned)
+    {
+        // TODO C++29 std::bit_expand()
+        value_type result = 0;
+
+        std::uint32_t j = 0;
+        for (const auto i : std::views::indices(BITS().data()))
+        {
+            const bool bit = (mask.value_ >> i) & 1u;
+            result |= static_cast<value_type>((bit & (value_ >> j)) << i);
+            j += bit;
+        }
+        return unchecked_create(result);
+    }
+
+    /**
+     * @brief rexpand_bits
+     * @return the high bits of self scattered into the one bit positions of mask.
+     */
+    [[nodiscard]] constexpr integer
+    rexpand_bits(const integer mask) const noexcept
+        requires(tag::is_unsigned)
+    {
+        return wrapping_shr(mask.count_zeros()).expand_bits(mask);
+    }
+
+    /**
+     * @brief compress_bits
+     * @return the bits of self selected by mask, packed into the low bits.
+     */
+    [[nodiscard]] constexpr integer
+    compress_bits(const integer mask) const noexcept
+        requires(tag::is_unsigned)
+    {
+        // TODO C++29 std::bit_compress()
+        value_type result = 0;
+
+        std::uint32_t j = 0;
+        for (const auto i : std::views::indices(BITS().data()))
+        {
+            const bool bit = (mask.value_ >> i) & 1u;
+            result |= static_cast<value_type>((bit & (value_ >> i)) << j);
+            j += bit;
+        }
+        return unchecked_create(result);
+    }
+
+    /**
+     * @brief rcompress_bits
+     * @return the bits of self selected by mask, packed into the high bits.
+     */
+    [[nodiscard]] constexpr integer
+    rcompress_bits(const integer mask) const noexcept
+        requires(tag::is_unsigned)
+    {
+        return compress_bits(mask).wrapping_shl(mask.count_zeros());
     }
 
     /**

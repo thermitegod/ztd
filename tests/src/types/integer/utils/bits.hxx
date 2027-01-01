@@ -33,4 +33,46 @@ template<std::integral V> struct bit_constants final
     static constexpr std::int32_t top = bits - 1;
     static constexpr V half = static_cast<V>(unsigned_v{1} << top);
 };
+
+template<typename V> struct bits_result
+{
+    V compressed = 0;
+    V expanded = 0;
+};
+
+template<typename V>
+[[nodiscard]] constexpr bits_result<V>
+ref_bits(V a, V mask) noexcept
+{
+    bits_result<V> r;
+    std::int32_t k = 0;
+    for (std::int32_t i = 0; i < std::numeric_limits<V>::digits; ++i)
+    {
+        if (((mask >> i) & 1u) != 0)
+        {
+            r.expanded |= static_cast<V>(((a >> k) & 1u) << i);
+            r.compressed |= static_cast<V>(((a >> i) & 1u) << k);
+            ++k;
+        }
+    }
+    return r;
+}
+
+template<typename V>
+[[nodiscard]] constexpr bits_result<V>
+ref_rbits(V a, V mask) noexcept
+{
+    bits_result<V> r;
+    std::int32_t k = std::numeric_limits<V>::digits - 1;
+    for (std::int32_t i = k; i >= 0; --i)
+    {
+        if (((mask >> i) & 1u) != 0)
+        {
+            r.expanded |= static_cast<V>(((a >> k) & 1u) << i);
+            r.compressed |= static_cast<V>(((a >> i) & 1u) << k);
+            --k;
+        }
+    }
+    return r;
+}
 } // namespace test

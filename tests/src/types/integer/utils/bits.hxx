@@ -75,4 +75,16 @@ ref_rbits(V a, V mask) noexcept
     }
     return r;
 }
+
+template<typename V>
+[[nodiscard]] constexpr V
+ref_repeat(V a, std::uint32_t n) noexcept
+{
+    V result = 0;
+    for (std::uint32_t i = 0; i < std::numeric_limits<V>::digits; ++i)
+    {
+        result |= static_cast<V>(((a >> (i % n)) & 1u) << i);
+    }
+    return result;
+}
 } // namespace test

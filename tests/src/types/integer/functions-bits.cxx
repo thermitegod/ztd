@@ -25,6 +25,7 @@
 
 #include "utils/bits.hxx"
 #include "utils/family.hxx"
+#include "utils/panic.hxx"
 #include "utils/printing.hxx"
 #include "utils/types.hxx"
 #include "utils/values.hxx"
@@ -304,6 +305,65 @@ TEMPLATE_LIST_TEST_CASE("reverse_bits", "[integer][bits]", test::integers)
             CHECK(Integer(a).reverse_bits().reverse_bits() == Integer(a));
         }
     }
+}
+
+TEMPLATE_LIST_TEST_CASE("repeat_bit", "[integer][bits]", test::integer_unsigned)
+{
+    using Integer = TestType;
+    using V = Integer::value_type;
+
+    constexpr std::uint32_t bits = test::bit_constants<V>::bits;
+
+    SECTION("reference")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            for (std::uint32_t n = 1; n <= bits + 1; ++n)
+            {
+                CAPTURE(+a, n);
+                CHECK(Integer(a).repeat_bit(ztd::u32(n)) == Integer(test::ref_repeat(a, n)));
+            }
+        }
+    }
+
+    SECTION("single bit")
+    {
+        CHECK(Integer(0).repeat_bit(ztd::u32(1)) == 0);
+        CHECK(Integer(1).repeat_bit(ztd::u32(1)) == Integer::MAX());
+        CHECK(Integer(2).repeat_bit(ztd::u32(1)) == 0);
+        CHECK(Integer::MAX().repeat_bit(ztd::u32(1)) == Integer::MAX());
+    }
+
+    SECTION("large length")
+    {
+        for (const auto a : test::pattern_values<Integer>())
+        {
+            CAPTURE(+a);
+            CHECK(Integer(a).repeat_bit(ztd::u32(bits)) == Integer(a));
+            CHECK(Integer(a).repeat_bit(ztd::u32(bits + 1)) == Integer(a));
+            CHECK(Integer(a).repeat_bit(ztd::u32::MAX()) == Integer(a));
+        }
+    }
+
+    SECTION("zero length")
+    {
+        CHECK(test::aborts([] { (void)Integer(1).repeat_bit(ztd::u32(0)); }));
+    }
+
+    SECTION("constexpr support")
+    {
+        STATIC_REQUIRE(Integer(1).repeat_bit(ztd::u32(1)) == Integer::MAX());
+        STATIC_REQUIRE(Integer(100).repeat_bit(ztd::u32(bits)) == 100);
+    }
+}
+
+TEST_CASE("repeat_bit known values", "[integer][bits]")
+{
+    CHECK(ztd::u8(0b101).repeat_bit(ztd::u32(3)) == 0b0110'1101);
+    CHECK(ztd::u8(0b10).repeat_bit(ztd::u32(2)) == 0b1010'1010);
+    CHECK(ztd::u16(0xab).repeat_bit(ztd::u32(8)) == 0xabab);
+    CHECK(ztd::u32(0xab).repeat_bit(ztd::u32(8)) == 0xabab'ababu);
+    CHECK(ztd::u64(0xabcd).repeat_bit(ztd::u32(16)) == 0xabcd'abcd'abcd'abcdull);
 }
 
 TEMPLATE_LIST_TEST_CASE("swap_bytes", "[integer][bits]", test::integers)

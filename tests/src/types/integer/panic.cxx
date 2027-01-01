@@ -72,6 +72,10 @@ TEMPLATE_LIST_TEST_CASE("panic", "[integer][panic]", test::integers)
         CHECK_PANIC((void)zero.ilog10());
         CHECK_PANIC((void)two.ilog(one));
         CHECK_PANIC((void)one.clamp(one, zero));
+        if constexpr (std::is_unsigned_v<V>)
+        {
+            CHECK_PANIC((void)one.repeat_bit(ztd::u32(0)));
+        }
     }
 
     SECTION("default math")

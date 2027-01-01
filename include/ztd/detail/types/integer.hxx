@@ -2308,6 +2308,31 @@ template<integer_tag Tag> class integer final
     }
 
     /**
+     * @brief repeat_bit
+     * @return the low length bits of self repeated across the whole width.
+     * Will panic if length is zero.
+     */
+    [[nodiscard]] constexpr integer
+    repeat_bit(const integer<detail::u32> length) const noexcept
+        requires(tag::is_unsigned)
+    {
+        // TODO C++29 std::bit_repeat()
+        detail::panic_if(length == 0, detail::panic_type::repeat_length);
+        if (length >= BITS())
+        {
+            return *this;
+        }
+
+        const std::uint32_t n = length.value_;
+        auto result = static_cast<value_type>(value_ & ((value_type{1} << n) - 1));
+        for (std::uint32_t s = n; s < BITS().data(); s *= 2)
+        {
+            result |= static_cast<value_type>(result << s);
+        }
+        return unchecked_create(result);
+    }
+
+    /**
      * @brief expand_bits
      * @return the low bits of self scattered into the one bit positions of mask.
      */

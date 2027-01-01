@@ -43,6 +43,7 @@ enum class panic_type : std::uint8_t
     log_base,
     log_argument,
     sqrt_argument,
+    repeat_length,
 };
 
 [[noreturn, gnu::cold, gnu::noinline]] inline void
@@ -82,6 +83,8 @@ panic_impl(const panic_type e) noexcept
             ztd::panic("argument of integer logarithm must be positive");
         case panic_type::sqrt_argument:
             ztd::panic("argument of integer square root cannot be negative");
+        case panic_type::repeat_length:
+            ztd::panic("repeat length must be greater than zero");
     }
     std::unreachable();
 }

@@ -1262,7 +1262,7 @@ template<integer_tag Tag> class integer final
     saturating_neg() const noexcept
         requires(tag::is_signed)
     {
-        return saturating_mul(unchecked_create(-1));
+        return to_saturating(overflowing_neg());
     }
 
     /**

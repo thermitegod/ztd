@@ -479,27 +479,36 @@ template<integer_tag Tag> class integer final
 
     // comparison operators
 
+    template<integer_tag R>
     [[nodiscard]] friend constexpr bool
-    operator==(const integer lhs, const integer rhs) noexcept
+    operator==(const integer lhs, const integer<R> rhs) noexcept
     {
-        return lhs.value_ == rhs.value_;
+        return std::cmp_equal(lhs.value_, rhs.value_);
     }
 
+    template<integer_tag R>
     [[nodiscard]] friend constexpr std::strong_ordering
-    operator<=>(const integer lhs, const integer rhs) noexcept
+    operator<=>(const integer lhs, const integer<R> rhs) noexcept
     {
-        return lhs.value_ <=> rhs.value_;
+        if (std::cmp_less(lhs.value_, rhs.value_))
+        {
+            return std::strong_ordering::less;
+        }
+        if (std::cmp_greater(lhs.value_, rhs.value_))
+        {
+            return std::strong_ordering::greater;
+        }
+        return std::strong_ordering::equal;
     }
 
-    template<typename T>
+    template<is_builtin_integer T>
     [[nodiscard]] friend constexpr bool
     operator==(const integer lhs, const T rhs) noexcept
-        requires(is_builtin_integer<T>)
     {
         return std::cmp_equal(lhs.value_, rhs);
     }
 
-    template<typename T>
+    template<is_builtin_integer T>
     [[nodiscard]] friend constexpr std::strong_ordering
     operator<=>(const integer lhs, const T rhs) noexcept
         requires(is_builtin_integer<T>)

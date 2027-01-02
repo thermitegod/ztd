@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <functional>
+#include <compare>
 #include <utility>
 
 #include "utils/printing.hxx"
@@ -29,120 +29,86 @@
 
 namespace test
 {
-using cpp_pairs = test::product_t<test::integers, test::builtin_integers>;
+using integer_pairs = product_t<integers, integers>;
+using cpp_pairs = product_t<integers, builtin_integers>;
 
-template<typename Integer>
+template<typename A, typename B>
+concept has_equal = requires(A a, B b) { a == b; };
+
+template<typename A, typename B>
+concept has_order = requires(A a, B b) { a <=> b; };
+
 void
-check_basic(auto op, auto ref) noexcept
+check_compare(const auto& lhs, const auto& rhs, auto a, auto b) noexcept
 {
-    for (const auto a : edge_values<Integer>())
-    {
-        for (const auto b : edge_values<Integer>())
-        {
-            CAPTURE(+a, +b);
-            CHECK(op(Integer(a), Integer(b)) == ref(a, b));
-        }
-    }
-}
+    CHECK((lhs == rhs) == std::cmp_equal(a, b));
+    CHECK((lhs != rhs) == std::cmp_not_equal(a, b));
+    CHECK((lhs < rhs) == std::cmp_less(a, b));
+    CHECK((lhs <= rhs) == std::cmp_less_equal(a, b));
+    CHECK((lhs > rhs) == std::cmp_greater(a, b));
+    CHECK((lhs >= rhs) == std::cmp_greater_equal(a, b));
 
-template<typename Pair>
-void
-check_cpp_integers(auto op, auto ref) noexcept
-{
-    using Integer = Pair::first_type;
-    using B = Pair::second_type;
-
-    for (const auto a : edge_values<Integer>())
-    {
-        for (const auto b : builtin_edge_values<B>())
-        {
-            CAPTURE(+a, +b);
-            CHECK(op(Integer(a), b) == ref(a, b));
-            CHECK(op(b, Integer(a)) == ref(b, a));
-        }
-    }
+    const auto expected = std::cmp_less(a, b)      ? std::strong_ordering::less
+                          : std::cmp_greater(a, b) ? std::strong_ordering::greater
+                                                   : std::strong_ordering::equal;
+    CHECK(((lhs <=> rhs) == expected));
 }
 } // namespace test
 
-TEMPLATE_LIST_TEST_CASE("operator==", "[integer][compare]", test::integers)
+TEMPLATE_LIST_TEST_CASE("compare integers", "[integer][compare]", test::integer_pairs)
 {
-    test::check_basic<TestType>(std::equal_to<>{},
-                                [](auto a, auto b) { return std::cmp_equal(a, b); });
+    using L = TestType::first_type;
+    using R = TestType::second_type;
+
+    for (const auto a : test::arithmetic_values<L>())
+    {
+        for (const auto b : test::arithmetic_values<R>())
+        {
+            CAPTURE(+a, +b);
+            test::check_compare(L(a), R(b), a, b);
+            test::check_compare(R(b), L(a), b, a);
+        }
+    }
 }
 
-TEMPLATE_LIST_TEST_CASE("operator== cpp integers", "[integer][compare]", test::cpp_pairs)
+TEMPLATE_LIST_TEST_CASE("compare cpp integers", "[integer][compare]", test::cpp_pairs)
 {
-    test::check_cpp_integers<TestType>(std::equal_to<>{},
-                                       [](auto a, auto b) { return std::cmp_equal(a, b); });
+    using Integer = TestType::first_type;
+    using B = TestType::second_type;
+
+    for (const auto a : test::arithmetic_values<Integer>())
+    {
+        for (const auto b : test::builtin_edge_values<B>())
+        {
+            CAPTURE(+a, +b);
+            test::check_compare(Integer(a), b, a, b);
+            test::check_compare(b, Integer(a), b, a);
+        }
+    }
 }
 
-TEMPLATE_LIST_TEST_CASE("operator!=", "[integer][compare]", test::integers)
+TEMPLATE_LIST_TEST_CASE("compare constexpr support", "[integer][compare]", test::integer_pairs)
 {
-    test::check_basic<TestType>(std::not_equal_to<>{},
-                                [](auto a, auto b) { return std::cmp_not_equal(a, b); });
+    using L = TestType::first_type;
+    using R = TestType::second_type;
+
+    STATIC_REQUIRE(L(1) == R(1));
+    STATIC_REQUIRE(L(1) != R(2));
+    STATIC_REQUIRE(L(2) > R(1));
+    STATIC_REQUIRE(L(2) >= R(2));
+    STATIC_REQUIRE(L(1) < R(2));
+    STATIC_REQUIRE(L(2) <= R(2));
+    STATIC_REQUIRE((L(1) <=> R(2)) == std::strong_ordering::less);
 }
 
-TEMPLATE_LIST_TEST_CASE("operator!= cpp integers", "[integer][compare]", test::cpp_pairs)
-{
-    test::check_cpp_integers<TestType>(std::not_equal_to<>{},
-                                       [](auto a, auto b) { return std::cmp_not_equal(a, b); });
-}
-
-TEMPLATE_LIST_TEST_CASE("operator>", "[integer][compare]", test::integers)
-{
-    test::check_basic<TestType>(std::greater<>{},
-                                [](auto a, auto b) { return std::cmp_greater(a, b); });
-}
-
-TEMPLATE_LIST_TEST_CASE("operator> cpp integers", "[integer][compare]", test::cpp_pairs)
-{
-    test::check_cpp_integers<TestType>(std::greater<>{},
-                                       [](auto a, auto b) { return std::cmp_greater(a, b); });
-}
-
-TEMPLATE_LIST_TEST_CASE("operator>=", "[integer][compare]", test::integers)
-{
-    test::check_basic<TestType>(std::greater_equal<>{},
-                                [](auto a, auto b) { return std::cmp_greater_equal(a, b); });
-}
-
-TEMPLATE_LIST_TEST_CASE("operator>= cpp integers", "[integer][compare]", test::cpp_pairs)
-{
-    test::check_cpp_integers<TestType>(std::greater_equal<>{},
-                                       [](auto a, auto b) { return std::cmp_greater_equal(a, b); });
-}
-
-TEMPLATE_LIST_TEST_CASE("operator<", "[integer][compare]", test::integers)
-{
-    test::check_basic<TestType>(std::less<>{}, [](auto a, auto b) { return std::cmp_less(a, b); });
-}
-
-TEMPLATE_LIST_TEST_CASE("operator< cpp integers", "[integer][compare]", test::cpp_pairs)
-{
-    test::check_cpp_integers<TestType>(std::less<>{},
-                                       [](auto a, auto b) { return std::cmp_less(a, b); });
-}
-
-TEMPLATE_LIST_TEST_CASE("operator<=", "[integer][compare]", test::integers)
-{
-    test::check_basic<TestType>(std::less_equal<>{},
-                                [](auto a, auto b) { return std::cmp_less_equal(a, b); });
-}
-
-TEMPLATE_LIST_TEST_CASE("operator<= cpp integers", "[integer][compare]", test::cpp_pairs)
-{
-    test::check_cpp_integers<TestType>(std::less_equal<>{},
-                                       [](auto a, auto b) { return std::cmp_less_equal(a, b); });
-}
-
-TEMPLATE_LIST_TEST_CASE("compare constexpr support", "[integer][compare]", test::integers)
+TEMPLATE_LIST_TEST_CASE("compare deleted", "[integer][compare]", test::integers)
 {
     using Integer = TestType;
 
-    STATIC_REQUIRE(Integer(1) == Integer(1));
-    STATIC_REQUIRE(Integer(1) != Integer(2));
-    STATIC_REQUIRE(Integer(2) > Integer(1));
-    STATIC_REQUIRE(Integer(2) >= Integer(2));
-    STATIC_REQUIRE(Integer(1) < Integer(2));
-    STATIC_REQUIRE(Integer(2) <= Integer(2));
+    STATIC_REQUIRE_FALSE(test::has_equal<Integer, bool>);
+    STATIC_REQUIRE_FALSE(test::has_equal<Integer, char>);
+    STATIC_REQUIRE_FALSE(test::has_equal<Integer, double>);
+    STATIC_REQUIRE_FALSE(test::has_order<Integer, bool>);
+    STATIC_REQUIRE_FALSE(test::has_order<Integer, char>);
+    STATIC_REQUIRE_FALSE(test::has_order<Integer, double>);
 }

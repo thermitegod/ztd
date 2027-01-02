@@ -2135,14 +2135,14 @@ template<integer_tag Tag> class integer final
     checked_signed_diff(const integer rhs) const noexcept
         requires(tag::is_unsigned)
     {
-        using S = std::make_signed_t<value_type>;
-        const S diff = static_cast<S>(static_cast<value_type>(value_ - rhs.value_));
-
-        if ((value_ >= rhs.value_) == (diff < 0))
+        if (value_ >= rhs.value_)
         {
-            return std::nullopt;
+            const auto diff = checked_sub(rhs);
+            return diff ? signed_t::checked_create(diff->data()) : std::nullopt;
         }
-        return signed_t::unchecked_create(diff);
+
+        const auto diff = rhs.checked_sub(*this);
+        return diff ? signed_t{}.checked_sub_unsigned(*diff) : std::nullopt;
     }
 
     /**
